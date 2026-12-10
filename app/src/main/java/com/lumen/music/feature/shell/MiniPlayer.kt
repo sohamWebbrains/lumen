@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.component.ArtworkImage
+import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.glass.PlayBubble
 import com.lumen.music.core.designsystem.icon.LumenIcons
@@ -174,6 +175,7 @@ fun MiniPlayer(
                     contentDescription = null,
                     modifier = Modifier.size(ART_SIZE),
                     shape = LumenTheme.shapes.xs,
+                    placeholder = rememberArtworkPlaceholder(track.key.value, track.genre),
                 )
                 Spacer(Modifier.width(TEXT_GAP))
                 Column(Modifier.weight(1f)) {

@@ -7,6 +7,7 @@ import com.lumen.music.data.local.db.toDomain
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.MixRepository
+import com.lumen.music.domain.model.Mix
 import com.lumen.music.domain.model.Track
 import kotlinx.coroutines.flow.first
 
@@ -78,11 +79,7 @@ class LibraryBrowseTree(
         return tracks.map { MediaItemFactory.build(it, context) }
     }
 
-    private fun mixTitle(id: String): String =
-        id
-            .split('-', '_')
-            .filter { it.isNotBlank() }
-            .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
+    private fun mixTitle(id: String): String = Mix.englishTitleOf(id)
 
     private fun folder(
         id: String,

@@ -123,4 +123,5 @@ data class MixCacheEntity(
     val date: String,
     val trackKeysJson: String,
     val createdAt: Long,
+    @ColumnInfo(defaultValue = "") val genreIds: String = "",
 )

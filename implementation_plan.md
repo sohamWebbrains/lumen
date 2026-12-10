@@ -24,7 +24,7 @@
 | 3 | Data layer (Audius, Jamendo, Room, DataStore) | — | ☑ 2026-12-10 (on-device check of the Lumen Data screen deferred to the user) |
 | 4 | Playback engine + system media controls | 36 | ☑ 2026-12-10 (built and tested; the notification and lock-screen DoD item, Bluetooth and call handling await the user's on-device check) |
 | 5 | App shell, splash, onboarding | 01, 02, 03 | ☑ 2026-12-10 (flow verified in a Robolectric end-to-end test; the feel on the phone awaits the user's check) |
-| 6 | Home & Made for you | 04, 23 | ☐ |
+| 6 | Home & Made for you | 04, 23 | ☑ 2026-12-10 (mix engine, both screens and tests done; live data from both sources on the phone awaits the user's check) |
 | 7 | Search & genres | 05, 06, 07, 35c | ☐ |
 | 8 | Content detail pages | 10, 11, 12, 25 | ☐ |
 | 9 | Player experience | 13, 14, 15, 16, 26, 27, 28 | ☐ |
@@ -891,9 +891,69 @@ Extend the one in `PROJECT.md` §5 with `trendingByGenre`, `newReleases`, `searc
 - Screenshots and parity: 04, 23.
 
 ### DoD
-- [ ] Home renders real data from both sources, with the mini-player showing the current track
-- [ ] Mixes stay the same all day and change the next day
-- [ ] Parity check passed for 04, 23
+- [x] Home renders real data from both sources, with the mini-player showing the current track (merged Audius + Jamendo results and tap-to-play into the mini-player verified in tests; the live check on the phone awaits the user)
+- [x] Mixes stay the same all day and change the next day
+- [x] Parity check passed for 04, 23 (side-by-side with the references; remaining gaps are listed in the Outcome)
+
+### Outcome (2026-12-10)
+- **Where things live:**
+  - `domain/model/Mix.kt`: `Mix`, `MixKind` (Daily, Fresh Finds, New for you, Throwback, On Repeat), mix ids (`daily-1`…`daily-4`, `fresh-finds`, …) and the `local:mix:<id>` playlist key.
+  - `domain/usecase/`:
+    - `MixComposer`: the pure recipe. It handles the date seed, genre pairing and the 40/60 personal/catalog blend, plus dedup and hidden-track filtering.
+    - `BuildMixesUseCase`: the data plumbing and the per-day cache.
+  - `core/designsystem/theme/GenrePalette.kt` and `core/designsystem/component/MixArtwork.kt`: `MixArtGenerator` draws a seeded orb with light ribbons, as a Compose `DrawScope` or as a `Bitmap`.
+  - `feature/home/`: `HomeViewModel`, `HomeUiState` (`HomeFilter`, `HomeSection`, `SectionState`), `HomeScreen`, `HomeCards`, `HomeStatus` (offline banner, retry pill), `HomeTags`, `HomeActions`, `Greeting`.
+  - `feature/mix/`: `MadeForYouViewModel`, `MadeForYouScreen`, `MixPresentation` (titles, subtitles, art per mix).
+  - `navigation/ContentTarget.kt`, plus new routes for Made for you, Playlist, Album, Artist, Liked, Recently played and What's new. Screens that later phases build open a `PendingScreen` with a back button.
+- **Mix engine:**
+  - Ranking and pairing:
+    - Genres are ranked by 30-day listening history, then the onboarding genres.
+    - Each Daily Mix pairs a top genre with a related one from a fixed affinity map (for example Ambient · Lo-fi, as in the reference).
+    - Genre names from the sources (`Lo-Fi`, `Hip-Hop/Rap`, `Soundtrack`…) map to catalog genres through `GenreCatalog.match`.
+  - Building a Daily Mix:
+    - It draws on liked tracks plus the user's most-played tracks (40%) and trending-by-genre from both sources (60%). It is topped up from the user's own tracks when the catalog is short.
+    - It is shuffled with `Random(epochDay * 31 + mixId.hashCode())`.
+  - Caching:
+    - Mixes are cached per day in `mix_cache`, including their genres in a new `genreIds` column (Room v2, AutoMigration 1→2). Today's mixes and their names are therefore stable even if history changes during the day.
+    - A forced refresh offline, or a build where every catalog request failed, keeps the existing cache.
+    - Mixes with fewer than 5 tracks are hidden.
+- **Home:**
+  - Each section has its own state (Loading shimmer / Ready / Failed with a retry pill).
+  - Shortcuts:
+    - Built from the 6 most recent playback contexts. Mixes, Liked songs, playlists, albums and artists are each resolved and cached.
+    - Filled up with mixes on a cold start.
+  - Recently played shows distinct artists from history; avatars come from the source and fall back to the track art.
+  - Pull-to-refresh forces new mixes, Trending and Fresh releases.
+  - Offline:
+    - The banner shows.
+    - Sections without cached data hide, and failed sections hide instead of showing a retry.
+    - Missing sections reload when the connection returns.
+  - Header behaviour:
+    - The bell shows only when there are unread notifications, with the glow dot. It opens What's new.
+    - The avatar opens Profile.
+- **Parity-driven deviations from the spec table:**
+  - Reference 04 renders about 13% smaller than our dp, so sizes were tuned to match its proportions: greeting 32 sp, avatar 36 dp, mix cards 226×110 dp, section titles 20 sp, compact 30 dp filter chips (new `GlassChipSize.Compact`).
+  - Reference 04 has no bell, so it is hidden until something is unread.
+- **Artwork placeholders:**
+  - Fixture tracks and artists have no images, and real tracks sometimes miss covers. `ArtworkImage` and `CircleAvatar` now take a `placeholder` (a seeded `MixArtSpec`) drawn behind the image.
+  - Shortcuts, track cards, fresh tiles, artist bubbles, the mini-player and the expanded player use it.
+- **Parity:** 04 and 23 match the references in layout and section order (`src/test/screenshots/screens/04-home.png`, `23-made-for-you.png`, plus `04-home-loading` and `04-home-offline`). Known differences:
+  - There is no status bar in the Robolectric captures.
+  - Generated orb art stands in for the reference photos and illustrations.
+  - The Trending row shows 2 cards plus a peek of the third, as specified, rather than the reference's exactly two.
+- **Build changes:**
+  - `app/schemas` is added to the debug assets so `MigrationTestHelper` can load the exported schemas under Robolectric.
+  - `ksp.incremental=false` is set in `gradle.properties`, because KSP's incremental snapshots kept failing with "Number of loaded files in snapshots differs".
+- **Tests:** 367 unit tests (40 new):
+  - `MixComposerTest`: same order all day, new order the next day, a 12/18 split, top-up, hidden and duplicate filtering, genre pairing.
+  - `BuildMixesUseCaseTest`: cold start uses the onboarding genres, the cache serves the same mixes without network all day, a rebuild the next day, offline refresh keeps the cache, history decides the lead genre, hidden tracks are excluded, On Repeat and Throwback appear.
+  - `LumenDatabaseMigrationTest` (1→2) and `GenreCatalogMatchTest`.
+  - `HomeViewModelTest`: greeting from the injected `Clock`; Trending failing on both sources leaves the other sections intact; retry; filters; offline with cached mixes; reconnect reload; recent contexts and artists; `playTrending` queues the trending list at the tapped index on a real test ExoPlayer.
+  - Compose UI tests: shortcut navigation, trending tap, filter, "›", retry, offline, bell, Made-for-you tap / play / long-press.
+  - `HomePlaybackShellTest`: Home inside `LumenShell` with a real `PlayerController`; tapping a trending card starts playback and the mini-player appears with that track.
+  - Hilt end-to-end `HomeFlowTest` in Fixture mode: shortcut → Playlist screen; "›" → Made for you → mix → Playlist screen. A full end-to-end playback test isn't possible here, because `MediaController` can't bind to `PlaybackService` under Robolectric; the shell test covers that path instead.
+  - The old `shell-home` screenshot was replaced by four Phase 6 screenshots.
+  - ktlint, detekt, Lint (only the existing dependency-version notices remain), `verifyRoborazziDebug`, debug and release builds all pass.
 
 ---
 

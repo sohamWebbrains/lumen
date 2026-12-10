@@ -30,6 +30,7 @@ data class PlaybackContext(
         const val TYPE_MIX = "mix"
         const val TYPE_SEARCH = "search"
         const val TYPE_TRENDING = "trending"
+        const val TYPE_NEW_RELEASES = "new releases"
         const val TYPE_LIKED = "liked"
         const val TYPE_DEBUG = "debug"
     }

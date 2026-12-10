@@ -42,6 +42,7 @@ fun CircleAvatar(
     size: Dp = AVATAR_SIZE,
     glowRing: Boolean = false,
     selected: Boolean = false,
+    placeholder: MixArtSpec? = null,
 ) {
     val colors = LumenTheme.colors
     val circle = LumenTheme.shapes.circle
@@ -100,6 +101,7 @@ fun CircleAvatar(
                 contentDescription = contentDescription,
                 modifier = Modifier.fillMaxSize(),
                 shape = circle,
+                placeholder = placeholder,
             )
         }
         AnimatedVisibility(

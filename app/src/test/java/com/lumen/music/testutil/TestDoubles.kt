@@ -77,6 +77,8 @@ class FakeMusicSource(
     var failure: Throwable? = null,
     var lyrics: Lyrics? = null,
     private val pageSize: Int = MusicSource.PAGE_SIZE,
+    var fresh: List<Track> = emptyList(),
+    var failingCalls: Set<String> = emptySet(),
 ) : MusicSource {
     val calls = mutableListOf<String>()
 
@@ -86,6 +88,7 @@ class FakeMusicSource(
     ): T {
         calls += name
         failure?.let { throw it }
+        if (failingCalls.any { name.startsWith(it) }) throw SourceDownException()
         return block()
     }
 
@@ -102,6 +105,13 @@ class FakeMusicSource(
         genre: Genre,
         page: Int,
     ): List<Track> = guard("trendingByGenre:${genre.id}") { tracks.filter { it.genre == genre.title }.page(page) }
+
+    override suspend fun freshFinds(page: Int): List<Track> = guard("freshFinds:$page") { fresh.page(page) }
+
+    override suspend fun newReleases(
+        genres: List<Genre>,
+        page: Int,
+    ): List<Track> = guard("newReleases:$page") { fresh.page(page) }
 
     override suspend fun searchArtists(
         query: String,

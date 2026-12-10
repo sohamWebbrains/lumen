@@ -70,6 +70,12 @@ android {
         buildConfig = true
     }
 
+    sourceSets {
+        getByName("debug") {
+            assets.directories += "$projectDir/schemas"
+        }
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

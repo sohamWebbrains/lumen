@@ -12,16 +12,10 @@ import com.lumen.music.core.designsystem.backdrop.LumenBackdrop
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.source.fixture.FixtureCatalog
-import com.lumen.music.feature.home.Greeting
-import com.lumen.music.feature.home.InterimHomeContent
-import com.lumen.music.feature.home.InterimHomeUiState
 import com.lumen.music.feature.onboarding.OnboardingArtistsContent
 import com.lumen.music.feature.onboarding.OnboardingArtistsUiState
 import com.lumen.music.feature.onboarding.OnboardingGenresContent
 import com.lumen.music.feature.onboarding.OnboardingGenresUiState
-import com.lumen.music.navigation.ChromeMode
-import com.lumen.music.navigation.TopLevelDestination
-import com.lumen.music.playback.PlayerUiState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,42 +85,6 @@ class Phase5ScreenshotTest {
         composeRule.setContent { Screen { OnboardingArtistsContent(artistsState, {}, {}, {}, {}, {}) } }
 
         composeRule.onRoot().captureRoboImage(path("03-onboarding-artists-small"))
-    }
-
-    @Test
-    fun given_trackPlaying_when_homeTab_then_chromeFloatsOverContent() {
-        val trending = FixtureCatalog.Trending
-        val player =
-            PlayerUiState(connected = true, current = trending.first(), isPlaying = true, positionMs = 60_000, durationMs = 228_000)
-        composeRule.setContent {
-            LumenTheme {
-                LumenShell(
-                    chromeMode = ChromeMode.Full,
-                    player = player,
-                    actions = PlayerActions(),
-                    selectedTab = TopLevelDestination.Home,
-                    onTabSelected = {},
-                    playerExpanded = false,
-                    onPlayerExpandedChange = {},
-                    showSplash = false,
-                    onSplashBloomFinished = {},
-                ) {
-                    InterimHomeContent(
-                        state =
-                            InterimHomeUiState(
-                                greeting = Greeting.Evening,
-                                genres = GenreCatalog.Genres.filter { it.id in genresState.selected },
-                                trending = trending,
-                                loading = false,
-                            ),
-                        onPlay = {},
-                        onRetry = {},
-                    )
-                }
-            }
-        }
-
-        composeRule.onRoot().captureRoboImage(path("shell-home"))
     }
 
     private fun path(name: String) = "src/test/screenshots/screens/$name.png"

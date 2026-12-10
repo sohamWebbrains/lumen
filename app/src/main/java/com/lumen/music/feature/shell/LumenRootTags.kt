@@ -13,4 +13,6 @@ object LumenRootTags {
     const val SEARCH = "lumen_search"
     const val LIBRARY = "lumen_library"
     const val PROFILE = "lumen_profile"
+    const val MADE_FOR_YOU = "lumen_made_for_you"
+    const val PENDING = "lumen_pending"
 }

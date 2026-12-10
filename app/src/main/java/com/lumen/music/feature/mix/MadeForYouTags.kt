@@ -1,0 +1,74 @@
+package com.lumen.music.feature.mix
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lumen.music.R
+import com.lumen.music.core.designsystem.component.EmptyState
+import com.lumen.music.core.designsystem.component.EyebrowText
+import com.lumen.music.core.designsystem.component.MixArtwork
+import com.lumen.music.core.designsystem.glass.GlassIconButton
+import com.lumen.music.core.designsystem.glass.GlassSurface
+import com.lumen.music.core.designsystem.glass.ShimmerGlass
+import com.lumen.music.core.designsystem.icon.LumenIcons
+import com.lumen.music.core.designsystem.theme.GlassTone
+import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.motion.BubbleDepth
+import com.lumen.music.core.motion.BubblyIndication
+import com.lumen.music.core.motion.StretchyPullRefresh
+import com.lumen.music.core.motion.rememberBubbleInState
+import com.lumen.music.core.motion.staggeredBubbleIn
+import com.lumen.music.domain.model.Mix
+import com.lumen.music.feature.home.SectionState
+import com.lumen.music.feature.home.mixSubtitleStyle
+import com.lumen.music.feature.home.mixTitleStyle
+import com.lumen.music.feature.shell.LocalBottomChromePadding
+import com.lumen.music.feature.shell.LumenRootTags
+import kotlinx.coroutines.launch
+
+object MadeForYouTags {
+    const val CARD = "made_for_you_card"
+    const val PLAY = "made_for_you_play"
+}

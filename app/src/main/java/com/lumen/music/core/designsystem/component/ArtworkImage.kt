@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
@@ -14,6 +15,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.lumen.music.core.designsystem.backdrop.LocalArtworkPalette
+import com.lumen.music.core.designsystem.theme.GenrePalette
 import com.lumen.music.core.designsystem.theme.LumenTheme
 
 @Composable
@@ -23,13 +25,14 @@ fun ArtworkImage(
     modifier: Modifier = Modifier,
     shape: Shape = LumenTheme.shapes.xs,
     contentScale: ContentScale = ContentScale.Crop,
+    placeholder: MixArtSpec? = null,
 ) {
     val palette = LocalArtworkPalette.current
-    val placeholder = Brush.linearGradient(listOf(palette.vibrant, palette.darkVibrant))
+    val gradient = Brush.linearGradient(listOf(palette.vibrant, palette.darkVibrant))
     Box(
         modifier
             .clip(shape)
-            .background(placeholder),
+            .then(if (placeholder == null) Modifier.background(gradient) else Modifier.drawBehind { drawMixArt(placeholder) }),
     ) {
         if (model != null) {
             AsyncImage(
@@ -45,4 +48,13 @@ fun ArtworkImage(
             )
         }
     }
+}
+
+@Composable
+fun rememberArtworkPlaceholder(
+    seed: String,
+    genre: String?,
+): MixArtSpec {
+    val palette = GenrePalette.forTrackGenre(genre) ?: GenrePalette.forSeed(seed)
+    return rememberMixArtSpec(seed, palette, GenrePalette.forSeed(seed + genre))
 }

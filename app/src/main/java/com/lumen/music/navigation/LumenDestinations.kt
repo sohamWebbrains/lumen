@@ -26,6 +26,33 @@ data object LibraryRoute
 @Serializable
 data object ProfileRoute
 
+@Serializable
+data object MadeForYouRoute
+
+@Serializable
+data class PlaylistRoute(
+    val key: String,
+)
+
+@Serializable
+data class AlbumRoute(
+    val key: String,
+)
+
+@Serializable
+data class ArtistRoute(
+    val key: String,
+)
+
+@Serializable
+data object LikedRoute
+
+@Serializable
+data object RecentlyPlayedRoute
+
+@Serializable
+data object WhatsNewRoute
+
 enum class TopLevelDestination(
     val route: Any,
     val routeClass: KClass<*>,

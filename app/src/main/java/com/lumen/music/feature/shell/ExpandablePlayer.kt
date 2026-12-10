@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.component.ArtworkImage
 import com.lumen.music.core.designsystem.component.EyebrowText
+import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.glass.PlayBubble
@@ -127,6 +128,7 @@ private fun ExpandedPlayerContent(
                 contentDescription = null,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 shape = LumenTheme.shapes.xl,
+                placeholder = rememberArtworkPlaceholder(track.key.value, track.genre),
             )
             Spacer(Modifier.height(ART_GAP))
             Text(

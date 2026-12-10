@@ -28,7 +28,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
@@ -48,10 +51,8 @@ fun GlassChip(
 ) {
     val colors = LumenTheme.colors
     val large = chipSize == GlassChipSize.Large
-    val height = if (large) LARGE_HEIGHT else LumenTheme.dimens.chipHeight
-    val padding = if (large) LARGE_PADDING else CHIP_PADDING
-    val checkSize = if (large) LARGE_CHECK_SIZE else CHECK_SIZE
-    val textStyle = if (large) LumenTheme.typography.chipLarge else LumenTheme.typography.bodyStrong
+    val metrics = chipMetrics(chipSize)
+    val padding = metrics.padding
     val motion = LumenTheme.motion
     val interactionSource = remember { MutableInteractionSource() }
     val pop = rememberChipPop(selected, interactionSource)
@@ -70,7 +71,7 @@ fun GlassChip(
                     enabled = enabled,
                     role = Role.Checkbox,
                     onValueChange = onSelectedChange,
-                ).height(height),
+                ).height(metrics.height),
         shape = LumenTheme.shapes.pill,
         tone = GlassTone.Thin,
         shadow = false,
@@ -103,23 +104,54 @@ fun GlassChip(
                 exit = scaleOut() + fadeOut() + shrinkHorizontally(),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(LumenIcons.Check, contentDescription = null, modifier = Modifier.size(checkSize), tint = colors.onAccent)
+                    Icon(LumenIcons.Check, contentDescription = null, modifier = Modifier.size(metrics.checkSize), tint = colors.onAccent)
                     Spacer(Modifier.width(if (large) LARGE_CHECK_GAP else CHECK_GAP))
                 }
             }
             Text(
                 text = label,
-                style = textStyle,
+                style = metrics.textStyle,
                 color = if (selected) colors.onAccent else colors.textPrimary,
             )
         }
     }
 }
 
+private data class ChipMetrics(
+    val height: Dp,
+    val padding: Dp,
+    val checkSize: Dp,
+    val textStyle: TextStyle,
+)
+
+@Composable
+private fun chipMetrics(chipSize: GlassChipSize): ChipMetrics =
+    when (chipSize) {
+        GlassChipSize.Large -> {
+            ChipMetrics(LARGE_HEIGHT, LARGE_PADDING, LARGE_CHECK_SIZE, LumenTheme.typography.chipLarge)
+        }
+
+        GlassChipSize.Compact -> {
+            ChipMetrics(
+                COMPACT_HEIGHT,
+                COMPACT_PADDING,
+                CHECK_SIZE,
+                LumenTheme.typography.body.copy(fontSize = COMPACT_TEXT.sp),
+            )
+        }
+
+        GlassChipSize.Regular -> {
+            ChipMetrics(LumenTheme.dimens.chipHeight, CHIP_PADDING, CHECK_SIZE, LumenTheme.typography.bodyStrong)
+        }
+    }
+
 private val CHIP_PADDING = 16.dp
 private val CHECK_SIZE = 16.dp
 private val CHECK_GAP = 4.dp
 private val LARGE_HEIGHT = 52.dp
+private val COMPACT_HEIGHT = 30.dp
+private val COMPACT_PADDING = 14.dp
+private const val COMPACT_TEXT = 14
 private val LARGE_PADDING = 26.dp
 private val LARGE_CHECK_SIZE = 18.dp
 private val LARGE_CHECK_GAP = 6.dp

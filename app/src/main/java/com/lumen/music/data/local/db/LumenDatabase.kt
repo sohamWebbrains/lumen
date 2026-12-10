@@ -1,5 +1,6 @@
 package com.lumen.music.data.local.db
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 
@@ -19,6 +20,7 @@ import androidx.room.RoomDatabase
     ],
     version = LumenDatabase.VERSION,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class LumenDatabase : RoomDatabase() {
     abstract fun trackDao(): TrackDao
@@ -42,7 +44,7 @@ abstract class LumenDatabase : RoomDatabase() {
     abstract fun mixCacheDao(): MixCacheDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val NAME = "lumen.db"
     }
 }

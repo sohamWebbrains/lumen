@@ -8,17 +8,22 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.icon.LumenIcons
-import com.lumen.music.feature.home.InterimHomeScreen
+import com.lumen.music.domain.model.Mix
+import com.lumen.music.feature.home.HomeScreen
+import com.lumen.music.feature.mix.MadeForYouScreen
 import com.lumen.music.feature.onboarding.OnboardingArtistsScreen
 import com.lumen.music.feature.onboarding.OnboardingGenresScreen
 import com.lumen.music.feature.shell.ComingSoonScreen
 import com.lumen.music.feature.shell.LumenRootTags
+import com.lumen.music.feature.shell.PendingScreen
 import com.lumen.music.feature.shell.StartDestination
 
 @Composable
@@ -49,7 +54,41 @@ fun LumenNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
-        composable<HomeRoute> { InterimHomeScreen() }
+        composable<HomeRoute> {
+            HomeScreen(
+                onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
+                onMadeForYou = { navController.navigate(MadeForYouRoute) { launchSingleTop = true } },
+                onRecentlyPlayed = { navController.navigate(RecentlyPlayedRoute) { launchSingleTop = true } },
+                onProfile = { navController.navigateToTab(TopLevelDestination.Profile) },
+                onWhatsNew = { navController.navigate(WhatsNewRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<MadeForYouRoute> {
+            MadeForYouScreen(
+                onOpenMix = { mix -> navController.navigate(PlaylistRoute(mix.playlistKey)) { launchSingleTop = true } },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable<PlaylistRoute> { entry ->
+            val key = entry.toRoute<PlaylistRoute>().key
+            val title = Mix.idFromPlaylistKey(key)?.let(Mix::englishTitleOf) ?: stringResource(R.string.pending_title)
+            PendingScreen(LumenIcons.QueueMusic, title, onBack = { navController.popBackStack() })
+        }
+        composable<AlbumRoute> {
+            PendingScreen(LumenIcons.Album, stringResource(R.string.pending_title), onBack = { navController.popBackStack() })
+        }
+        composable<ArtistRoute> {
+            PendingScreen(LumenIcons.Person, stringResource(R.string.pending_title), onBack = { navController.popBackStack() })
+        }
+        composable<LikedRoute> {
+            PendingScreen(LumenIcons.Favorite, stringResource(R.string.home_liked_songs), onBack = { navController.popBackStack() })
+        }
+        composable<RecentlyPlayedRoute> {
+            PendingScreen(LumenIcons.History, stringResource(R.string.home_recently_played), onBack = { navController.popBackStack() })
+        }
+        composable<WhatsNewRoute> {
+            PendingScreen(LumenIcons.Notifications, stringResource(R.string.cd_notifications), onBack = { navController.popBackStack() })
+        }
         composable<SearchRoute> {
             ComingSoonScreen(LumenIcons.Search, R.string.nav_search, R.string.interim_coming_search, LumenRootTags.SEARCH)
         }

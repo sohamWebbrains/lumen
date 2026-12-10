@@ -33,9 +33,15 @@ class MixRepository(
 
     suspend fun cachedMixIds(date: LocalDate = today()): List<String> = mixCacheDao.forDate(date.toString()).map { it.mixId }
 
+    suspend fun cachedGenres(date: LocalDate = today()): Map<String, List<String>> =
+        mixCacheDao.forDate(date.toString()).associate { entity ->
+            entity.mixId to entity.genreIds.split(GENRE_SEPARATOR).filter { it.isNotBlank() }
+        }
+
     suspend fun save(
         mixes: Map<String, List<Track>>,
         date: LocalDate = today(),
+        genres: Map<String, List<String>> = emptyMap(),
     ) {
         val now = clock.millis()
         trackDao.upsert(
@@ -51,9 +57,14 @@ class MixRepository(
                     date = date.toString(),
                     trackKeysJson = LumenJson.encodeToString(keysSerializer, tracks.map { it.key.value }),
                     createdAt = now,
+                    genreIds = genres[mixId].orEmpty().joinToString(GENRE_SEPARATOR),
                 )
             },
         )
         mixCacheDao.deleteBefore(date.toString())
+    }
+
+    private companion object {
+        const val GENRE_SEPARATOR = ","
     }
 }
