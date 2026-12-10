@@ -51,6 +51,12 @@ enum class RepeatMode {
         }
 }
 
+data class QueueEntry(
+    val index: Int,
+    val track: Track,
+    val queued: Boolean,
+)
+
 data class PlayerUiState(
     val connected: Boolean = false,
     val current: Track? = null,
@@ -64,6 +70,8 @@ data class PlayerUiState(
     val queue: List<Track> = emptyList(),
     val currentIndex: Int = -1,
     val context: PlaybackContext? = null,
+    val upcoming: List<QueueEntry> = emptyList(),
+    val currentQueued: Boolean = false,
 ) {
     val hasNext: Boolean get() = currentIndex in 0 until queue.lastIndex || repeat != RepeatMode.Off
     val contextLabel: String? get() = context?.label

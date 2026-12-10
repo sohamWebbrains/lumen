@@ -9,13 +9,13 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.lumen.music.R
 
-val LatoFamily =
+val PoppinsFamily =
     FontFamily(
-        Font(R.font.lato_regular, FontWeight.Normal),
-        Font(R.font.lato_medium, FontWeight.Medium),
-        Font(R.font.lato_semibold, FontWeight.SemiBold),
-        Font(R.font.lato_bold, FontWeight.Bold),
-        Font(R.font.lato_black, FontWeight.Black),
+        Font(R.font.poppins_regular, FontWeight.Normal),
+        Font(R.font.poppins_medium, FontWeight.Medium),
+        Font(R.font.poppins_semibold, FontWeight.SemiBold),
+        Font(R.font.poppins_bold, FontWeight.Bold),
+        Font(R.font.poppins_black, FontWeight.Black),
     )
 
 @Immutable
@@ -36,12 +36,12 @@ data class LumenTypography(
     val chipLarge: TextStyle,
 )
 
-private fun lato(
+private fun poppins(
     size: Int,
     weight: FontWeight,
     lineHeight: Int = (size * LINE_HEIGHT_RATIO).toInt(),
 ) = TextStyle(
-    fontFamily = LatoFamily,
+    fontFamily = PoppinsFamily,
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
@@ -49,20 +49,20 @@ private fun lato(
 
 val DefaultLumenTypography =
     LumenTypography(
-        display = lato(64, FontWeight.Black, 68).copy(letterSpacing = (-0.02).em),
-        heroTitle = lato(40, FontWeight.Bold, 46).copy(letterSpacing = (-0.01).em),
-        bigTitle = lato(34, FontWeight.Bold, 40).copy(letterSpacing = (-0.01).em),
-        sectionTitle = lato(22, FontWeight.SemiBold, 28),
-        rowTitle = lato(17, FontWeight.SemiBold, 22),
-        body = lato(15, FontWeight.Normal, 21),
-        bodyStrong = lato(15, FontWeight.SemiBold, 21),
-        caption = lato(13, FontWeight.Normal, 17),
-        captionSmall = lato(12, FontWeight.Normal, 16),
-        eyebrow = lato(12, FontWeight.Medium, 16).copy(letterSpacing = 0.15.em),
-        button = lato(16, FontWeight.SemiBold, 20),
-        navLabel = lato(12, FontWeight.Medium, 14),
-        lead = lato(17, FontWeight.Normal, 24),
-        chipLarge = lato(17, FontWeight.Medium, 22),
+        display = poppins(64, FontWeight.Black, 68).copy(letterSpacing = (-0.02).em),
+        heroTitle = poppins(40, FontWeight.Bold, 46).copy(letterSpacing = (-0.01).em),
+        bigTitle = poppins(34, FontWeight.Bold, 40).copy(letterSpacing = (-0.01).em),
+        sectionTitle = poppins(22, FontWeight.SemiBold, 28),
+        rowTitle = poppins(17, FontWeight.SemiBold, 22),
+        body = poppins(15, FontWeight.Normal, 21),
+        bodyStrong = poppins(15, FontWeight.SemiBold, 21),
+        caption = poppins(13, FontWeight.Normal, 17),
+        captionSmall = poppins(12, FontWeight.Normal, 16),
+        eyebrow = poppins(12, FontWeight.Medium, 16).copy(letterSpacing = 0.15.em),
+        button = poppins(16, FontWeight.SemiBold, 20),
+        navLabel = poppins(12, FontWeight.Medium, 14),
+        lead = poppins(17, FontWeight.Normal, 24),
+        chipLarge = poppins(17, FontWeight.Medium, 22),
     )
 
 private const val LINE_HEIGHT_RATIO = 1.3f

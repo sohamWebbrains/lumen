@@ -58,6 +58,8 @@ data class ToastMessage(
     val id: Long,
     val text: String,
     val icon: ImageVector?,
+    val actionLabel: String? = null,
+    val onAction: (() -> Unit)? = null,
 )
 
 @Stable
@@ -88,8 +90,10 @@ class OverlayController {
     fun showToast(
         text: String,
         icon: ImageVector? = null,
+        actionLabel: String? = null,
+        onAction: (() -> Unit)? = null,
     ) {
-        toast = ToastMessage(nextId++, text, icon)
+        toast = ToastMessage(nextId++, text, icon, actionLabel, onAction)
     }
 
     internal fun clearToast(id: Long) {
@@ -160,7 +164,7 @@ private fun ToastLayer(controller: OverlayController) {
     if (toast != null) shown = toast
     LaunchedEffect(toast?.id) {
         val current = toast ?: return@LaunchedEffect
-        delay(TOAST_MILLIS)
+        delay(if (current.onAction != null) ACTION_TOAST_MILLIS else TOAST_MILLIS)
         controller.clearToast(current.id)
     }
     val motion = LumenTheme.motion
@@ -170,11 +174,25 @@ private fun ToastLayer(controller: OverlayController) {
             enter = fadeIn() + scaleIn(motion.bubble(), initialScale = TOAST_START_SCALE) + slideInVertically { it / 2 },
             exit = fadeOut() + scaleOut(targetScale = TOAST_START_SCALE),
         ) {
-            shown?.let { GlassSnackbar(message = it.text, icon = it.icon ?: LumenIcons.CheckCircleFilled) }
+            shown?.let { message ->
+                GlassSnackbar(
+                    message = message.text,
+                    icon = message.icon ?: LumenIcons.CheckCircleFilled,
+                    actionLabel = message.actionLabel,
+                    onAction =
+                        message.onAction?.let { action ->
+                            {
+                                action()
+                                controller.clearToast(message.id)
+                            }
+                        },
+                )
+            }
         }
     }
 }
 
 private const val TOAST_MILLIS = 2500L
+private const val ACTION_TOAST_MILLIS = 4500L
 private const val TOAST_START_SCALE = 0.8f
 private val TOAST_BOTTOM = 104.dp

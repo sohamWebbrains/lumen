@@ -63,11 +63,10 @@ import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.staggeredBubbleIn
-import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.data.repository.SearchTab
 import com.lumen.music.domain.model.Genre
 import com.lumen.music.domain.search.SearchSuggestion
-import com.lumen.music.feature.player.showTrackOptions
+import com.lumen.music.feature.player.LocalPlayerSheets
 import com.lumen.music.feature.shell.LocalBottomChromePadding
 import com.lumen.music.feature.shell.LumenRootTags
 import com.lumen.music.navigation.ContentTarget
@@ -80,12 +79,10 @@ fun SearchScreen(
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val overlays = LocalOverlayController.current
-    val playingNext = stringResource(R.string.track_options_playing_next)
-    val added = stringResource(R.string.track_options_added)
+    val sheets = LocalPlayerSheets.current
     val pages = remember(viewModel) { SearchPages(viewModel.songs, viewModel.artists, viewModel.albums, viewModel.playlists) }
     val actions =
-        remember(viewModel, overlays, playingNext, added, onOpen, onOpenGenre) {
+        remember(viewModel, sheets, onOpen, onOpenGenre) {
             SearchActions(
                 onQueryChange = viewModel::onQueryChange,
                 onActiveChange = viewModel::setActive,
@@ -110,7 +107,7 @@ fun SearchScreen(
                 onPlayTopResult = viewModel::playTopResult,
                 onPlayTopSong = viewModel::playTopSong,
                 onPlaySongs = viewModel::playSongs,
-                onTrackMore = { track -> overlays.showTrackOptions(track, playingNext, added, viewModel::playNext, viewModel::addToQueue) },
+                onTrackMore = { track -> sheets?.trackOptions(track) },
                 onSubmit = viewModel::saveQuery,
             )
         }

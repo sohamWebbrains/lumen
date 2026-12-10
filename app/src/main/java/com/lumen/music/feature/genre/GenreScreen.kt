@@ -75,7 +75,6 @@ import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.staggeredBubbleIn
-import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.data.repository.SearchTab
 import com.lumen.music.domain.model.Genre
 import com.lumen.music.domain.model.Playlist
@@ -83,7 +82,7 @@ import com.lumen.music.domain.model.Track
 import com.lumen.music.feature.home.OfflineBanner
 import com.lumen.music.feature.home.SectionRetry
 import com.lumen.music.feature.home.SectionState
-import com.lumen.music.feature.player.showTrackOptions
+import com.lumen.music.feature.player.LocalPlayerSheets
 import com.lumen.music.feature.search.SectionHeader
 import com.lumen.music.feature.shell.LocalBottomChromePadding
 import com.lumen.music.navigation.ContentTarget
@@ -107,9 +106,7 @@ fun GenreScreen(
     viewModel: GenreViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val overlays = LocalOverlayController.current
-    val playingNext = stringResource(R.string.track_options_playing_next)
-    val added = stringResource(R.string.track_options_added)
+    val sheets = LocalPlayerSheets.current
     GenreContent(
         state = state,
         actions =
@@ -117,7 +114,7 @@ fun GenreScreen(
                 onBack = onBack,
                 onOpen = onOpen,
                 onPlayTrack = viewModel::playTrack,
-                onTrackMore = { track -> overlays.showTrackOptions(track, playingNext, added, viewModel::playNext, viewModel::addToQueue) },
+                onTrackMore = { track -> sheets?.trackOptions(track) },
                 onToggleFollow = viewModel::toggleFollow,
                 onSeeAll = { tab ->
                     viewModel.seeAll(tab)

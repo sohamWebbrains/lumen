@@ -37,7 +37,7 @@ import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Track
-import com.lumen.music.feature.player.showTrackOptions
+import com.lumen.music.feature.player.LocalPlayerSheets
 import com.lumen.music.navigation.ContentTarget
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -52,8 +52,7 @@ fun AlbumDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays = LocalOverlayController.current
     val context = LocalContext.current
-    val playingNext = stringResource(R.string.track_options_playing_next)
-    val added = stringResource(R.string.track_options_added)
+    val sheets = LocalPlayerSheets.current
     val addedAll = stringResource(R.string.detail_added_all)
     val downloadLater = stringResource(R.string.detail_download_later)
     val savedText = stringResource(R.string.detail_saved)
@@ -75,16 +74,7 @@ fun AlbumDetailScreen(
             onPlay = viewModel::play,
             onShuffle = viewModel::shuffle,
             onPlayFrom = viewModel::playFrom,
-            onTrackOptions = { track ->
-                overlays.showTrackOptions(
-                    track = track,
-                    playingNextLabel = playingNext,
-                    addedLabel = added,
-                    onPlayNext = viewModel::playNext,
-                    onAddToQueue = viewModel::addToQueue,
-                    onGoToArtist = { onOpen(ContentTarget.Artist(it.artist.key)) },
-                )
-            },
+            onTrackOptions = { track -> sheets?.trackOptions(track, showAlbum = false) },
             onToggleSaved = {
                 overlays.showToast(if (state.saved) removedText else savedText, null)
                 viewModel.toggleSaved()

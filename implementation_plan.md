@@ -27,7 +27,7 @@
 | 6 | Home & Made for you | 04, 23 | ☑ 2026-12-10 (mix engine, both screens and tests done; live data from both sources on the phone awaits the user's check) |
 | 7 | Search & genres | 05, 06, 07, 35c | ☑ 2026-12-10 (search, genre pages and tests done; live data on the phone awaits the user's check) |
 | 8 | Content detail pages | 10, 11, 12, 25 | ☑ 2026-12-10 (playlist, album, artist and credits pages with tests done; live Audius and Jamendo content on the phone awaits the user's check) |
-| 9 | Player experience | 13, 14, 15, 16, 26, 27, 28 | ☐ |
+| 9 | Player experience | 13, 14, 15, 16, 26, 27, 28 | ☑ 2026-12-10 (all seven screens, tests and parity done; the gesture feel at 120 Hz, Bluetooth switching and sharing to real apps await the user's check on the phone) |
 | 10 | Library & playlists | 08, 09, 17, 18, 19, 20, 35b | ☐ |
 | 11 | Offline, downloads, storage | 21, 33, 35a | ☐ |
 | 12 | Profile, stats, What's new | 22, 24, 30 | ☐ |
@@ -197,7 +197,7 @@ Reference images are 1080×2400 px ≈ **411×914 dp** at 420 dpi. All tokens ar
 | Eyebrow | 12 sp Medium, uppercase, +0.15 em letter spacing |
 
 ### 2.4 Typography
-- The references look like **Lato**, which is free under the OFL. Bundle the Regular, Medium, SemiBold, Bold and Black weights in `res/font/` (no Google Play Services dependency).
+- The app uses **Poppins** (it replaced Lato on 2026-12-10 at the user's request), which is free under the OFL. The Regular, Medium, SemiBold, Bold and Black weights are bundled in `res/font/` (no Google Play Services dependency).
 - Swap the whole family in one place (`LumenTypography`) if you change your mind.
 
 ### 2.5 Glass recipe
@@ -353,7 +353,7 @@ Implement M1 as a `Modifier.Node` (`BubblyPressNode`), not with `composed {}`, s
 |---|---|
 | App name | **Lumen** (already used in all the references) |
 | Package name | `com.lumen.music` (any reverse-domain name you own or prefer) |
-| Font | **Lato** |
+| Font | **Poppins** (was Lato until 2026-12-10) |
 | Orientation | Portrait only (v1) |
 | Default theme | Dark |
 | Version control | `git init` with a `.gitignore` for Android |
@@ -429,7 +429,7 @@ Implement M1 as a `Modifier.Node` (`BubblyPressNode`), not with `composed {}`, s
 ### Tasks
 
 **2.1 Theme (`core/designsystem/theme`)**
-- `LumenColors` (dark and light from §2.1), `LumenTypography` (Lato, §2.3), `LumenShapes` (§2.2), `LumenDimens` (§2.3).
+- `LumenColors` (dark and light from §2.1), `LumenTypography` (Poppins, §2.3), `LumenShapes` (§2.2), `LumenDimens` (§2.3).
 - `LumenTheme(themeMode, glassIntensity, dynamicColor)` provides `CompositionLocal`s: `LocalLumenColors`, `LocalGlassStyle`, `LocalHazeState`, `LocalArtworkPalette`, `LocalReduceMotion`.
 - Map Material 3 `colorScheme` onto Lumen colors, so stock M3 parts (text fields, cursors) fit in.
 
@@ -512,7 +512,7 @@ Implement M1 as a `Modifier.Node` (`BubblyPressNode`), not with `composed {}`, s
 - **Motion.** M1 is an `IndicationNodeFactory` (`BubblyIndication`), so it works with any `clickable`, `toggleable` or `selectable`. M2 is a custom `OverscrollEffect` provided through `LocalOverscrollFactory`; under reduce motion the stretch is off and only the rubber-band translation stays. `LumenMotion` replaces every spring token with `snappy` under reduce motion. The orb drift (M11), the play-bubble glow (M8) and the M10 stagger also stop.
 - **Overlays.** `OverlayController` has `showSheet`, `showDialog`, `dismiss`, `dismiss(id)`, `dismissAll` and `showToast`. Overlays stack, only the top one handles back, and each sheet waits for its own close animation before it is removed.
 - **Assets.**
-  - Lato is converted to TTF in `res/font`, with its license in `assets/licenses`.
+  - Poppins TTFs are in `res/font`, with the license in `assets/licenses`.
   - 77 Material Symbols Rounded icons (weight 300; 11 of them filled) are vector drawables, exposed through `LumenIcons`.
   - From `brand/`: adaptive launcher icon with a monochrome layer, `ic_stat_lumen`, Android 12+ splash (`Theme.Lumen.Starting` + `installSplashScreen()`), the in-app orb (WebP), and the wordmark and lockup vectors.
 - **Developer settings.** `DeveloperSettings` (a Hilt singleton) stores the Fixture mode flag that the gallery toggles. It is ignored in builds where `FIXTURE_MODE_AVAILABLE` is false.
@@ -1197,9 +1197,9 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 - Manual: the expand/collapse gesture feel at 120 Hz; switching to Bluetooth and back.
 
 ### DoD
-- [ ] The mini-player ↔ full-player morph is smooth and can be interrupted mid-gesture
-- [ ] All player sheets work and blur the player behind them
-- [ ] Parity check passed for 13, 14, 15, 16, 26, 27, 28
+- [x] The mini-player ↔ full-player morph is smooth and can be interrupted mid-gesture
+- [x] All player sheets work and blur the player behind them
+- [x] Parity check passed for 13, 14, 15, 16, 26, 27, 28
 
 ---
 

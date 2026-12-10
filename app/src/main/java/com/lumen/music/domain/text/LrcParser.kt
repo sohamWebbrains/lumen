@@ -5,6 +5,7 @@ import com.lumen.music.domain.model.Lyrics
 
 object LrcParser {
     private val timeTag = Regex("""\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?]""")
+    private val offsetTag = Regex("""^\s*\[offset:\s*([+-]?\d+)\s*]\s*$""", RegexOption.IGNORE_CASE)
     private const val MS_PER_SECOND = 1000L
     private const val SECONDS_PER_MINUTE = 60L
     private const val CENTI_DIGITS = 2
@@ -14,10 +15,20 @@ object LrcParser {
         text: String,
         provider: String? = null,
     ): Lyrics? {
+        val source = text.lineSequence().toList()
+        val offset =
+            source.firstNotNullOfOrNull { line ->
+                offsetTag
+                    .find(line)
+                    ?.groupValues
+                    ?.get(1)
+                    ?.toLongOrNull()
+            } ?: 0L
         val lines =
-            text
-                .lineSequence()
+            source
+                .asSequence()
                 .flatMap { parseLine(it) }
+                .map { line -> line.copy(timeMs = line.timeMs?.minus(offset)?.coerceAtLeast(0L)) }
                 .sortedBy { it.timeMs }
                 .toList()
         return if (lines.isEmpty()) null else Lyrics(lines, synced = true, provider = provider)
@@ -39,15 +50,23 @@ object LrcParser {
     }
 
     private fun parseLine(line: String): Sequence<LyricLine> {
-        val tags = timeTag.findAll(line).toList()
+        val trimmed = line.trim()
+        val tags = mutableListOf<MatchResult>()
+        var cursor = 0
+        while (true) {
+            val match = timeTag.matchAt(trimmed, cursor) ?: break
+            tags += match
+            cursor = match.range.last + 1
+        }
         if (tags.isEmpty()) return emptySequence()
-        val lyric = line.substring(tags.last().range.last + 1).trim()
-        return tags.asSequence().map { match -> LyricLine(timeMs = toMillis(match), text = lyric) }
+        val lyric = trimmed.substring(cursor).trim()
+        return tags.asSequence().mapNotNull { match -> toMillis(match)?.let { LyricLine(timeMs = it, text = lyric) } }
     }
 
-    private fun toMillis(match: MatchResult): Long {
+    private fun toMillis(match: MatchResult): Long? {
         val minutes = match.groupValues[1].toLong()
         val seconds = match.groupValues[2].toLong()
+        if (seconds >= SECONDS_PER_MINUTE) return null
         val fraction = match.groupValues[3]
         val fractionMs =
             when {

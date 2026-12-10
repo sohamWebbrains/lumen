@@ -60,6 +60,10 @@ class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var clock: Clock
 
+    @Inject lateinit var sleepTimer: SleepTimer
+
+    @Inject lateinit var audioOutputs: AudioOutputs
+
     @Inject @ApplicationScope
     lateinit var appScope: CoroutineScope
 
@@ -69,6 +73,8 @@ class PlaybackService : MediaLibraryService() {
     private lateinit var player: ExoPlayer
     private lateinit var tracker: PlaybackHistoryTracker
     private var liked = false
+    private lateinit var sleepTarget: SleepTarget
+    private lateinit var routeTarget: AudioRouteTarget
 
     override fun onCreate() {
         super.onCreate()
@@ -84,6 +90,10 @@ class PlaybackService : MediaLibraryService() {
                 .build()
         setMediaNotificationProvider(LumenNotificationProvider(this))
         observeLikeState()
+        sleepTarget = ExoSleepTarget(player)
+        routeTarget = AudioRouteTarget { device -> player.setPreferredAudioDevice(device) }
+        sleepTimer.attach(sleepTarget)
+        audioOutputs.attach(routeTarget)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -93,6 +103,8 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        sleepTimer.detach(sleepTarget)
+        audioOutputs.detach(routeTarget)
         saveQueue()
         recordFinished(tracker.finish())
         session?.release()
@@ -138,6 +150,13 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = updateButtons()
+
+            override fun onPlayWhenReadyChanged(
+                playWhenReady: Boolean,
+                reason: Int,
+            ) {
+                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) sleepTimer.onTrackEnded()
+            }
         }
 
     @kotlin.OptIn(ExperimentalCoroutinesApi::class)
@@ -280,5 +299,22 @@ class PlaybackService : MediaLibraryService() {
                 val items = restored?.tracks.orEmpty().map { MediaItemFactory.build(it, restored?.context) }
                 MediaSession.MediaItemsWithStartPosition(items, restored?.index ?: 0, restored?.positionMs ?: 0L)
             }
+    }
+}
+
+@OptIn(UnstableApi::class)
+private class ExoSleepTarget(
+    private val player: ExoPlayer,
+) : SleepTarget {
+    override var volume: Float
+        get() = player.volume
+        set(value) {
+            player.volume = value
+        }
+
+    override fun pause() = player.pause()
+
+    override fun pauseAtEndOfTrack(enabled: Boolean) {
+        player.pauseAtEndOfMediaItems = enabled
     }
 }

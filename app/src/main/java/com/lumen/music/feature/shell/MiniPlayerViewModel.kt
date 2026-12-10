@@ -25,5 +25,10 @@ class MiniPlayerViewModel
                 onNext = { controller.skipNext() },
                 onPrevious = { controller.skipPrevious() },
                 onSeek = { controller.seekTo(it) },
+                onToggleShuffle = { controller.toggleShuffle() },
+                onCycleRepeat = { controller.cycleRepeat() },
+                onSkipTo = { controller.skipToIndex(it) },
+                onMove = { from, to -> controller.move(from, to) },
+                onRemove = { controller.remove(it) },
             )
     }

@@ -60,10 +60,8 @@ fun rememberBottomChromePadding(
 fun BottomChrome(
     mode: ChromeMode,
     player: PlayerUiState,
-    actions: PlayerActions,
     selectedTab: TopLevelDestination?,
     onTabSelected: (TopLevelDestination) -> Unit,
-    onExpandPlayer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimens = LumenTheme.dimens
@@ -77,10 +75,7 @@ fun BottomChrome(
             enter = slideInVertically(motion.bubble()) { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
-            Column {
-                MiniPlayer(state = player, actions = actions, onExpand = onExpandPlayer)
-                Spacer(Modifier.height(dimens.miniPlayerGap))
-            }
+            Spacer(Modifier.height(dimens.miniPlayerHeight + dimens.miniPlayerGap))
         }
         AnimatedVisibility(
             visible = showNav,

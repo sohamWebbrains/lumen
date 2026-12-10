@@ -83,7 +83,6 @@ import com.lumen.music.domain.model.Track
 import com.lumen.music.feature.home.OfflineBanner
 import com.lumen.music.feature.home.SectionRetry
 import com.lumen.music.feature.home.SectionState
-import com.lumen.music.feature.player.showTrackOptions
 import com.lumen.music.feature.search.SectionHeader
 import com.lumen.music.feature.shell.LocalBottomChromePadding
 import com.lumen.music.navigation.ContentTarget

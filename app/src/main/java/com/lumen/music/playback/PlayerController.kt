@@ -114,7 +114,7 @@ class PlayerController(
         context: PlaybackContext? = null,
     ): Job =
         command { player ->
-            val item = MediaItemFactory.build(track, context)
+            val item = MediaItemFactory.build(track, context, queued = true)
             if (player.mediaItemCount == 0) {
                 player.setMediaItem(item)
                 player.prepare()
@@ -129,8 +129,26 @@ class PlayerController(
         context: PlaybackContext? = null,
     ): Job =
         command { player ->
-            player.addMediaItem(MediaItemFactory.build(track, context))
-            if (player.mediaItemCount == 1) player.prepare()
+            val item = MediaItemFactory.build(track, context, queued = true)
+            if (player.mediaItemCount == 0) {
+                player.setMediaItem(item)
+                player.prepare()
+                return@command
+            }
+            player.addMediaItem(QueueOrder.queuedInsertIndex(player.currentMediaItemIndex, queuedFlags(player)), item)
+        }
+
+    fun removeTrack(key: String): Job =
+        command { player ->
+            val current = player.currentMediaItemIndex
+            for (index in player.mediaItemCount - 1 downTo 0) {
+                if (index != current && player.getMediaItemAt(index).mediaId == key) player.removeMediaItem(index)
+            }
+            if (player.currentMediaItem?.mediaId == key) {
+                val playing = player.currentMediaItemIndex
+                if (player.hasNextMediaItem()) player.seekToNextMediaItem() else player.pause()
+                if (player.currentMediaItemIndex != playing) player.removeMediaItem(playing)
+            }
         }
 
     fun move(
@@ -174,6 +192,23 @@ class PlayerController(
             refresh(connected)
         }
 
+    private fun queuedFlags(player: Player): List<Boolean> =
+        (0 until player.mediaItemCount).map { MediaItemFactory.isQueued(player.getMediaItemAt(it)) }
+
+    private fun upcoming(player: Player): List<QueueEntry> {
+        val timeline = player.currentTimeline
+        if (timeline.isEmpty || player.mediaItemCount == 0) return emptyList()
+        val next = { index: Int ->
+            timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled).takeIf { it != C.INDEX_UNSET }
+        }
+        return generateSequence(next(player.currentMediaItemIndex), next)
+            .mapNotNull { index ->
+                val item = player.getMediaItemAt(index)
+                MediaItemFactory.track(item)?.let { QueueEntry(index, it, MediaItemFactory.isQueued(item)) }
+            }.take(MAX_UPCOMING)
+            .toList()
+    }
+
     private fun refreshPosition(player: Player) {
         mutableState.value =
             mutableState.value.copy(
@@ -201,12 +236,15 @@ class PlayerController(
                 queue = (0 until count).mapNotNull { MediaItemFactory.track(player.getMediaItemAt(it)) },
                 currentIndex = if (count == 0) -1 else player.currentMediaItemIndex,
                 context = MediaItemFactory.context(currentItem),
+                upcoming = upcoming(player),
+                currentQueued = MediaItemFactory.isQueued(currentItem),
             )
         playing.value = player.isPlaying
     }
 
     companion object {
         const val DEFAULT_TICK_MS = 250L
+        const val MAX_UPCOMING = 150
 
         fun fromPlayerRepeat(mode: Int): RepeatMode =
             when (mode) {

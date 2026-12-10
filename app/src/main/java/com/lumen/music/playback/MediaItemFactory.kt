@@ -35,13 +35,16 @@ object MediaItemFactory {
     private const val EXTRA_CONTEXT_TYPE = "lumen.contextType"
     private const val EXTRA_CONTEXT_KEY = "lumen.contextKey"
     private const val EXTRA_CONTEXT_TITLE = "lumen.contextTitle"
+    private const val EXTRA_QUEUED = "lumen.queued"
 
     fun build(
         track: Track,
         context: PlaybackContext? = null,
+        queued: Boolean = false,
     ): MediaItem {
         val extras =
             Bundle().apply {
+                if (queued) putBoolean(EXTRA_QUEUED, true)
                 putString(EXTRA_SOURCE, track.source.name)
                 putString(EXTRA_ARTIST_KEY, track.artist.key)
                 track.album?.let { putString(EXTRA_ALBUM_KEY, it.key) }
@@ -129,6 +132,8 @@ object MediaItemFactory {
             releaseDate = extras.getString(EXTRA_RELEASE)?.let(::parseDate),
         )
     }
+
+    fun isQueued(item: MediaItem?): Boolean = item?.mediaMetadata?.extras?.getBoolean(EXTRA_QUEUED, false) == true
 
     fun context(item: MediaItem?): PlaybackContext? {
         val extras = item?.mediaMetadata?.extras ?: return null

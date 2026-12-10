@@ -44,10 +44,9 @@ import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.motion.bubblyClickable
-import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.domain.model.Artist
 import com.lumen.music.domain.model.Track
-import com.lumen.music.feature.player.showTrackOptions
+import com.lumen.music.feature.player.LocalPlayerSheets
 import com.lumen.music.navigation.ContentTarget
 
 @Composable
@@ -58,25 +57,14 @@ fun ArtistScreen(
     viewModel: ArtistViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val overlays = LocalOverlayController.current
-    val playingNext = stringResource(R.string.track_options_playing_next)
-    val added = stringResource(R.string.track_options_added)
+    val sheets = LocalPlayerSheets.current
     val actions =
         ArtistActions(
             onBack = onBack,
             onPlay = viewModel::play,
             onPlayPopular = viewModel::playPopular,
             onPlaySingle = viewModel::playSingle,
-            onTrackOptions = { track ->
-                overlays.showTrackOptions(
-                    track = track,
-                    playingNextLabel = playingNext,
-                    addedLabel = added,
-                    onPlayNext = viewModel::playNext,
-                    onAddToQueue = viewModel::addToQueue,
-                    onGoToAlbum = { it.album?.let { album -> onOpen(ContentTarget.Album(album.key)) } },
-                )
-            },
+            onTrackOptions = { track -> sheets?.trackOptions(track, showArtist = false) },
             onToggleFollow = viewModel::toggleFollow,
             onSelectDiscography = viewModel::selectDiscography,
             onOpen = onOpen,

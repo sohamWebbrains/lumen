@@ -78,9 +78,9 @@ class PlayerControllerTest {
                             .of(SourceId.JAMENDO, "e"),
                 ),
             )
-            assertThat(controller.keys()).containsExactly("a", "d", "b", "c", "e").inOrder()
+            assertThat(controller.keys()).containsExactly("a", "d", "e", "b", "c").inOrder()
 
-            controller.move(4, 1)
+            controller.move(2, 1)
             assertThat(controller.keys()).containsExactly("a", "e", "d", "b", "c").inOrder()
 
             controller.remove(2)
@@ -147,5 +147,51 @@ class PlayerControllerTest {
             assertThat(player.playWhenReady).isFalse()
             controller.togglePlayPause()
             assertThat(player.playWhenReady).isTrue()
+        }
+
+    @Test
+    fun given_queuedTracks_when_refreshing_then_upcomingFlagsUserQueueAheadOfContext() =
+        runTest(UnconfinedTestDispatcher()) {
+            val controller = controller()
+            controller.play(tracks, startIndex = 0, context = context)
+
+            controller.addToQueue(extra)
+
+            val upcoming = controller.state.value.upcoming
+            assertThat(upcoming.map { it.track.key.rawId }).containsExactly("d", "b", "c").inOrder()
+            assertThat(upcoming.map { it.queued }).containsExactly(true, false, false).inOrder()
+            assertThat(upcoming.map { it.index }).containsExactly(1, 2, 3).inOrder()
+            assertThat(controller.state.value.currentQueued).isFalse()
+
+            controller.skipToIndex(1)
+            assertThat(controller.state.value.currentQueued).isTrue()
+        }
+
+    @Test
+    fun given_hiddenTrack_when_removeTrack_then_dropsEveryOccurrenceAndSkipsCurrent() =
+        runTest(UnconfinedTestDispatcher()) {
+            val controller = controller()
+            controller.play(tracks + tracks[1], startIndex = 1)
+
+            controller.removeTrack(tracks[1].key.value)
+
+            assertThat(controller.keys()).containsExactly("a", "c").inOrder()
+            assertThat(
+                controller.state.value.current
+                    ?.key
+                    ?.rawId,
+            ).isEqualTo("c")
+        }
+
+    @Test
+    fun given_lastTrack_when_removeTrack_then_pausesInsteadOfSkipping() =
+        runTest(UnconfinedTestDispatcher()) {
+            val controller = controller()
+            controller.play(tracks, startIndex = 2)
+
+            controller.removeTrack(tracks[2].key.value)
+
+            assertThat(controller.keys()).containsExactly("a", "b", "c").inOrder()
+            assertThat(player.playWhenReady).isFalse()
         }
 }

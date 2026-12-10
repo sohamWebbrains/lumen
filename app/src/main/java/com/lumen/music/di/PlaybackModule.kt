@@ -1,15 +1,18 @@
 package com.lumen.music.di
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
+import com.lumen.music.R
 import com.lumen.music.data.local.db.LumenDatabase
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.MixRepository
+import com.lumen.music.playback.AudioOutputs
 import com.lumen.music.playback.CatalogStreamResolver
 import com.lumen.music.playback.LastQueueStore
 import com.lumen.music.playback.LibraryBrowseTree
@@ -20,6 +23,7 @@ import com.lumen.music.playback.PlaybackEvents
 import com.lumen.music.playback.PlayerController
 import com.lumen.music.playback.PlayerFactory
 import com.lumen.music.playback.SharedPrefsLastQueueStore
+import com.lumen.music.playback.SleepTimer
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -99,4 +103,18 @@ object PlaybackModule {
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             playbackEvents = events,
         )
+
+    @Provides
+    @Singleton
+    fun provideSleepTimer(): SleepTimer =
+        SleepTimer(
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+            now = SystemClock::elapsedRealtime,
+        )
+
+    @Provides
+    @Singleton
+    fun provideAudioOutputs(
+        @ApplicationContext context: Context,
+    ): AudioOutputs = AudioOutputs(context, context.getString(R.string.output_this_phone))
 }
