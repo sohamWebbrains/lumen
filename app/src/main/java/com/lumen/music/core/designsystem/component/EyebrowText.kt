@@ -1,0 +1,78 @@
+package com.lumen.music.core.designsystem.component
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.lumen.music.R
+import com.lumen.music.core.designsystem.icon.LumenIcons
+import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.motion.bubblyClickable
+
+@Composable
+fun EyebrowText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = LumenTheme.colors.eyebrow,
+) {
+    Text(
+        text = text.uppercase(),
+        style = LumenTheme.typography.eyebrow,
+        color = color,
+        modifier = modifier,
+        maxLines = 1,
+    )
+}
+
+@Composable
+fun GlassSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    onMore: (() -> Unit)? = null,
+) {
+    val colors = LumenTheme.colors
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(HEADER_HEIGHT),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = LumenTheme.typography.sectionTitle,
+            color = colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .semantics { heading() },
+        )
+        if (onMore != null) {
+            Icon(
+                imageVector = LumenIcons.ChevronRight,
+                contentDescription = stringResource(R.string.cd_see_all),
+                tint = colors.textSecondary,
+                modifier =
+                    Modifier
+                        .size(MORE_SIZE)
+                        .bubblyClickable(onClick = onMore),
+            )
+        }
+    }
+}
+
+private val HEADER_HEIGHT = 44.dp
+private val MORE_SIZE = 28.dp

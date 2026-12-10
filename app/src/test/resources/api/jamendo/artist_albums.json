@@ -1,0 +1,48 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 3,
+  "next": "https://api.jamendo.com/v3.0/albums?client_id=test-client-id&format=json&artist_id=527486&limit=3&offset=3"
+ },
+ "results": [
+  {
+   "id": "227453",
+   "name": "Inspiring Piano and Strings",
+   "releasedate": "2020-02-24",
+   "artist_id": "527486",
+   "artist_name": "ZaharVips",
+   "image": "https://usercontent.jamendo.com?type=album&id=227453&width=300&trackid=1738878",
+   "zip": "https://storage.jamendo.com/download/a227453/mp32/",
+   "shorturl": "https://jamen.do/l/a227453",
+   "shareurl": "https://www.jamendo.com/list/a227453",
+   "zip_allowed": true
+  },
+  {
+   "id": "252385",
+   "name": "Corporate Music",
+   "releasedate": "2020-02-26",
+   "artist_id": "527486",
+   "artist_name": "ZaharVips",
+   "image": "https://usercontent.jamendo.com?type=album&id=252385&width=300&trackid=1739264",
+   "zip": "https://storage.jamendo.com/download/a252385/mp32/",
+   "shorturl": "https://jamen.do/l/a252385",
+   "shareurl": "https://www.jamendo.com/list/a252385",
+   "zip_allowed": true
+  },
+  {
+   "id": "261029",
+   "name": "Happy Bells",
+   "releasedate": "2020-02-28",
+   "artist_id": "527486",
+   "artist_name": "ZaharVips",
+   "image": "https://usercontent.jamendo.com?type=album&id=261029&width=300&trackid=1739733",
+   "zip": "https://storage.jamendo.com/download/a261029/mp32/",
+   "shorturl": "https://jamen.do/l/a261029",
+   "shareurl": "https://www.jamendo.com/list/a261029",
+   "zip_allowed": true
+  }
+ ]
+}

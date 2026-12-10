@@ -1,0 +1,42 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 3,
+  "next": "https://api.jamendo.com/v3.0/playlists?client_id=test-client-id&format=json&limit=3&namesearch=chill&offset=3"
+ },
+ "results": [
+  {
+   "id": "100086550",
+   "name": "Ambiente, Lunge, Chillout",
+   "creationdate": "2014-12-03",
+   "user_id": "4014817",
+   "user_name": "curator@example.com",
+   "zip": "https://storage.jamendo.com/download/p100086550/mp32/",
+   "shorturl": "https://jamen.do/l/p100086550",
+   "shareurl": "https://www.jamendo.com/list/p100086550"
+  },
+  {
+   "id": "100268",
+   "name": "Chillin",
+   "creationdate": "2009-01-19",
+   "user_id": "555416",
+   "user_name": "jdhall75",
+   "zip": "https://storage.jamendo.com/download/p100268/mp32/",
+   "shorturl": "https://jamen.do/l/p100268",
+   "shareurl": "https://www.jamendo.com/list/p100268"
+  },
+  {
+   "id": "100276",
+   "name": "chillout",
+   "creationdate": "2009-01-19",
+   "user_id": "69982",
+   "user_name": "sleeva",
+   "zip": "https://storage.jamendo.com/download/p100276/mp32/",
+   "shorturl": "https://jamen.do/l/p100276",
+   "shareurl": "https://www.jamendo.com/list/p100276"
+  }
+ ]
+}

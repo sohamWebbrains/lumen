@@ -1,0 +1,62 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 1
+ },
+ "results": [
+  {
+   "id": "527486",
+   "name": "ZaharVips",
+   "website": "",
+   "joindate": "2020-02-24",
+   "image": "https://usercontent.jamendo.com?type=artist&id=527486&width=300",
+   "tracks": [
+    {
+     "album_id": "227453",
+     "album_name": "Inspiring Piano and Strings",
+     "id": "1738878",
+     "name": "Inspiring Piano and Strings",
+     "duration": "153",
+     "releasedate": "2020-02-24",
+     "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+     "album_image": "https://usercontent.jamendo.com?type=album&id=227453&width=300&trackid=1738878",
+     "image": "https://usercontent.jamendo.com?type=album&id=227453&width=300&trackid=1738878",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=1738878&format=mp32&from=DR2DLina2QY%2Bm0WznHegVA%3D%3D%7CBgmY9HqfJFmXqeUmz9t4MA%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/1738878/mp32/",
+     "audiodownload_allowed": true
+    },
+    {
+     "album_id": "252385",
+     "album_name": "Corporate Music",
+     "id": "1739264",
+     "name": "Corporate Music",
+     "duration": "136",
+     "releasedate": "2020-02-26",
+     "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+     "album_image": "https://usercontent.jamendo.com?type=album&id=252385&width=300&trackid=1739264",
+     "image": "https://usercontent.jamendo.com?type=album&id=252385&width=300&trackid=1739264",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=1739264&format=mp32&from=lYo5oNCy92RP%2FJd6JsrnqQ%3D%3D%7C9fzobgyFg6iEeaPhLLW2Ig%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/1739264/mp32/",
+     "audiodownload_allowed": true
+    },
+    {
+     "album_id": "261029",
+     "album_name": "Happy Bells",
+     "id": "1739733",
+     "name": "Happy Bells",
+     "duration": "138",
+     "releasedate": "2020-02-28",
+     "license_ccurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+     "album_image": "https://usercontent.jamendo.com?type=album&id=261029&width=300&trackid=1739733",
+     "image": "https://usercontent.jamendo.com?type=album&id=261029&width=300&trackid=1739733",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=1739733&format=mp32&from=xv79WAaxIe%2F5C9T6ihBirg%3D%3D%7COpnVGF7ZO65KnyWCfd53aQ%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/1739733/mp32/",
+     "audiodownload_allowed": true
+    }
+   ]
+  }
+ ]
+}

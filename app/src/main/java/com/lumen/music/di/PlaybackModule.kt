@@ -1,0 +1,102 @@
+package com.lumen.music.di
+
+import android.content.Context
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import com.lumen.music.data.local.db.LumenDatabase
+import com.lumen.music.data.local.prefs.UserPreferencesRepository
+import com.lumen.music.data.repository.CatalogRepository
+import com.lumen.music.data.repository.HistoryRepository
+import com.lumen.music.data.repository.LibraryRepository
+import com.lumen.music.data.repository.MixRepository
+import com.lumen.music.playback.CatalogStreamResolver
+import com.lumen.music.playback.LastQueueStore
+import com.lumen.music.playback.LibraryBrowseTree
+import com.lumen.music.playback.MediaControllerConnector
+import com.lumen.music.playback.PlaybackCache
+import com.lumen.music.playback.PlaybackDataSources
+import com.lumen.music.playback.PlaybackEvents
+import com.lumen.music.playback.PlayerController
+import com.lumen.music.playback.PlayerFactory
+import com.lumen.music.playback.SharedPrefsLastQueueStore
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import java.time.Clock
+import javax.inject.Singleton
+
+@OptIn(UnstableApi::class)
+@Module
+@InstallIn(SingletonComponent::class)
+object PlaybackModule {
+    @Provides
+    @Singleton
+    fun providePlaybackCache(
+        @ApplicationContext context: Context,
+        preferences: UserPreferencesRepository,
+    ): PlaybackCache = PlaybackCache(context) { runBlocking { preferences.current().cacheLimitMb } * PlaybackCache.BYTES_PER_MB }
+
+    @Provides
+    @Singleton
+    fun provideStreamResolver(
+        catalog: CatalogRepository,
+        preferences: UserPreferencesRepository,
+        clock: Clock,
+    ): CatalogStreamResolver = CatalogStreamResolver(catalog, preferences, clock)
+
+    @Provides
+    @Singleton
+    fun provideMediaDataSourceFactory(
+        cache: PlaybackCache,
+        @BaseHttpClient base: OkHttpClient,
+        resolver: CatalogStreamResolver,
+    ): DataSource.Factory =
+        PlaybackDataSources.chain(
+            cache = cache.cache,
+            callFactory = base.newBuilder().cache(null).build(),
+            userAgent = NetworkModule.userAgent,
+            resolver = resolver,
+        )
+
+    @Provides
+    @Singleton
+    fun providePlayerFactory(
+        @ApplicationContext context: Context,
+        dataSourceFactory: DataSource.Factory,
+    ): PlayerFactory = PlayerFactory(context, dataSourceFactory)
+
+    @Provides
+    @Singleton
+    fun provideLastQueueStore(
+        @ApplicationContext context: Context,
+    ): LastQueueStore = SharedPrefsLastQueueStore(context)
+
+    @Provides
+    @Singleton
+    fun provideBrowseTree(
+        history: HistoryRepository,
+        library: LibraryRepository,
+        mixes: MixRepository,
+        database: LumenDatabase,
+    ): LibraryBrowseTree = LibraryBrowseTree(history, library, mixes, database.trackDao())
+
+    @Provides
+    @Singleton
+    fun providePlayerController(
+        @ApplicationContext context: Context,
+        events: PlaybackEvents,
+    ): PlayerController =
+        PlayerController(
+            connector = MediaControllerConnector(context),
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+            playbackEvents = events,
+        )
+}

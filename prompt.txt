@@ -1,0 +1,498 @@
+=====================================================================
+UI REFERENCE SCREENS — FROSTED & TRANSLUCENT MUSIC STREAMING APP
+=====================================================================
+
+ROLE
+You are a senior mobile UI designer. Generate high-fidelity, photorealistic
+UI mockup images for an ORIGINAL Android music-streaming app. These images
+are design references for a personal learning project.
+
+---------------------------------------------------------------------
+1. ORIGINALITY RULES (MUST FOLLOW)
+---------------------------------------------------------------------
+- This is an ORIGINAL app. Do NOT copy any existing app's branding.
+- No Spotify logo, Spotify name, Spotify green (#1DB954), or Spotify layouts.
+- No OPPO / ColorOS logos or assets. Use only the general frosted-glass style.
+- No real artist names, real album covers, real song titles, or real lyrics.
+  Invent fictional artists, albums, playlists and song names
+  (e.g. "Neon Harbor", "Velvet Static", "Midnight Orchard", "Solar Drift").
+- Album art: original abstract artwork only (gradients, 3D blobs, liquid
+  shapes, soft light, grain textures, minimal illustrations).
+- Temporary app name and wordmark: "Lumen" (simple, clean, lowercase is fine).
+  App icon: a soft glass droplet / orb with an inner glow. No music-note cliché.
+
+---------------------------------------------------------------------
+2. GLOBAL DESIGN LANGUAGE (APPLY TO EVERY SCREEN)
+---------------------------------------------------------------------
+Style keywords:
+  Frosted glass, translucent, glassmorphism, bubbly, soft, airy, liquid,
+  depth, light refraction, premium, calm, modern Android 2026 flagship UI.
+
+Glass surfaces:
+- Every bar, card, sheet, chip, button and mini-player is frosted glass that
+  blurs the colorful content behind it (backdrop blur ~30-40px).
+- Dark theme glass: black tint at 35-55% opacity.
+  Light theme glass: white tint at 45-65% opacity.
+- 1px hairline border on all glass: white at 15-25% opacity, slightly brighter
+  on the top edge, like light catching the glass.
+- Subtle inner highlight / specular sheen on the top-left of glass elements.
+- Soft diffuse shadows, never harsh.
+
+Bubbly effect:
+- Large rounded corners everywhere: cards 24-28dp, sheets 32dp, buttons fully
+  pill-shaped, play buttons perfect circles.
+- Floating glass "bubbles" / orbs drift softly in the background with gentle
+  refraction and blur.
+- Primary buttons look like glossy glass bubbles: slightly convex, with an
+  inner glow and highlight.
+- Chips and tags are small glass pills.
+- Elements float with soft spacing, like layered sheets of glass.
+
+Background:
+- A rich, dynamic, blurred gradient mesh taken from the current album art's
+  colors (deep violet, electric blue, magenta, teal, warm peach). It
+  changes per screen to match the featured content.
+- The default background is dark (near-black #0B0B12 to deep indigo) with
+  colorful glowing blurred blobs behind the glass.
+
+Color:
+- Accent color: luminous iris/violet (#8B7CFF) with a cyan glow (#5EE6FF)
+  for active states, progress bars and the play button.
+- Text on dark: white #FFFFFF (primary), white 70% (secondary), white 45% (tertiary).
+- Keep text contrast readable on glass (at least 4.5:1).
+
+Typography:
+- A clean geometric sans-serif (similar in feel to Inter / SF Pro / Google Sans).
+- Big bold headers (28-34sp), medium titles (17-20sp), body 14-15sp,
+  captions 12sp. Generous letter spacing on small caps labels.
+
+Icons:
+- Rounded line icons, 1.75px stroke, consistent set. Active icons are filled
+  with a soft glow.
+
+Device frame:
+- Modern Android phone, 1080 x 2400 px (20:9), flat front view, no hands.
+- Status bar at top (time 9:41, signal, wifi, battery), slim gesture
+  navigation pill at the bottom.
+- Optional: render inside a thin bezel-less phone frame on a neutral
+  dark backdrop.
+
+Persistent navigation (on main screens):
+- A floating frosted-glass bottom navigation bar, pill-shaped, detached from
+  the screen edges (16dp margin), with 4 tabs: Home, Search, Library, Profile.
+- A floating frosted-glass MINI-PLAYER bubble directly above the nav bar:
+  album thumbnail (rounded), song title, artist, a thin glowing progress line,
+  play/pause bubble button, and a "next" button.
+
+---------------------------------------------------------------------
+3. SCREENS TO GENERATE
+---------------------------------------------------------------------
+Generate ONE image per screen. Keep the design system identical across all
+screens, so they look like one cohesive app. Dark theme unless stated.
+
+01 — Splash Screen
+  Centered glowing glass orb logo "Lumen" over a slowly blooming gradient
+  mesh with floating translucent bubbles. Minimal, calm.
+
+02 — Onboarding: Pick Your Genres
+  Title "What do you love to hear?". A cloud of bubbly glass genre pills of
+  varying sizes (Lo-fi, Electronic, Hip-Hop, Ambient, Indie, Jazz, Acoustic,
+  House, R&B, Cinematic, World, Chill). Selected ones glow violet with a
+  check. Glass "Continue" bubble button at the bottom.
+
+03 — Onboarding: Pick Artists
+  Title "Pick a few artists". A grid of circular glass artist bubbles with
+  original portrait art, names below. Selected ones have a glowing ring.
+  Search field at the top, "Done" button at the bottom.
+
+04 — Home
+  Greeting "Good evening" with a profile avatar bubble at the top. Glass
+  filter chips: All, Music, Mixes, New. A 2-column grid of 6 compact glass
+  shortcut cards (recent playlists). Horizontal carousels: "Made for you"
+  (large mix cards), "Trending now", "Fresh releases", "Recently played"
+  (circular). Mini-player and floating nav visible.
+
+05 — Search (Landing / Browse)
+  Big "Search" title. A large frosted search bubble "What do you want to
+  hear?". "Browse all" grid of genre/mood tiles. Each tile has its own
+  gradient glass with a tilted abstract art piece in the corner. Recent
+  searches row above as glass pills.
+
+06 — Search Results
+  Active query typed ("midnight"). Glass tab pills: Top, Songs, Artists,
+  Albums, Playlists. A featured "Top result" large glass card, then a song
+  list with thumbnails, titles, artists and a 3-dot menu. A source badge on
+  each row (small "A" or "J" pill, for the two music sources).
+
+07 — Genre / Mood Page
+  Header with a huge gradient hero and the genre title "Lo-fi Nights".
+  Sections: "Popular playlists", "Top tracks", "Artists to follow".
+
+08 — Your Library
+  Title "Your Library" with avatar, a "+" bubble and a search icon. Filter
+  pills: Playlists, Artists, Albums, Downloaded. Sort row "Recents" with a
+  grid/list toggle. A list of glass rows: Liked Songs (glowing gradient heart
+  tile, pinned), playlists, artists (circular), albums.
+
+09 — Liked Songs
+  Hero header with a glowing glass heart orb, title "Liked Songs", "248
+  songs". Big circular glass play bubble + shuffle bubble. A song list below
+  with a download toggle. The header blurs into the glass top bar on scroll.
+
+10 — Playlist Detail
+  Large square album art with a soft reflection under it. Title, owner avatar,
+  "2h 14m". Action row: like, download, share, more, then a large glowing
+  play bubble + shuffle. Track list with numbers. A blurred art-colored
+  background bleeds behind everything.
+
+11 — Album Detail
+  Like the playlist screen, but with the album artist, year, "Album" label,
+  numbered tracks, and a "More by this artist" carousel at the bottom. Also
+  shows the release date and the track count.
+
+12 — Artist Profile
+  A full-bleed hero artist image fading into the glass, a big artist name
+  overlaid, "1.2M monthly listeners", glass "Follow" pill, play bubble.
+  Sections: "Popular" (top 5 tracks), "Discography" (Albums / Singles
+  tabs), "Fans also like" (circular artists), "About" glass card with bio.
+
+13 — Now Playing (Full Player)
+  The whole screen background is the album art's colors, heavily blurred,
+  with glowing orbs. Top bar: down chevron, "Playing from playlist", name,
+  3-dot. A huge rounded album art card with a soft glow shadow. Title +
+  artist + heart. A glowing glass progress bar with times. Controls: shuffle,
+  previous, big glossy glass play/pause bubble, next, repeat. Bottom row:
+  output device, share, queue icons. A "Lyrics" glass card peeking at the bottom.
+
+14 — Now Playing: Lyrics View
+  The full-screen lyrics mode over the blurred art color. Use PLACEHOLDER
+  ORIGINAL lines only (e.g. "Lights fade over the harbor / we drift where the
+  signals go"). The current line is bright and large, past lines are dimmed,
+  upcoming lines are semi-transparent. Mini controls at the bottom.
+
+15 — Queue
+  Title "Queue". A "Now playing" glass card at the top. "Next in queue"
+  list with drag handles. "Next from: Playlist name" section. Glass bottom
+  actions: shuffle, repeat, sleep timer.
+
+16 — Track Options Bottom Sheet
+  A frosted glass sheet sliding up over a dimmed blurred screen. Header with
+  the track art, title and artist. Options with icons: Like, Add to playlist,
+  Add to queue, Go to album, Go to artist, Share, Download, Song credits,
+  Sleep timer, Hide song.
+
+17 — Add to Playlist Sheet
+  A glass sheet with a "New playlist" bubble button at the top, a search
+  field, and a playlist list with selectable glass checkmarks. A "Done" bubble.
+
+18 — Create Playlist Dialog
+  A centered glass dialog "Give your playlist a name", a glass text field
+  with a glowing caret, and "Cancel" / "Create" pills over the blurred background.
+
+19 — Edit Playlist
+  Cover image picker (glass placeholder with a camera bubble), name and
+  description fields, a track list with drag handles and remove (−) bubbles.
+
+20 — Recently Played / History
+  A list grouped by "Today", "Yesterday", "This week", with timestamps.
+  A glass "Clear history" pill.
+
+21 — Downloads / Offline
+  Title "Downloads". A storage usage glass card with a glowing ring chart
+  ("2.4 GB of 64 GB"). A list of downloaded playlists and songs with
+  progress rings for in-progress downloads.
+
+22 — Profile
+  A large avatar bubble with a glow ring, display name, "12 playlists ·
+  48 following". Glass stat cards: Minutes listened, Top genre, Top artist.
+  Sections: "Public playlists", "Recently played artists". An edit profile pill.
+
+23 — Made For You Hub
+  Large stacked glass cards for Daily Mix 1-4, "Discover Weekly"-style
+  "Fresh Finds", "Release Radar"-style "New for you", "Throwback" and
+  "On Repeat". Each card has a unique gradient orb art and a mix title.
+  (Use generic original names only.)
+
+24 — Year in Music Recap (Story Card)
+  A vertical story-style screen with progress segments at the top. Bold
+  playful typography: "You listened for 18,240 minutes". Floating 3D glass
+  bubbles, confetti-like orbs, and a "Share" glass button.
+
+25 — Song Credits Sheet
+  A glass sheet: track title, then Performed by, Written by, Produced by,
+  Source (Audius / Jamendo) and License (e.g. "CC BY-SA 4.0").
+
+26 — Share Sheet + Share Card
+  A preview of a shareable glass story card (art, title, artist, Lumen
+  wordmark) above a row of share targets (Copy link, Messages, Instagram
+  Stories, WhatsApp, More) as glass bubbles.
+
+27 — Sleep Timer Sheet
+  A glass sheet with options: 5, 15, 30, 45 min, 1 hour, End of track. A
+  glowing circular dial preview for the active timer, and a "Turn off" pill.
+
+28 — Output Device Picker
+  A glass sheet "Listening on": This phone (active, glowing), Bluetooth
+  headphones, Speaker, with a volume slider bubble.
+
+29 — Equalizer
+  Title "Equalizer". A large glass card with a smooth glowing curve over 6
+  band sliders, preset pills (Flat, Bass boost, Vocal, Acoustic, Electronic,
+  Night), and Bass / Treble knob bubbles.
+
+30 — What's New / Notifications Feed
+  A list of glass cards: new releases from followed artists, playlist
+  updates, with "New" glow dots and timestamps.
+
+31 — Settings (Main)
+  Title "Settings". Grouped glass sections: Account (local profile only),
+  Playback, Audio quality, Storage, Appearance (Dark / Light / Auto, glass
+  intensity slider, dynamic color toggle), Notifications, Privacy, About.
+
+32 — Settings: Playback
+  Toggles as bubbly glass switches: Crossfade (with a slider), Gapless
+  playback, Normalize volume, Autoplay similar music, Show lyrics,
+  Mono audio.
+
+33 — Settings: Audio Quality & Storage
+  Streaming quality pills (Low / Normal / High / Very high), download
+  quality, cache size with a glass progress bar, "Clear cache" pill.
+
+34 — About & Licenses
+  The app icon orb, version "1.0.0", credits "Music from Audius and
+  Jamendo", an open-source licenses list, and a "Made for learning"
+  note.
+
+35 — Offline / Error / Empty States (one image, 3 phones side by side)
+  a) No internet: a glass cloud bubble with a slash, "You're offline", a
+     "Go to Downloads" pill.
+  b) Empty library: a glass bubble cluster, "Your library is empty", a
+     "Find music" pill.
+  c) No search results: a "No results for 'xyz'" glass card with suggestions.
+
+36 — Android Media Notification + Lock Screen
+  The lock screen with a large frosted media widget: art, title, artist,
+  progress, and controls. Plus the expanded notification-shade media card
+  in the same glass style.
+
+37 — Light Theme Showcase (one image, 3 phones side by side)
+  Home, Now Playing and Library in LIGHT frosted theme: white milky glass,
+  pastel gradient backgrounds (lavender, sky blue, peach), dark text.
+
+OPTIONAL (only if asked later):
+  38 — Podcast / Show page
+  39 — Episode page
+  40 — Audiobook page
+
+---------------------------------------------------------------------
+4. OUTPUT INSTRUCTIONS
+---------------------------------------------------------------------
+- Generate screens one by one, in the numbered order above.
+- Resolution: 1080 x 2400 px per single-phone screen. Multi-phone images
+  (35, 37): 3240 x 2400 px.
+- Save each image as PNG in a folder named "reference-screens" with the
+  filename format: NN-screen-name.png
+  (e.g. 01-splash.png, 04-home.png, 13-now-playing.png).
+- Keep the SAME design system, icon set, typography, corner radii, glass
+  opacity, nav bar and mini-player across all images.
+- All text must be crisp, legible, and in English. No lorem ipsum. Use
+  realistic but fictional content.
+- No watermarks, no real brand logos, no copyrighted artwork or lyrics.
+- After all screens are done, also create "00-overview.png": a single
+  board showing all screens as thumbnails in a grid with their numbers and names.
+
+---------------------------------------------------------------------
+5. QUALITY CHECK BEFORE SAVING EACH IMAGE
+---------------------------------------------------------------------
+[ ] Glass is clearly frosted (background visibly blurred through it)
+[ ] Hairline borders + top highlights on glass surfaces
+[ ] Bubbly rounded shapes, glossy bubble buttons
+[ ] Colorful blurred gradient mesh + floating orbs behind the glass
+[ ] Readable text contrast
+[ ] No Spotify or other real-brand elements
+[ ] Consistent with the previously generated screens
+=====================================================================
+
+
+=====================================================================
+PART 2 — LUMEN LOGO & BRAND ASSETS (GLASSY + TRANSPARENT)
+=====================================================================
+(This part can be used on its own. Paste everything from here down.)
+
+ROLE
+You are a senior brand and icon designer. Design the logo system for
+"Lumen", an ORIGINAL Android music-streaming app. Its whole UI is frosted,
+translucent glass with bubbly, liquid shapes (see the "reference-screens"
+folder, especially 01-splash.png, 04-home.png and 34-about-licenses.png,
+and match their look).
+
+---------------------------------------------------------------------
+A. BRAND IDEA
+---------------------------------------------------------------------
+- Name: "lumen" (always lowercase in the wordmark). Lumen means a unit of
+  light, so the logo is about LIGHT held inside GLASS.
+- The mark is a glossy glass ORB / BUBBLE: a sphere of clear and frosted
+  glass with a soft glowing light core inside, as if music were light
+  caught in a droplet.
+- Mood: calm, premium, liquid, soft, luminous, modern, friendly.
+
+---------------------------------------------------------------------
+B. ORIGINALITY RULES (MUST FOLLOW)
+---------------------------------------------------------------------
+- 100% original. Must NOT resemble any existing logo or app icon.
+- No Spotify elements: no three curved stacked arcs/bars, no green
+  (#1DB954), no circle-with-sound-waves layout.
+- No OPPO, ColorOS, Apple, Siri, Google Assistant, Cortana or other
+  assistant-orb lookalikes. No real brand logos, no watermarks.
+- No music-note, headphone, vinyl-record or equalizer-bar clichés.
+- If a sound hint is used inside the orb, at most ONE soft refracted
+  ripple ring or a single flowing light ribbon. Never stacked arcs.
+
+---------------------------------------------------------------------
+C. THE MARK (GLASS ORB) — VISUAL SPEC
+---------------------------------------------------------------------
+Shape:
+- A perfect sphere with a strong, simple circular silhouette that reads
+  clearly even at 24 px.
+- Optional: a very subtle droplet softness at the top-right (no hard point).
+
+Glass material:
+- Clear glass rim with a fine bright rim light (white 60-80%).
+- A frosted, milky inner layer (soft blur, gentle grain) that diffuses the
+  core light.
+- Refraction: background colors bend slightly at the edges.
+- A crisp specular highlight at the top-left (a curved window reflection)
+  plus a tiny secondary sparkle.
+- Soft caustic light pooling at the bottom-right inside the sphere.
+
+Light core:
+- A glowing core slightly off-center (lower-left of center).
+- Gradient: luminous violet #8B7CFF -> soft magenta #C77DFF -> cyan glow
+  #5EE6FF at the edges of the glow.
+- Optional: one smooth light ribbon flowing through the core (like the
+  liquid ribbon artwork in the references), very soft and subtle.
+
+Shadow:
+- Only a soft ambient glow under the orb, tinted violet (no hard drop shadow).
+
+Simplicity:
+- Max 3 visual ideas: rim, frosted body, light core. It must still read
+  as "glowing glass orb" when shrunk to 48 px.
+
+---------------------------------------------------------------------
+D. WORDMARK
+---------------------------------------------------------------------
+- Text: exactly "lumen" (lowercase, 5 letters, spelled correctly).
+- Typeface feel: clean geometric rounded sans (like Lato / Nunito /
+  Quicksand), Medium weight, generous letter spacing (+4 to +6%).
+- Optional custom detail: soften the terminals of "l" and "n". Keep it
+  very legible.
+- Versions:
+  1. GLASS: letters made of translucent frosted glass, thin bright rim,
+     a soft violet/cyan inner glow and refraction, on a transparent
+     background.
+  2. SOLID WHITE: flat #FFFFFF, for dark backgrounds.
+  3. SOLID INK: flat #17132B, for light backgrounds.
+
+---------------------------------------------------------------------
+E. COLOR PALETTE (use only these)
+---------------------------------------------------------------------
+  Deep background    #0B0B12   Indigo depth      #140F24
+  Iris violet        #8B7CFF   Violet deep       #6A5AE0
+  Soft magenta       #C77DFF   Cyan glow         #5EE6FF
+  Lavender light     #DCD3FF   Sky light         #CDEBFF
+  Peach light        #FFE0CF   Ink (light mode)  #17132B
+  White              #FFFFFF
+
+---------------------------------------------------------------------
+F. STEP 1 — CONCEPT EXPLORATION (DO THIS FIRST, THEN STOP)
+---------------------------------------------------------------------
+Create ONE board "brand/00-concepts.png" (3000 x 2000 px, background
+#0B0B12) with 4 different orb concepts, side by side, labeled A-D:
+  A. Pure orb: clear glass sphere + glowing core, nothing else.
+  B. Orb with one soft light ribbon flowing through the core.
+  C. Orb with one refracted ripple ring around the core.
+  D. Orb with a crescent of frosted glass covering part of the core
+     (light "rising" from behind frost).
+Under each concept, show it at 3 sizes: 512 px, 96 px and 48 px, plus a
+lockup with the "lumen" wordmark.
+STOP after this board and ask me which concept to finalize.
+
+---------------------------------------------------------------------
+G. STEP 2 — FINAL ASSET SET (AFTER I PICK A CONCEPT)
+---------------------------------------------------------------------
+Save everything in a folder named "brand". Transparent = real alpha
+channel (PNG-32). If true transparency isn't possible for an asset, also
+export it on #0B0B12 and on #FFFFFF.
+
+  #   File                              Size (px)     Background    Notes
+  --  --------------------------------  ------------  ------------  ----------------------------------------------
+  L01 01-mark-glass.png                 2048 x 2048   transparent   Master glass orb, centered, 10% padding
+  L02 02-app-icon-full.png              1024 x 1024   gradient      Orb on #140F24 -> #0B0B12 radial gradient with
+                                                                    soft violet orbs; square, NO rounded corners
+                                                                    (the launcher masks it)
+  L03 03-play-store-icon.png            512 x 512     gradient      Same as L02, scaled
+  L04 04-adaptive-foreground.png        432 x 432     transparent   Android adaptive icon foreground. The orb must
+                                                                    fit inside the central 288 x 288 safe zone
+                                                                    (ideally a 264 px diameter circle)
+  L05 05-adaptive-background.png        432 x 432     gradient      Background layer only (no orb): deep indigo
+                                                                    radial gradient + 2 soft blurred violet/cyan glows
+  L06 06-monochrome-icon.png            432 x 432     transparent   Android 13+ themed icon: ONE flat color (white),
+                                                                    solid silhouette of the orb with the core as a
+                                                                    cut-out shape, inside the same 288 px safe zone.
+                                                                    No gradients, no glow
+  L07 07-notification-icon.png          96 x 96       transparent   Status-bar icon: pure white flat silhouette,
+                                                                    simple orb + core cut-out, no gradients, no
+                                                                    thin details (must read at 24 px)
+  L08 08-splash-icon.png                1152 x 1152   transparent   Android 12+ splash icon: orb fits inside the
+                                                                    central 768 px diameter circle
+  L09 09-wordmark-glass.png             2400 x 800    transparent   Glass "lumen" wordmark
+  L10 10-wordmark-white.svg             vector        transparent   Flat white wordmark (write clean SVG paths)
+  L11 11-wordmark-ink.svg               vector        transparent   Flat #17132B wordmark
+  L12 12-lockup-horizontal-glass.png    3000 x 1000   transparent   Orb left + "lumen" right, orb height = 1.6x
+                                                                    the x-height, gap = 0.5x orb width
+  L13 13-lockup-stacked-glass.png       2000 x 2400   transparent   Orb above "lumen", centered (splash/About)
+  L14 14-lockup-horizontal-white.svg    vector        transparent   Flat white version of L12 (for share cards,
+                                                                    lock-screen media card header)
+  L15 15-mark-flat.svg                  vector        transparent   Flat 2-color version of the orb (violet
+                                                                    #8B7CFF + cyan #5EE6FF) for tiny or print use
+
+---------------------------------------------------------------------
+H. STEP 3 — PRESENTATION BOARDS
+---------------------------------------------------------------------
+  B01 brand/20-brand-sheet.png (4000 x 3000 px, dark #0B0B12):
+      - Master orb (large) + concept name
+      - All lockups (horizontal, stacked, glass, white, ink)
+      - Color palette swatches with hex codes
+      - Clear space rule: keep space equal to 0.25x the orb diameter on
+        all sides
+      - Minimum sizes: mark 24 px, horizontal lockup 96 px wide
+      - Do / Don't: don't stretch, don't recolor outside the palette,
+        don't add drop shadows, don't put it on busy photos without a
+        glass backing
+
+  B02 brand/21-icon-in-context.png (3000 x 2000 px):
+      - The app icon on an Android home-screen grid in dark and light
+        wallpapers, next to generic placeholder icons (no real brand icons)
+      - Masked as circle, squircle and rounded square
+      - The themed monochrome icon on a tinted Android 13+ home screen
+      - Legibility strip: the icon at 192, 96, 48, 32 and 24 px
+
+  B03 brand/22-logo-on-backgrounds.png (3000 x 2000 px):
+      - The horizontal lockup on: #0B0B12, the light pastel gradient
+        (lavender/sky/peach), a blurred album-art gradient, and a frosted
+        glass card (like the app's mini-player)
+
+---------------------------------------------------------------------
+I. QUALITY CHECK BEFORE SAVING EACH ASSET
+---------------------------------------------------------------------
+[ ] Clearly reads as a glowing GLASS ORB (rim, frost, core, highlight)
+[ ] Still recognizable at 48 px and 24 px
+[ ] Wordmark spelled exactly "lumen", lowercase, crisp edges
+[ ] Only palette colors used
+[ ] Transparent assets have a real alpha channel, with no halo or fringe
+[ ] Adaptive / splash / monochrome icons respect their safe zones
+[ ] Notification + monochrome icons are flat single-color silhouettes
+[ ] Matches the look of the reference screens (01, 04, 34)
+[ ] Original: does not resemble any existing brand's logo
+=====================================================================

@@ -1,0 +1,20 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 1
+ },
+ "results": [
+  {
+   "id": "527486",
+   "name": "ZaharVips",
+   "website": "",
+   "joindate": "2020-02-24",
+   "image": "https://usercontent.jamendo.com?type=artist&id=527486&width=300",
+   "shorturl": "https://jamen.do/a/527486",
+   "shareurl": "https://www.jamendo.com/artist/527486"
+  }
+ ]
+}

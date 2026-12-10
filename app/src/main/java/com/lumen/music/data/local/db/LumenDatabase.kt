@@ -1,0 +1,48 @@
+package com.lumen.music.data.local.db
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+
+@Database(
+    entities = [
+        TrackEntity::class,
+        LikedTrackEntity::class,
+        PlaylistEntity::class,
+        PlaylistTrackEntity::class,
+        FollowedArtistEntity::class,
+        PlayEventEntity::class,
+        SearchHistoryEntity::class,
+        HiddenTrackEntity::class,
+        DownloadMetaEntity::class,
+        NotificationEntity::class,
+        MixCacheEntity::class,
+    ],
+    version = LumenDatabase.VERSION,
+    exportSchema = true,
+)
+abstract class LumenDatabase : RoomDatabase() {
+    abstract fun trackDao(): TrackDao
+
+    abstract fun likeDao(): LikeDao
+
+    abstract fun playlistDao(): PlaylistDao
+
+    abstract fun followDao(): FollowDao
+
+    abstract fun playEventDao(): PlayEventDao
+
+    abstract fun searchHistoryDao(): SearchHistoryDao
+
+    abstract fun hiddenTrackDao(): HiddenTrackDao
+
+    abstract fun downloadMetaDao(): DownloadMetaDao
+
+    abstract fun notificationDao(): NotificationDao
+
+    abstract fun mixCacheDao(): MixCacheDao
+
+    companion object {
+        const val VERSION = 1
+        const val NAME = "lumen.db"
+    }
+}

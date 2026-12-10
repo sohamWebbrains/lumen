@@ -1,0 +1,137 @@
+package com.lumen.music.testutil
+
+import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.source.MusicSource
+import com.lumen.music.domain.model.Album
+import com.lumen.music.domain.model.Artist
+import com.lumen.music.domain.model.ArtistRef
+import com.lumen.music.domain.model.Artwork
+import com.lumen.music.domain.model.AudioQuality
+import com.lumen.music.domain.model.ContentKey
+import com.lumen.music.domain.model.Genre
+import com.lumen.music.domain.model.Lyrics
+import com.lumen.music.domain.model.Playlist
+import com.lumen.music.domain.model.SourceId
+import com.lumen.music.domain.model.Track
+import com.lumen.music.domain.model.TrackKey
+import kotlinx.coroutines.flow.MutableStateFlow
+import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+class FakeConnectivity(
+    online: Boolean = true,
+) : ConnectivityObserver {
+    override val isOnline = MutableStateFlow(online)
+}
+
+class MutableClock(
+    var instant: Instant = Instant.parse("2026-12-10T08:00:00Z"),
+    private val zone: ZoneId = ZoneOffset.UTC,
+) : Clock() {
+    override fun getZone(): ZoneId = zone
+
+    override fun withZone(zone: ZoneId): Clock = MutableClock(instant, zone)
+
+    override fun instant(): Instant = instant
+
+    fun advanceMillis(millis: Long) {
+        instant = instant.plusMillis(millis)
+    }
+}
+
+fun testTrack(
+    source: SourceId,
+    id: String,
+    title: String = "Track $id",
+    artist: String = "Artist $id",
+    genre: String? = null,
+    durationMs: Long = 180_000,
+): Track =
+    Track(
+        key = TrackKey.of(source, id),
+        source = source,
+        title = title,
+        artist = ArtistRef(ContentKey.of(source, "artist-$artist"), artist),
+        album = null,
+        durationMs = durationMs,
+        artwork = Artwork("https://img/$id/s", "https://img/$id/m", "https://img/$id/l"),
+        genre = genre,
+        playCount = null,
+        license = null,
+        shareUrl = null,
+    )
+
+fun testArtist(
+    source: SourceId,
+    id: String,
+    name: String = "Artist $id",
+): Artist = Artist(ContentKey.of(source, id), source, name, Artwork.single("https://img/$id"), null, null, null)
+
+class FakeMusicSource(
+    override val id: SourceId,
+    var tracks: List<Track> = emptyList(),
+    var artists: List<Artist> = emptyList(),
+    var failure: Throwable? = null,
+    var lyrics: Lyrics? = null,
+    private val pageSize: Int = MusicSource.PAGE_SIZE,
+) : MusicSource {
+    val calls = mutableListOf<String>()
+
+    private fun <T> guard(
+        name: String,
+        block: () -> T,
+    ): T {
+        calls += name
+        failure?.let { throw it }
+        return block()
+    }
+
+    private fun <T> List<T>.page(page: Int) = drop(page * pageSize).take(pageSize)
+
+    override suspend fun search(
+        query: String,
+        page: Int,
+    ): List<Track> = guard("search:$page") { tracks.page(page) }
+
+    override suspend fun trending(page: Int): List<Track> = guard("trending:$page") { tracks.page(page) }
+
+    override suspend fun trendingByGenre(
+        genre: Genre,
+        page: Int,
+    ): List<Track> = guard("trendingByGenre:${genre.id}") { tracks.filter { it.genre == genre.title }.page(page) }
+
+    override suspend fun searchArtists(
+        query: String,
+        page: Int,
+    ): List<Artist> = guard("searchArtists:$page") { artists.page(page) }
+
+    override suspend fun popularArtists(
+        genre: Genre?,
+        page: Int,
+    ): List<Artist> = guard("popularArtists:${genre?.id}") { artists }
+
+    override suspend fun track(id: String): Track? = guard("track:$id") { tracks.firstOrNull { it.key.rawId == id } }
+
+    override suspend fun artist(id: String): Artist? = guard("artist:$id") { artists.firstOrNull { ContentKey.rawIdOf(it.key) == id } }
+
+    override suspend fun artistTracks(
+        id: String,
+        page: Int,
+    ): List<Track> = guard("artistTracks:$id") { tracks.page(page) }
+
+    override suspend fun album(id: String): Album? = guard("album:$id") { null }
+
+    override suspend fun playlist(id: String): Playlist? = guard("playlist:$id") { null }
+
+    override suspend fun lyrics(track: Track): Lyrics? = guard("lyrics:${track.key}") { lyrics }
+
+    override suspend fun streamUri(
+        track: Track,
+        quality: AudioQuality,
+    ): String = guard("stream:${track.key}") { "https://stream/${track.key.rawId}?q=$quality" }
+}
+
+class SourceDownException : IOException("source down")

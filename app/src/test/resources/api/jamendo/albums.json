@@ -1,0 +1,48 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 3,
+  "next": "https://api.jamendo.com/v3.0/albums?client_id=test-client-id&format=json&limit=3&order=popularity_week&imagesize=600&offset=3"
+ },
+ "results": [
+  {
+   "id": "641166",
+   "name": "Broken Heart",
+   "releasedate": "2026-07-09",
+   "artist_id": "561522",
+   "artist_name": "Kirill Kharchenko",
+   "image": "https://usercontent.jamendo.com?type=album&id=641166&width=600&trackid=2330946",
+   "zip": "https://storage.jamendo.com/download/a641166/mp32/",
+   "shorturl": "https://jamen.do/l/a641166",
+   "shareurl": "https://www.jamendo.com/list/a641166",
+   "zip_allowed": true
+  },
+  {
+   "id": "648897",
+   "name": "On This Day",
+   "releasedate": "2026-10-28",
+   "artist_id": "462185",
+   "artist_name": "Energy Music",
+   "image": "https://usercontent.jamendo.com?type=album&id=648897&width=600&trackid=2349820",
+   "zip": "https://storage.jamendo.com/download/a648897/mp32/",
+   "shorturl": "https://jamen.do/l/a648897",
+   "shareurl": "https://www.jamendo.com/list/a648897",
+   "zip_allowed": true
+  },
+  {
+   "id": "641163",
+   "name": "Feelings",
+   "releasedate": "2026-07-09",
+   "artist_id": "561522",
+   "artist_name": "Kirill Kharchenko",
+   "image": "https://usercontent.jamendo.com?type=album&id=641163&width=600&trackid=2330945",
+   "zip": "https://storage.jamendo.com/download/a641163/mp32/",
+   "shorturl": "https://jamen.do/l/a641163",
+   "shareurl": "https://www.jamendo.com/list/a641163",
+   "zip_allowed": true
+  }
+ ]
+}

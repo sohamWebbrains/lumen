@@ -1,0 +1,101 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 1
+ },
+ "results": [
+  {
+   "id": "534717",
+   "name": "Future Bass",
+   "releasedate": "2023-09-26",
+   "artist_id": "527486",
+   "artist_name": "ZaharVips",
+   "track_id": "2069449",
+   "image": "https://usercontent.jamendo.com?type=album&id=534717&width=600&trackid=2069449",
+   "zip": "https://storage.jamendo.com/download/a534717/mp32/",
+   "zip_allowed": true,
+   "tracks": [
+    {
+     "count": "1",
+     "id": "2069449",
+     "position": "1",
+     "name": "Cosmic Inspiration",
+     "duration": "130",
+     "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=2069449&format=mp32&from=kB0%2BdOXA7wznSsI0y24V8Q%3D%3D%7CWbPqQkHKs%2BIHV7%2BmVfq7XA%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2069449/mp32/",
+     "audiodownload_allowed": true
+    },
+    {
+     "count": "1",
+     "id": "2069454",
+     "position": "2",
+     "name": "Future Bass Animation",
+     "duration": "145",
+     "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=2069454&format=mp32&from=lKKwlPY4qXMGtoZlowRB%2Bg%3D%3D%7C732gExzFUde9Q%2FjDsWp9UQ%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2069454/mp32/",
+     "audiodownload_allowed": true
+    },
+    {
+     "count": "1",
+     "id": "2069455",
+     "position": "3",
+     "name": "Romantic Future Bass",
+     "duration": "167",
+     "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=2069455&format=mp32&from=8VISztL6w3uGCihhKIa0Gg%3D%3D%7Cir1qs9jPXExK0ccUTcBCqA%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2069455/mp32/",
+     "audiodownload_allowed": true
+    },
+    {
+     "count": "1",
+     "id": "2069456",
+     "position": "4",
+     "name": "This Stylish Future Bass",
+     "duration": "166",
+     "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=2069456&format=mp32&from=jj6dAUQ79rwD9fNV%2F%2FSfdw%3D%3D%7CjauV6p%2BzYvF8vWFETFzV%2FQ%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2069456/mp32/",
+     "audiodownload_allowed": true
+    },
+    {
+     "count": "1",
+     "id": "2069459",
+     "position": "5",
+     "name": "Lite Inspiring Future Bass",
+     "duration": "165",
+     "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=2069459&format=mp32&from=bAWbJeLiuVZ%2BDoYfgycjEw%3D%3D%7Cc3f27lpK9BRVEk2ms0QQmA%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2069459/mp32/",
+     "audiodownload_allowed": true
+    },
+    {
+     "count": "1",
+     "id": "2069460",
+     "position": "6",
+     "name": "Stylish Inspiring Future Bass",
+     "duration": "120",
+     "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=2069460&format=mp32&from=Aa3FtEAHIbTklYHn6%2Bxirw%3D%3D%7CV9ShvaLaVJ%2BVmpNeLBqtIA%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2069460/mp32/",
+     "audiodownload_allowed": true
+    },
+    {
+     "count": "1",
+     "id": "2069461",
+     "position": "7",
+     "name": "Future Bass Style Story",
+     "duration": "141",
+     "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+     "audio": "https://prod-1.storage.jamendo.com/?trackid=2069461&format=mp32&from=Xwahtr7wrQ3c4cOEQ%2Be91Q%3D%3D%7CmkKh80vzfd%2Bjvg8tnI7AXw%3D%3D",
+     "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2069461/mp32/",
+     "audiodownload_allowed": true
+    }
+   ]
+  }
+ ]
+}

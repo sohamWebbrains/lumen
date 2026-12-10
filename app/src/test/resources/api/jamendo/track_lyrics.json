@@ -1,0 +1,35 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 1
+ },
+ "results": [
+  {
+   "id": "1214935",
+   "name": "Wish You Were Here",
+   "duration": 270,
+   "artist_id": "441585",
+   "artist_name": "The.madpix.project",
+   "artist_idstr": "the.madpix.project",
+   "album_name": "Wish You Were Here",
+   "album_id": "145774",
+   "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+   "position": 1,
+   "releasedate": "2015-03-29",
+   "album_image": "https://usercontent.jamendo.com?type=album&id=145774&width=300&trackid=1214935",
+   "audio": "https://prod-1.storage.jamendo.com/?trackid=1214935&format=mp31&from=yuE1TlP7aSUkB2XNCdQfWQ%3D%3D%7CB6HkLIpVo9Qk4ZowTsWl7g%3D%3D",
+   "audiodownload": "https://prod-1.storage.jamendo.com/download/track/1214935/mp32/",
+   "prourl": "https://licensing.jamendo.com/track/1214935",
+   "shorturl": "https://jamen.do/t/1214935",
+   "shareurl": "https://www.jamendo.com/track/1214935",
+   "lyrics": "There's not a single day that passes,\r\n without you on my mind.\r\nNot even one minute can end up,\r\nbefore you come around.\r\nI aim for the days when I see your face here before me.\r\nI long for the days when you held me in your arms.\r\n\r\nHow I wish that you were here\r\nto give me everything I want.\r\n\r\nBut I know that live's unfair\r\nand we can't always have it all..\r\n\r\nI wish that you were here.",
+   "waveform": "{\"peaks\": [0, 10, 20]}",
+   "image": "https://usercontent.jamendo.com?type=album&id=145774&width=300&trackid=1214935",
+   "audiodownload_allowed": true,
+   "content_id_free": false
+  }
+ ]
+}

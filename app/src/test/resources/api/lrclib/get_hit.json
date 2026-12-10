@@ -1,0 +1,12 @@
+{
+ "id": 1001,
+ "name": "Apricot Receiver",
+ "trackName": "Apricot Receiver",
+ "artistName": "Iona Veyl",
+ "albumName": "Afterglow Index",
+ "duration": 201.0,
+ "instrumental": false,
+ "plainLyrics": "Static on the window\nAmber on the line\nTune me to the morning\nI will find the sign",
+ "syncedLyrics": "[00:06.21] Static on the window\n[00:11.89] Amber on the line\n[00:17.93] Tune me to the morning\n[00:23.42] I will find the sign",
+ "hasWordSync": true
+}

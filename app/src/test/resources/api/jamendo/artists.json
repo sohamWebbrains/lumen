@@ -1,0 +1,39 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 3,
+  "next": "https://api.jamendo.com/v3.0/artists?client_id=test-client-id&format=json&limit=3&order=popularity_week&offset=3"
+ },
+ "results": [
+  {
+   "id": "603966",
+   "name": "Sweet Orange Music",
+   "website": "",
+   "joindate": "2026-01-13",
+   "image": "",
+   "shorturl": "https://jamen.do/a/603966",
+   "shareurl": "https://www.jamendo.com/artist/603966"
+  },
+  {
+   "id": "603720",
+   "name": "Gio 22/6",
+   "website": "",
+   "joindate": "2025-12-25",
+   "image": "https://usercontent.jamendo.com?type=artist&id=603720&width=300",
+   "shorturl": "https://jamen.do/a/603720",
+   "shareurl": "https://www.jamendo.com/artist/603720"
+  },
+  {
+   "id": "603943",
+   "name": "Crackers",
+   "website": "",
+   "joindate": "2026-01-11",
+   "image": "",
+   "shorturl": "https://jamen.do/a/603943",
+   "shareurl": "https://www.jamendo.com/artist/603943"
+  }
+ ]
+}

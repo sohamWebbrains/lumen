@@ -1,0 +1,201 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 3,
+  "next": "https://api.jamendo.com/v3.0/tracks?client_id=test-client-id&format=json&limit=3&order=popularity_week&include=musicinfo+licenses+lyrics+stats&audioformat=mp32&imagesize=600&offset=3"
+ },
+ "results": [
+  {
+   "id": "2069449",
+   "name": "Cosmic Inspiration",
+   "duration": 130,
+   "artist_id": "527486",
+   "artist_name": "ZaharVips",
+   "artist_idstr": "ZaharVips",
+   "album_name": "Future Bass",
+   "album_id": "534717",
+   "license_ccurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+   "position": 1,
+   "releasedate": "2023-09-26",
+   "album_image": "https://usercontent.jamendo.com?type=album&id=534717&width=600&trackid=2069449",
+   "audio": "https://prod-1.storage.jamendo.com/?trackid=2069449&format=mp32&from=uxSDzPRr%2BuCXtDFEGouKiQ%3D%3D%7CCvpj%2FaNm53RruXIx34%2BO9w%3D%3D",
+   "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2069449/mp32/",
+   "prourl": "https://licensing.jamendo.com/track/2069449",
+   "shorturl": "https://jamen.do/t/2069449",
+   "shareurl": "https://www.jamendo.com/track/2069449",
+   "lyrics": "",
+   "waveform": "{\"peaks\": [0, 10, 20]}",
+   "image": "https://usercontent.jamendo.com?type=album&id=534717&width=600&trackid=2069449",
+   "musicinfo": {
+    "vocalinstrumental": "vocal",
+    "lang": "",
+    "gender": "",
+    "acousticelectric": "electric",
+    "speed": "",
+    "tags": {
+     "genres": [
+      "futurebass",
+      "electronic"
+     ],
+     "instruments": [
+      "synthesizer"
+     ],
+     "vartags": [
+      "videogame",
+      "energetic",
+      "acoustic",
+      "voice",
+      "neutral"
+     ]
+    }
+   },
+   "licenses": {
+    "ccnc": "true",
+    "ccnd": "false",
+    "ccsa": "true",
+    "prolicensing": "true",
+    "probackground": "false"
+   },
+   "stats": {
+    "rate_downloads_total": 2420087,
+    "rate_listened_total": 29637,
+    "playlisted": 4,
+    "favorited": 1,
+    "likes": 0,
+    "dislikes": 0,
+    "avgnote": 0,
+    "notes": 0
+   },
+   "audiodownload_allowed": true,
+   "content_id_free": false
+  },
+  {
+   "id": "1538710",
+   "name": "Love Recycle",
+   "duration": 245,
+   "artist_id": "508325",
+   "artist_name": "LoveRecycle",
+   "artist_idstr": "LoveRecycle",
+   "album_name": "LoveRecycle",
+   "album_id": "176100",
+   "license_ccurl": "http://creativecommons.org/licenses/by-nc-nd/3.0/",
+   "position": 2,
+   "releasedate": "2018-04-12",
+   "album_image": "https://usercontent.jamendo.com?type=album&id=176100&width=600&trackid=1538710",
+   "audio": "https://prod-1.storage.jamendo.com/?trackid=1538710&format=mp32&from=Jb4j8uZS%2FAaXZCHvcfv1QQ%3D%3D%7C0uC%2F%2BlQHn23EqXgX6955Vw%3D%3D",
+   "audiodownload": "https://prod-1.storage.jamendo.com/download/track/1538710/mp32/",
+   "prourl": "",
+   "shorturl": "https://jamen.do/t/1538710",
+   "shareurl": "https://www.jamendo.com/track/1538710",
+   "lyrics": "Everyday some piece of love\r\nis getting wasted\r\nDo you want it, do you need it\r\nRed drops are falling down\r\nand I'm trying to save them\r\nThey're falling through my hands \r\nthey're falling through my hands \r\n\r\nRit:\r\nCan you live without love recycle\r\nis your heart strong enough\r\nDo you mind living someone else's love\r\nor a dream you don't own.\r\n\r\nPlease rip this thing from my heart\r\nand give it to someone else\r\nNow I don't want it, I don't need it\r\nSave it for someone that's running\r\non an empty heart\r\nJust save it for another day \r\n\r\nRit:\r\nCan you live without love recycle\r\nis your heart strong enough\r\nDo you mind living someone else's love\r\nor a dream you don't own.\r\n\r\n[Solo]\r\n\r\nRit:\r\nCan I live without love recycle\r\nis my heart strong enough\r\nDo I mind living someone's else love\r\nor a dream I don't own.",
+   "waveform": "{\"peaks\": [0, 10, 20]}",
+   "image": "https://usercontent.jamendo.com?type=album&id=176100&width=600&trackid=1538710",
+   "musicinfo": {
+    "vocalinstrumental": "vocal",
+    "lang": "en",
+    "gender": "male",
+    "acousticelectric": "electric",
+    "speed": "medium",
+    "tags": {
+     "genres": [
+      "indierock"
+     ],
+     "instruments": [],
+     "vartags": [
+      "acoustic",
+      "vocal",
+      "happy",
+      "voice",
+      "recycle"
+     ]
+    }
+   },
+   "licenses": {
+    "ccnc": "true",
+    "ccnd": "true",
+    "ccsa": "false",
+    "prolicensing": "false",
+    "probackground": "false"
+   },
+   "stats": {
+    "rate_downloads_total": 108957,
+    "rate_listened_total": 308660,
+    "playlisted": 3,
+    "favorited": 2,
+    "likes": 0,
+    "dislikes": 0,
+    "avgnote": 4,
+    "notes": 1
+   },
+   "audiodownload_allowed": true,
+   "content_id_free": false
+  },
+  {
+   "id": "1593988",
+   "name": "Lofi Chillout Hip Hop Beat",
+   "duration": 149,
+   "artist_id": "460908",
+   "artist_name": "Joystock",
+   "artist_idstr": "Dean_Caedab",
+   "album_name": "Lofi Chillout Hip Hop Beat",
+   "album_id": "365590",
+   "license_ccurl": "http://creativecommons.org/licenses/by-nc-nd/3.0/",
+   "position": 1,
+   "releasedate": "2018-11-22",
+   "album_image": "https://usercontent.jamendo.com?type=album&id=365590&width=600&trackid=1593988",
+   "audio": "https://prod-1.storage.jamendo.com/?trackid=1593988&format=mp32&from=8e2nIMk%2BfuYNVvM8ADegaQ%3D%3D%7CxY0wQrhj40u0HdXhE1coQQ%3D%3D",
+   "audiodownload": "https://prod-1.storage.jamendo.com/download/track/1593988/mp32/",
+   "prourl": "https://licensing.jamendo.com/track/1593988",
+   "shorturl": "https://jamen.do/t/1593988",
+   "shareurl": "https://www.jamendo.com/track/1593988",
+   "lyrics": "",
+   "waveform": "{\"peaks\": [0, 10, 20]}",
+   "image": "https://usercontent.jamendo.com?type=album&id=365590&width=600&trackid=1593988",
+   "musicinfo": {
+    "vocalinstrumental": "instrumental",
+    "lang": "",
+    "gender": "",
+    "acousticelectric": "acoustic",
+    "speed": "medium",
+    "tags": {
+     "genres": [
+      "chillhop",
+      "hiphop",
+      "lofi"
+     ],
+     "instruments": [
+      "sampler",
+      "synthesizer"
+     ],
+     "vartags": [
+      "lounge",
+      "peaceful",
+      "urban"
+     ]
+    }
+   },
+   "licenses": {
+    "ccnc": "true",
+    "ccnd": "true",
+    "ccsa": "false",
+    "prolicensing": "true",
+    "probackground": "false"
+   },
+   "stats": {
+    "rate_downloads_total": 2933440,
+    "rate_listened_total": 3858853,
+    "playlisted": 250,
+    "favorited": 111,
+    "likes": 0,
+    "dislikes": 0,
+    "avgnote": 7.3333,
+    "notes": 6
+   },
+   "audiodownload_allowed": true,
+   "content_id_free": true
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+lumen:
+  active: true
+  NoComments:
+    active: true

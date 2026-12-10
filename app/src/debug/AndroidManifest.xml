@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <activity
+            android:name="com.lumen.music.gallery.GalleryActivity"
+            android:exported="true"
+            android:label="@string/gallery_name"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.lumen.music.gallery"
+            android:theme="@style/Theme.Lumen"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.lumen.music.datainspector.DataInspectorActivity"
+            android:exported="true"
+            android:label="@string/data_inspector_name"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.lumen.music.datainspector"
+            android:theme="@style/Theme.Lumen"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

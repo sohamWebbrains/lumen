@@ -1,0 +1,153 @@
+{
+ "headers": {
+  "status": "success",
+  "code": 0,
+  "error_message": "",
+  "warnings": "",
+  "results_count": 3,
+  "next": "https://api.jamendo.com/v3.0/tracks?client_id=test-client-id&format=json&limit=3&search=lofi&include=musicinfo+licenses&audioformat=mp32&offset=3"
+ },
+ "results": [
+  {
+   "id": "1545361",
+   "name": "Master Beat inside Lofi",
+   "duration": 264,
+   "artist_id": "508810",
+   "artist_name": "Lysergic Tempo",
+   "artist_idstr": "Lysergic_Tempo",
+   "album_name": "Master Beat inside Lofi",
+   "album_id": "333509",
+   "license_ccurl": "http://creativecommons.org/licenses/by-nc-nd/3.0/",
+   "position": 1,
+   "releasedate": "2018-05-10",
+   "album_image": "https://usercontent.jamendo.com?type=album&id=333509&width=300&trackid=1545361",
+   "audio": "https://prod-1.storage.jamendo.com/?trackid=1545361&format=mp32&from=5Dom47XkDQztTLby2no8qw%3D%3D%7CkfX43SjfH%2B90GonBZ%2Bg3Fw%3D%3D",
+   "audiodownload": "https://prod-1.storage.jamendo.com/download/track/1545361/mp32/",
+   "prourl": "",
+   "shorturl": "https://jamen.do/t/1545361",
+   "shareurl": "https://www.jamendo.com/track/1545361",
+   "waveform": "{\"peaks\": [0, 10, 20]}",
+   "image": "https://usercontent.jamendo.com?type=album&id=333509&width=300&trackid=1545361",
+   "musicinfo": {
+    "vocalinstrumental": "instrumental",
+    "lang": "",
+    "gender": "",
+    "acousticelectric": "electric",
+    "speed": "",
+    "tags": {
+     "genres": [
+      "hiphop",
+      "lofi"
+     ],
+     "instruments": [],
+     "vartags": [
+      "nicebassline"
+     ]
+    }
+   },
+   "licenses": {
+    "ccnc": "true",
+    "ccnd": "true",
+    "ccsa": "false",
+    "prolicensing": "false",
+    "probackground": "false"
+   },
+   "audiodownload_allowed": true,
+   "content_id_free": false
+  },
+  {
+   "id": "2336464",
+   "name": "Painted Clouds (Lofi Chill)",
+   "duration": 126,
+   "artist_id": "601996",
+   "artist_name": "Avigeia Avetian",
+   "artist_idstr": "AviAvetta",
+   "album_name": "Painted Clouds (Lofi Chill)",
+   "album_id": "643039",
+   "license_ccurl": "http://creativecommons.org/licenses/by-nc-nd/3.0/",
+   "position": 1,
+   "releasedate": "2026-08-10",
+   "album_image": "https://usercontent.jamendo.com?type=album&id=643039&width=300&trackid=2336464",
+   "audio": "https://prod-1.storage.jamendo.com/?trackid=2336464&format=mp32&from=4O6Sj3vdjAGDArIW0FfQyA%3D%3D%7CGPuEJ7%2B2qkR4gx5EE8sFyA%3D%3D",
+   "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2336464/mp32/",
+   "prourl": "",
+   "shorturl": "https://jamen.do/t/2336464",
+   "shareurl": "https://www.jamendo.com/track/2336464",
+   "waveform": "{\"peaks\": [0, 10, 20]}",
+   "image": "https://usercontent.jamendo.com?type=album&id=643039&width=300&trackid=2336464",
+   "musicinfo": {
+    "vocalinstrumental": "",
+    "lang": "",
+    "gender": "",
+    "acousticelectric": "",
+    "speed": "",
+    "tags": {
+     "genres": [
+      "lofi",
+      "chillout"
+     ],
+     "instruments": [
+      "synthesizer"
+     ],
+     "vartags": []
+    }
+   },
+   "licenses": {
+    "ccnc": "true",
+    "ccnd": "true",
+    "ccsa": "false",
+    "prolicensing": "false",
+    "probackground": "false"
+   },
+   "audiodownload_allowed": true,
+   "content_id_free": false
+  },
+  {
+   "id": "2307016",
+   "name": "Asian Lofi Feel",
+   "duration": 93,
+   "artist_id": "604234",
+   "artist_name": "AbsoluteSound",
+   "artist_idstr": "AbsoluteSound",
+   "album_name": "Asian Lofi Feel",
+   "album_id": "629002",
+   "license_ccurl": "http://creativecommons.org/licenses/by-nc-nd/3.0/",
+   "position": 1,
+   "releasedate": "2026-03-04",
+   "album_image": "https://usercontent.jamendo.com?type=album&id=629002&width=300&trackid=2307016",
+   "audio": "https://prod-1.storage.jamendo.com/?trackid=2307016&format=mp32&from=xcl3nUAhZUWHE4FTJ7y%2FQg%3D%3D%7CNz9yUY0ZlkDgTaujNRxw%2Fg%3D%3D",
+   "audiodownload": "https://prod-1.storage.jamendo.com/download/track/2307016/mp32/",
+   "prourl": "",
+   "shorturl": "https://jamen.do/t/2307016",
+   "shareurl": "https://www.jamendo.com/track/2307016",
+   "waveform": "{\"peaks\": [0, 10, 20]}",
+   "image": "https://usercontent.jamendo.com?type=album&id=629002&width=300&trackid=2307016",
+   "musicinfo": {
+    "vocalinstrumental": "",
+    "lang": "",
+    "gender": "",
+    "acousticelectric": "electric",
+    "speed": "medium",
+    "tags": {
+     "genres": [
+      "electronic",
+      "lofi"
+     ],
+     "instruments": [],
+     "vartags": [
+      "happy"
+     ]
+    }
+   },
+   "licenses": {
+    "ccnc": "true",
+    "ccnd": "true",
+    "ccsa": "false",
+    "prolicensing": "false",
+    "probackground": "false"
+   },
+   "audiodownload_allowed": true,
+   "content_id_free": false
+  }
+ ]
+}
