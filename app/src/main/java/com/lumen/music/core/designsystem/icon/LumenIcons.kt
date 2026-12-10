@@ -12,6 +12,9 @@ object LumenIcons {
     val Album: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_album)
 
+    val ArrowForward: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_arrow_forward)
+
     val Back: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_arrow_back_ios_new)
 

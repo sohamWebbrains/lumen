@@ -1,6 +1,7 @@
 package com.lumen.music.core.designsystem.glass
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeOut
@@ -19,6 +20,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,12 +44,19 @@ fun GlassChip(
     modifier: Modifier = Modifier,
     showCheck: Boolean = true,
     enabled: Boolean = true,
+    chipSize: GlassChipSize = GlassChipSize.Regular,
 ) {
     val colors = LumenTheme.colors
+    val large = chipSize == GlassChipSize.Large
+    val height = if (large) LARGE_HEIGHT else LumenTheme.dimens.chipHeight
+    val padding = if (large) LARGE_PADDING else CHIP_PADDING
+    val checkSize = if (large) LARGE_CHECK_SIZE else CHECK_SIZE
+    val textStyle = if (large) LumenTheme.typography.chipLarge else LumenTheme.typography.bodyStrong
     val motion = LumenTheme.motion
     val interactionSource = remember { MutableInteractionSource() }
     val pop = rememberChipPop(selected, interactionSource)
     val fill = accentFill(colors)
+    val trim by animateDpAsState(if (large && selected && showCheck) LARGE_SELECTED_TRIM else 0.dp, spring(), label = "chipTrim")
     GlassSurface(
         modifier =
             modifier
@@ -61,7 +70,7 @@ fun GlassChip(
                     enabled = enabled,
                     role = Role.Checkbox,
                     onValueChange = onSelectedChange,
-                ).height(LumenTheme.dimens.chipHeight),
+                ).height(height),
         shape = LumenTheme.shapes.pill,
         tone = GlassTone.Thin,
         shadow = false,
@@ -85,7 +94,7 @@ fun GlassChip(
                 },
         )
         Row(
-            modifier = Modifier.padding(horizontal = CHIP_PADDING),
+            modifier = Modifier.padding(horizontal = padding - trim),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedVisibility(
@@ -94,13 +103,13 @@ fun GlassChip(
                 exit = scaleOut() + fadeOut() + shrinkHorizontally(),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(LumenIcons.Check, contentDescription = null, modifier = Modifier.size(CHECK_SIZE), tint = colors.onAccent)
-                    Spacer(Modifier.width(CHECK_GAP))
+                    Icon(LumenIcons.Check, contentDescription = null, modifier = Modifier.size(checkSize), tint = colors.onAccent)
+                    Spacer(Modifier.width(if (large) LARGE_CHECK_GAP else CHECK_GAP))
                 }
             }
             Text(
                 text = label,
-                style = LumenTheme.typography.bodyStrong,
+                style = textStyle,
                 color = if (selected) colors.onAccent else colors.textPrimary,
             )
         }
@@ -110,3 +119,8 @@ fun GlassChip(
 private val CHIP_PADDING = 16.dp
 private val CHECK_SIZE = 16.dp
 private val CHECK_GAP = 4.dp
+private val LARGE_HEIGHT = 52.dp
+private val LARGE_PADDING = 26.dp
+private val LARGE_CHECK_SIZE = 18.dp
+private val LARGE_CHECK_GAP = 6.dp
+private val LARGE_SELECTED_TRIM = 8.dp

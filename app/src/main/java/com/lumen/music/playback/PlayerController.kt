@@ -95,6 +95,18 @@ class PlayerController(
             player.play()
         }
 
+    fun restore(
+        tracks: List<Track>,
+        startIndex: Int,
+        positionMs: Long,
+        context: PlaybackContext? = null,
+    ): Job =
+        command { player ->
+            if (tracks.isEmpty() || player.mediaItemCount > 0) return@command
+            val items = tracks.map { MediaItemFactory.build(it, context) }
+            player.setMediaItems(items, startIndex.coerceIn(0, items.lastIndex), positionMs.coerceAtLeast(0))
+        }
+
     fun playNext(
         track: Track,
         context: PlaybackContext? = null,

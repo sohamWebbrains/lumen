@@ -57,6 +57,13 @@ class CatalogRepository(
         return result.copy(items = result.items.distinctBy { TextNormalizer.normalize(it.name) })
     }
 
+    suspend fun searchArtists(query: String): CatalogResult<Artist> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return CatalogResult(emptyList())
+        val result = merge { source -> source.searchArtists(trimmed, 0) }
+        return result.copy(items = result.items.distinctBy { TextNormalizer.normalize(it.name) })
+    }
+
     suspend fun track(key: TrackKey): Track? {
         val cached = trackDao.get(key.value)?.toDomain()
         val source = registry.forKey(key.value)?.takeIf { connectivity.isOnline.value }

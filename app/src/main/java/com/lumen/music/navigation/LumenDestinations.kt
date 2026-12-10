@@ -1,0 +1,60 @@
+package com.lumen.music.navigation
+
+import androidx.annotation.StringRes
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import com.lumen.music.R
+import kotlinx.serialization.Serializable
+import kotlin.reflect.KClass
+
+@Serializable
+data object OnboardingGenresRoute
+
+@Serializable
+data object OnboardingArtistsRoute
+
+@Serializable
+data object HomeRoute
+
+@Serializable
+data object SearchRoute
+
+@Serializable
+data object LibraryRoute
+
+@Serializable
+data object ProfileRoute
+
+enum class TopLevelDestination(
+    val route: Any,
+    val routeClass: KClass<*>,
+    @param:StringRes val label: Int,
+) {
+    Home(HomeRoute, HomeRoute::class, R.string.nav_home),
+    Search(SearchRoute, SearchRoute::class, R.string.nav_search),
+    Library(LibraryRoute, LibraryRoute::class, R.string.nav_library),
+    Profile(ProfileRoute, ProfileRoute::class, R.string.nav_profile),
+}
+
+enum class ChromeMode {
+    None,
+    MiniPlayerOnly,
+    Full,
+}
+
+private val OnboardingRoutes: List<KClass<*>> = listOf(OnboardingGenresRoute::class, OnboardingArtistsRoute::class)
+
+fun NavDestination?.topLevelDestination(): TopLevelDestination? {
+    val destination = this ?: return null
+    return TopLevelDestination.entries.firstOrNull { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }
+}
+
+fun NavDestination?.chromeMode(): ChromeMode {
+    val destination = this ?: return ChromeMode.None
+    return when {
+        OnboardingRoutes.any { route -> destination.hierarchy.any { it.hasRoute(route) } } -> ChromeMode.None
+        destination.topLevelDestination() != null -> ChromeMode.Full
+        else -> ChromeMode.MiniPlayerOnly
+    }
+}

@@ -276,14 +276,9 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
             scope.future {
                 val saved = queueStore.load()
-                val context =
-                    saved?.let { queue ->
-                        queue.contextType?.let { type -> PlaybackContext(type, queue.contextKey.orEmpty(), queue.contextTitle) }
-                    }
-                val tracks = saved?.let { browseTree.tracks(it.trackKeys) }.orEmpty()
-                val items = tracks.map { MediaItemFactory.build(it, context) }
-                val index = saved?.trackKeys?.getOrNull(saved.index)?.let { key -> tracks.indexOfFirst { it.key.value == key } } ?: 0
-                MediaSession.MediaItemsWithStartPosition(items, index.coerceAtLeast(0), if (index >= 0) saved?.positionMs ?: 0 else 0)
+                val restored = saved?.resolve(browseTree.tracks(saved.trackKeys))
+                val items = restored?.tracks.orEmpty().map { MediaItemFactory.build(it, restored?.context) }
+                MediaSession.MediaItemsWithStartPosition(items, restored?.index ?: 0, restored?.positionMs ?: 0L)
             }
     }
 }

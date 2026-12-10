@@ -21,6 +21,7 @@ val LatoFamily =
 @Immutable
 data class LumenTypography(
     val display: TextStyle,
+    val heroTitle: TextStyle,
     val bigTitle: TextStyle,
     val sectionTitle: TextStyle,
     val rowTitle: TextStyle,
@@ -31,6 +32,8 @@ data class LumenTypography(
     val eyebrow: TextStyle,
     val button: TextStyle,
     val navLabel: TextStyle,
+    val lead: TextStyle,
+    val chipLarge: TextStyle,
 )
 
 private fun lato(
@@ -47,6 +50,7 @@ private fun lato(
 val DefaultLumenTypography =
     LumenTypography(
         display = lato(64, FontWeight.Black, 68).copy(letterSpacing = (-0.02).em),
+        heroTitle = lato(40, FontWeight.Bold, 46).copy(letterSpacing = (-0.01).em),
         bigTitle = lato(34, FontWeight.Bold, 40).copy(letterSpacing = (-0.01).em),
         sectionTitle = lato(22, FontWeight.SemiBold, 28),
         rowTitle = lato(17, FontWeight.SemiBold, 22),
@@ -57,6 +61,8 @@ val DefaultLumenTypography =
         eyebrow = lato(12, FontWeight.Medium, 16).copy(letterSpacing = 0.15.em),
         button = lato(16, FontWeight.SemiBold, 20),
         navLabel = lato(12, FontWeight.Medium, 14),
+        lead = lato(17, FontWeight.Normal, 24),
+        chipLarge = lato(17, FontWeight.Medium, 22),
     )
 
 private const val LINE_HEIGHT_RATIO = 1.3f

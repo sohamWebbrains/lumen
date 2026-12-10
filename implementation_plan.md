@@ -23,7 +23,7 @@
 | 2 | Design system + bubbly motion engine | Component gallery | ☑ 2026-12-09 (device feel check deferred to the user) |
 | 3 | Data layer (Audius, Jamendo, Room, DataStore) | — | ☑ 2026-12-10 (on-device check of the Lumen Data screen deferred to the user) |
 | 4 | Playback engine + system media controls | 36 | ☑ 2026-12-10 (built and tested; the notification and lock-screen DoD item, Bluetooth and call handling await the user's on-device check) |
-| 5 | App shell, splash, onboarding | 01, 02, 03 | ☐ |
+| 5 | App shell, splash, onboarding | 01, 02, 03 | ☑ 2026-12-10 (flow verified in a Robolectric end-to-end test; the feel on the phone awaits the user's check) |
 | 6 | Home & Made for you | 04, 23 | ☐ |
 | 7 | Search & genres | 05, 06, 07, 35c | ☐ |
 | 8 | Content detail pages | 10, 11, 12, 25 | ☐ |
@@ -809,9 +809,43 @@ Extend the one in `PROJECT.md` §5 with `trendingByGenre`, `newReleases`, `searc
 - Screenshots 01/02/03 (Fixture). Visual parity check against the references.
 
 ### DoD
-- [ ] A fresh install shows splash → 02 → 03 → Home; a second launch shows splash → Home
-- [ ] The mini-player and nav bar float over the scrolling content, blurring it
-- [ ] Parity check passed for 01, 02, 03
+- [x] A fresh install shows splash → 02 → 03 → Home; a second launch shows splash → Home (`OnboardingFlowTest` launches the real `MainActivity` with Hilt in Fixture mode, completes both steps, lands on Home, then relaunches and goes straight to Home; trying it on the phone is left to the user)
+- [x] The mini-player and nav bar float over the scrolling content, blurring it (the `shell-home` screenshot, plus a throwaway probe with red and yellow bands under the nav bar, showed content blurred through the glass)
+- [x] Parity check passed for 01, 02, 03 (side-by-side with the references; remaining gaps are listed in the Outcome)
+
+### Outcome (2026-12-10)
+- **Where things live:**
+  - `feature/shell/`:
+    - `LumenRoot.kt`: `LumenApp` (stateful, Hilt) and the stateless `LumenShell`.
+    - `AppStartup.kt`: `AppStartupViewModel`, `StartupTask`, `StartDestination`.
+    - `SplashOverlay`, `BottomChrome` (`LocalBottomChromePadding`), `MiniPlayer`, `MiniPlayerSwipe` (pure swipe rules), `MiniPlayerViewModel`, `PlayerActions`.
+    - `ExpandablePlayer`: a Phase 9 placeholder that slides up, with drag-down dismiss and back handling.
+    - `ComingSoonScreen`: Search, Library and Profile until their phases.
+  - `navigation/`: type-safe `@Serializable` routes, `TopLevelDestination`, `ChromeMode` (None / MiniPlayerOnly / Full) and `LumenNavHost`.
+  - `feature/onboarding/`: the genres and artists screens and their view models, `OnboardingChrome` (header, step progress, intro, bottom bar) and `OnboardingTags`.
+  - `feature/home/`: an interim Home (greeting, the user's genres, Trending rows that play) that Phase 6 replaces.
+  - `di/StartupModule.kt`: the startup tasks, as a Hilt multibinding set.
+- **Startup:** Two tasks run in the app scope: the Audius host warm-up (skipped in Fixture mode or offline) and the last-queue restore. The splash waits for them at most 3 s, then routes using `onboardingDone`. The restore loads the saved queue paused at the saved position with no `prepare()`, so no notification appears until the user presses play. It only runs if the player is still empty. `PlaybackService.onPlaybackResumption` now shares the same `SavedQueue.resolve` logic.
+- **Mini-player gestures:** tap expands. Swiping left or right skips (25% of the width, or a 600 dp/s fling). Swiping up expands. The axis locks on the first movement; the drag rubber-bands with stretch and squash and springs back. Next and previous are also accessibility actions.
+- **Design-system changes:**
+  - `GlassChip` gained a `Large` size (52 dp, 17 sp). The check trims the padding so selected chips grow only slightly, as in the reference.
+  - `CircleAvatar` now animates its ring sweep and keeps a resting glass ring.
+  - New text styles: `heroTitle`, `lead`, `chipLarge`.
+  - `BubbleButton` takes a `leadingIconModifier` (used for the arrow nudge).
+- **Bug fixed in `BubbleButton`:** since Phase 2 its highlight gradient was drawn as a rectangle outside the pill clip, so grey square corners showed behind every button. It is now clipped to the pill outline. 20 gallery baselines were re-recorded as a result, along with the avatar change.
+- **Parity:** 01, 02 and 03 match the references in layout, sizes and wrapping (`src/test/screenshots/screens/`). Known differences:
+  - The Robolectric captures have no status bar, so content sits about 20 dp higher than in the references.
+  - Fixture artists have no photos, so avatars show gradient placeholders.
+  - The accent fills are a little lighter than the references (Phase 2 tokens; to revisit in Phase 14 polish).
+  - The orb asset is a different render from the one in reference 01.
+- **Tests:** 327 unit tests (44 new):
+  - View models: startup timeout and routing; genre toggle, minimum rule, persistence and restore; artists merge, dedup, debounce, cache, offline and failure retry, follow and finish, skip.
+  - Queue restore, swipe rules, chrome heights, greeting.
+  - Compose UI tests for both onboarding screens and the shell.
+  - The Hilt end-to-end `OnboardingFlowTest`. It needed `hilt-android-testing` and `kspTest` in `app/build.gradle.kts`.
+  - 6 new screenshots, including 360 dp small-screen variants of 02 and 03.
+  - `MainActivityTest` (instrumented) now waits for the splash to hand over to the first screen.
+  - ktlint, detekt, Lint, `verifyRoborazziDebug`, debug and release builds all pass. If Gradle reports "Number of loaded files in snapshots differs" from KSP, delete `app/build/kspCaches`.
 
 ---
 

@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,9 +63,11 @@ fun BubbleButton(
     enabled: Boolean = true,
     height: Dp = LumenTheme.dimens.buttonHeight,
     tone: GlassTone = GlassTone.Accent,
+    leadingIconModifier: Modifier = Modifier,
 ) {
     val colors = LumenTheme.colors
     val contentColor = if (tone == GlassTone.Accent) colors.onAccent else colors.textPrimary
+    val shape = LumenTheme.shapes.pill
     GlassSurface(
         modifier =
             modifier
@@ -73,7 +76,8 @@ fun BubbleButton(
                 .bubblyClickable(onClick = onClick, enabled = enabled, depth = BubbleDepth.Regular)
                 .drawWithContent {
                     drawContent()
-                    drawRect(
+                    drawOutline(
+                        shape.createOutline(size, layoutDirection, this),
                         Brush.verticalGradient(
                             0f to Color.White.copy(alpha = HIGHLIGHT_TOP),
                             HIGHLIGHT_STOP to Color.Transparent,
@@ -81,7 +85,7 @@ fun BubbleButton(
                         ),
                     )
                 },
-        shape = LumenTheme.shapes.pill,
+        shape = shape,
         tone = tone,
         contentAlignment = Alignment.Center,
     ) {
@@ -90,7 +94,7 @@ fun BubbleButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leadingIcon != null) {
-                Icon(leadingIcon, contentDescription = null, tint = contentColor, modifier = Modifier.size(ICON_SIZE))
+                Icon(leadingIcon, contentDescription = null, tint = contentColor, modifier = leadingIconModifier.size(ICON_SIZE))
                 Spacer(Modifier.width(ICON_GAP))
             }
             Text(text = text, style = LumenTheme.typography.button, color = contentColor)
