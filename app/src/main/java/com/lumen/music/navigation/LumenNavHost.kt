@@ -17,10 +17,15 @@ import androidx.navigation.toRoute
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.domain.model.Mix
+import com.lumen.music.feature.detail.AlbumDetailScreen
+import com.lumen.music.feature.detail.ArtistScreen
+import com.lumen.music.feature.detail.PlaylistDetailScreen
+import com.lumen.music.feature.genre.GenreScreen
 import com.lumen.music.feature.home.HomeScreen
 import com.lumen.music.feature.mix.MadeForYouScreen
 import com.lumen.music.feature.onboarding.OnboardingArtistsScreen
 import com.lumen.music.feature.onboarding.OnboardingGenresScreen
+import com.lumen.music.feature.search.SearchScreen
 import com.lumen.music.feature.shell.ComingSoonScreen
 import com.lumen.music.feature.shell.LumenRootTags
 import com.lumen.music.feature.shell.PendingScreen
@@ -69,16 +74,14 @@ fun LumenNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
-        composable<PlaylistRoute> { entry ->
-            val key = entry.toRoute<PlaylistRoute>().key
-            val title = Mix.idFromPlaylistKey(key)?.let(Mix::englishTitleOf) ?: stringResource(R.string.pending_title)
-            PendingScreen(LumenIcons.QueueMusic, title, onBack = { navController.popBackStack() })
+        composable<PlaylistRoute> {
+            PlaylistDetailScreen(onBack = { navController.popBackStack() }, onOpen = { target -> navController.navigate(target.route) })
         }
         composable<AlbumRoute> {
-            PendingScreen(LumenIcons.Album, stringResource(R.string.pending_title), onBack = { navController.popBackStack() })
+            AlbumDetailScreen(onBack = { navController.popBackStack() }, onOpen = { target -> navController.navigate(target.route) })
         }
         composable<ArtistRoute> {
-            PendingScreen(LumenIcons.Person, stringResource(R.string.pending_title), onBack = { navController.popBackStack() })
+            ArtistScreen(onBack = { navController.popBackStack() }, onOpen = { target -> navController.navigate(target.route) })
         }
         composable<LikedRoute> {
             PendingScreen(LumenIcons.Favorite, stringResource(R.string.home_liked_songs), onBack = { navController.popBackStack() })
@@ -90,7 +93,19 @@ fun LumenNavHost(
             PendingScreen(LumenIcons.Notifications, stringResource(R.string.cd_notifications), onBack = { navController.popBackStack() })
         }
         composable<SearchRoute> {
-            ComingSoonScreen(LumenIcons.Search, R.string.nav_search, R.string.interim_coming_search, LumenRootTags.SEARCH)
+            SearchScreen(
+                onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
+                onOpenGenre = { genre -> navController.navigate(GenreRoute(genre.id)) { launchSingleTop = true } },
+            )
+        }
+        composable<GenreRoute> {
+            GenreScreen(
+                onBack = { navController.popBackStack() },
+                onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
+                onSeeAll = {
+                    if (!navController.popBackStack(SearchRoute, inclusive = false)) navController.navigateToTab(TopLevelDestination.Search)
+                },
+            )
         }
         composable<LibraryRoute> {
             ComingSoonScreen(LumenIcons.LibraryMusic, R.string.nav_library, R.string.interim_coming_library, LumenRootTags.LIBRARY)
@@ -102,6 +117,10 @@ fun LumenNavHost(
 }
 
 fun NavController.navigateToTab(tab: TopLevelDestination) {
+    val current = currentDestination
+    if (current.topLevelDestination() == tab && !current.isTabRoot()) {
+        if (popBackStack(tab.route, inclusive = false)) return
+    }
     navigate(tab.route) {
         popUpTo(HomeRoute) { saveState = true }
         launchSingleTop = true

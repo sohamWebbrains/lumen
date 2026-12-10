@@ -355,3 +355,18 @@ interface MixCacheDao {
     @Query("DELETE FROM mix_cache WHERE date < :date")
     suspend fun deleteBefore(date: String)
 }
+
+@Dao
+interface SavedCollectionDao {
+    @Upsert
+    suspend fun upsert(entity: SavedCollectionEntity)
+
+    @Query("DELETE FROM saved_collections WHERE `key` = :key")
+    suspend fun delete(key: String)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM saved_collections WHERE `key` = :key)")
+    fun observeIsSaved(key: String): Flow<Boolean>
+
+    @Query("SELECT * FROM saved_collections ORDER BY savedAt DESC")
+    fun observeAll(): Flow<List<SavedCollectionEntity>>
+}

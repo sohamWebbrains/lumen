@@ -86,10 +86,12 @@ class PlayerController(
         tracks: List<Track>,
         startIndex: Int = 0,
         context: PlaybackContext? = null,
+        shuffle: Boolean? = null,
     ): Job =
         command { player ->
             if (tracks.isEmpty()) return@command
             val items = tracks.map { MediaItemFactory.build(it, context) }
+            if (shuffle != null) player.shuffleModeEnabled = shuffle
             player.setMediaItems(items, startIndex.coerceIn(0, items.lastIndex), 0L)
             player.prepare()
             player.play()

@@ -55,6 +55,7 @@ class SchemaTest {
             "download_meta",
             "notifications",
             "mix_cache",
+            "saved_collections",
         )
     }
 }

@@ -11,6 +11,7 @@ import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.LyricsRepository
 import com.lumen.music.data.repository.MixRepository
+import com.lumen.music.data.repository.SavedCollectionRepository
 import com.lumen.music.data.repository.SearchRepository
 import com.lumen.music.data.source.MusicSource
 import com.lumen.music.data.source.MusicSourceRegistry
@@ -130,6 +131,13 @@ object DataModule {
         database: LumenDatabase,
         clock: Clock,
     ): MixRepository = MixRepository(database.mixCacheDao(), database.trackDao(), clock)
+
+    @Provides
+    @Singleton
+    fun provideSavedCollectionRepository(
+        database: LumenDatabase,
+        clock: Clock,
+    ): SavedCollectionRepository = SavedCollectionRepository(database.savedCollectionDao(), clock)
 
     @Provides
     fun provideNotificationDao(database: LumenDatabase) = database.notificationDao()

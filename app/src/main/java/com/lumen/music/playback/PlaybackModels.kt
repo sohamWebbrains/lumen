@@ -29,6 +29,7 @@ data class PlaybackContext(
         const val TYPE_ARTIST = "artist"
         const val TYPE_MIX = "mix"
         const val TYPE_SEARCH = "search"
+        const val TYPE_GENRE = "genre"
         const val TYPE_TRENDING = "trending"
         const val TYPE_NEW_RELEASES = "new releases"
         const val TYPE_LIKED = "liked"

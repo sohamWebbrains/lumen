@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -48,6 +49,7 @@ fun GlassChip(
     showCheck: Boolean = true,
     enabled: Boolean = true,
     chipSize: GlassChipSize = GlassChipSize.Regular,
+    leadingIcon: ImageVector? = null,
 ) {
     val colors = LumenTheme.colors
     val large = chipSize == GlassChipSize.Large
@@ -108,6 +110,15 @@ fun GlassChip(
                     Spacer(Modifier.width(if (large) LARGE_CHECK_GAP else CHECK_GAP))
                 }
             }
+            if (leadingIcon != null && !(selected && showCheck)) {
+                Icon(
+                    leadingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(metrics.checkSize),
+                    tint = if (selected) colors.onAccent else colors.textPrimary,
+                )
+                Spacer(Modifier.width(if (large) LARGE_CHECK_GAP else LEADING_GAP))
+            }
             Text(
                 text = label,
                 style = metrics.textStyle,
@@ -148,6 +159,7 @@ private fun chipMetrics(chipSize: GlassChipSize): ChipMetrics =
 private val CHIP_PADDING = 16.dp
 private val CHECK_SIZE = 16.dp
 private val CHECK_GAP = 4.dp
+private val LEADING_GAP = 8.dp
 private val LARGE_HEIGHT = 52.dp
 private val COMPACT_HEIGHT = 30.dp
 private val COMPACT_PADDING = 14.dp

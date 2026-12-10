@@ -93,6 +93,41 @@ class InterleavedPagingSourceTest {
         assertThat(InterleavedPagingSource.interleave(emptyList<List<Int>>())).isEmpty()
     }
 
+    @Test
+    fun given_sameItemInBothSources_when_loading_then_firstOccurrenceKeepsItsPlace() =
+        runTest {
+            val shared = testTrack(SourceId.AUDIUS, "shared", title = "Shared")
+            val audius = FakeMusicSource(SourceId.AUDIUS, tracks = listOf(testTrack(SourceId.AUDIUS, "a1"), shared), pageSize = PAGE)
+            val jamendo = FakeMusicSource(SourceId.JAMENDO, tracks = listOf(shared, testTrack(SourceId.JAMENDO, "j2")), pageSize = PAGE)
+
+            val first = pager(pagingSource(audius, jamendo)).refresh() as PagingSource.LoadResult.Page
+
+            assertThat(first.data.map { it.key.rawId }).containsExactly("a1", "shared", "j2").inOrder()
+        }
+
+    @Test
+    fun given_fullPagesThenEmpty_when_appendingToTheEnd_then_paginationStops() =
+        runTest {
+            val audius = FakeMusicSource(SourceId.AUDIUS, tracks = tracks(SourceId.AUDIUS, 6), pageSize = PAGE)
+            val jamendo = FakeMusicSource(SourceId.JAMENDO, tracks = tracks(SourceId.JAMENDO, 3), pageSize = PAGE)
+            val pager = pager(pagingSource(audius, jamendo))
+
+            val first = pager.refresh() as PagingSource.LoadResult.Page
+            val second = pager.append() as PagingSource.LoadResult.Page
+            val third = pager.append() as PagingSource.LoadResult.Page
+            val after = pager.append()
+
+            assertThat(first.data.map { it.key.rawId })
+                .containsExactly("audius1", "jamendo1", "audius2", "jamendo2", "audius3", "jamendo3")
+                .inOrder()
+            assertThat(second.data.map { it.key.rawId }).containsExactly("audius4", "audius5", "audius6").inOrder()
+            assertThat(second.nextKey).isEqualTo(InterleavedKey(2, setOf(SourceId.JAMENDO)))
+            assertThat(third.data).isEmpty()
+            assertThat(third.nextKey).isNull()
+            assertThat(after).isNull()
+            assertThat(jamendo.calls).containsExactly("search:0", "search:1").inOrder()
+        }
+
     private companion object {
         const val PAGE = 3
     }

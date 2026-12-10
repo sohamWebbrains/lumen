@@ -14,6 +14,8 @@ import com.lumen.music.domain.model.Playlist
 import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.Track
 import com.lumen.music.domain.model.TrackKey
+import com.lumen.music.domain.text.TextNormalizer
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.IOException
 import java.time.Clock
@@ -64,6 +66,32 @@ fun testTrack(
         shareUrl = null,
     )
 
+fun testPlaylist(
+    source: SourceId,
+    id: String,
+    title: String = "Playlist $id",
+    owner: String? = "Owner $id",
+    trackCount: Int = 12,
+    description: String? = null,
+): Playlist =
+    Playlist(ContentKey.of(source, id), source, title, owner, Artwork.single("https://img/$id"), description, emptyList(), trackCount)
+
+fun testAlbum(
+    source: SourceId,
+    id: String,
+    title: String = "Album $id",
+    artist: String = "Artist $id",
+): Album =
+    Album(
+        ContentKey.of(source, id),
+        source,
+        title,
+        ArtistRef(ContentKey.of(source, "artist-$artist"), artist),
+        Artwork.None,
+        null,
+        emptyList(),
+    )
+
 fun testArtist(
     source: SourceId,
     id: String,
@@ -79,8 +107,23 @@ class FakeMusicSource(
     private val pageSize: Int = MusicSource.PAGE_SIZE,
     var fresh: List<Track> = emptyList(),
     var failingCalls: Set<String> = emptySet(),
+    var albums: List<Album> = emptyList(),
+    var playlists: List<Playlist> = emptyList(),
+    var filterByQuery: Boolean = false,
+    var searchDelayMs: Long = 0,
+    var singles: List<Track> = emptyList(),
 ) : MusicSource {
     val calls = mutableListOf<String>()
+    val queries = mutableListOf<String>()
+
+    private fun matches(
+        query: String,
+        vararg fields: String,
+    ): Boolean {
+        if (!filterByQuery) return true
+        val needle = TextNormalizer.normalize(query)
+        return fields.any { TextNormalizer.normalize(it).contains(needle) }
+    }
 
     private fun <T> guard(
         name: String,
@@ -97,7 +140,11 @@ class FakeMusicSource(
     override suspend fun search(
         query: String,
         page: Int,
-    ): List<Track> = guard("search:$page") { tracks.page(page) }
+    ): List<Track> {
+        queries += query
+        if (searchDelayMs > 0) delay(searchDelayMs)
+        return guard("search:$page") { tracks.filter { matches(query, it.title, it.artist.name) }.page(page) }
+    }
 
     override suspend fun trending(page: Int): List<Track> = guard("trending:$page") { tracks.page(page) }
 
@@ -116,7 +163,20 @@ class FakeMusicSource(
     override suspend fun searchArtists(
         query: String,
         page: Int,
-    ): List<Artist> = guard("searchArtists:$page") { artists.page(page) }
+    ): List<Artist> = guard("searchArtists:$page") { artists.filter { matches(query, it.name) }.page(page) }
+
+    override suspend fun searchAlbums(
+        query: String,
+        page: Int,
+    ): List<Album> = guard("searchAlbums:$page") { albums.filter { matches(query, it.title, it.artist.name) }.page(page) }
+
+    override suspend fun searchPlaylists(
+        query: String,
+        page: Int,
+    ): List<Playlist> =
+        guard(
+            "searchPlaylists:$page",
+        ) { playlists.filter { matches(query, it.title, it.owner.orEmpty(), it.description.orEmpty()) }.page(page) }
 
     override suspend fun popularArtists(
         genre: Genre?,
@@ -132,9 +192,23 @@ class FakeMusicSource(
         page: Int,
     ): List<Track> = guard("artistTracks:$id") { tracks.page(page) }
 
-    override suspend fun album(id: String): Album? = guard("album:$id") { null }
+    override suspend fun album(id: String): Album? = guard("album:$id") { albums.firstOrNull { ContentKey.rawIdOf(it.key) == id } }
 
-    override suspend fun playlist(id: String): Playlist? = guard("playlist:$id") { null }
+    override suspend fun artistAlbums(
+        id: String,
+        page: Int,
+    ): List<Album> = guard("artistAlbums:$id") { albums.filter { ContentKey.rawIdOf(it.artist.key) == id }.page(page) }
+
+    override suspend fun artistSingles(
+        id: String,
+        page: Int,
+    ): List<Track> = guard("artistSingles:$id") { singles.page(page) }
+
+    override suspend fun relatedArtists(id: String): List<Artist> =
+        guard("relatedArtists:$id") { artists.filterNot { ContentKey.rawIdOf(it.key) == id } }
+
+    override suspend fun playlist(id: String): Playlist? =
+        guard("playlist:$id") { playlists.firstOrNull { ContentKey.rawIdOf(it.key) == id } }
 
     override suspend fun lyrics(track: Track): Lyrics? = guard("lyrics:${track.key}") { lyrics }
 

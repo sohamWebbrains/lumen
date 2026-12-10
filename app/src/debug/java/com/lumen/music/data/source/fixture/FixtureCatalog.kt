@@ -12,11 +12,13 @@ import com.lumen.music.domain.model.Lyrics
 import com.lumen.music.domain.model.Playlist
 import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.Track
+import com.lumen.music.domain.model.TrackCredits
 import com.lumen.music.domain.model.TrackKey
 import java.time.LocalDate
 
 object FixtureCatalog {
     private val CcBy = License("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")
+    private val CcBySa = License("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/")
 
     private fun key(id: String) = ContentKey.of(SourceId.FIXTURE, id)
 
@@ -56,7 +58,11 @@ object FixtureCatalog {
 
     private const val AMBER_FOLD = "The Amber Fold"
 
-    val ApricotReceiver = track("Apricot Receiver", "Iona Veyl", "3:48", album = AMBER_FOLD, genre = "Lo-fi", plays = 1_240_000)
+    val ApricotReceiver =
+        track("Apricot Receiver", "Iona Veyl", "3:48", album = AMBER_FOLD, genre = "Lo-fi", plays = 1_240_000).copy(
+            license = CcBySa,
+            credits = TrackCredits(writtenBy = listOf("Iona Veyl", "Senn Tavi"), producedBy = listOf("Maro Venn")),
+        )
 
     val AmberFoldTracks =
         listOf(
@@ -101,7 +107,9 @@ object FixtureCatalog {
         (listOf(ApricotReceiver, AfterglowTracks[2]) + MidnightTracks + FreshTracks + AfterglowTracks.drop(1) + AmberFoldTracks.drop(1))
             .distinctBy { it.key }
 
-    val AllTracks: List<Track> = (Trending + WireGardenEtude + PeachGeometry).distinctBy { it.key }
+    val OpalRelay = track("Opal Relay", "Moth Vale", "3:24", display = SourceId.AUDIUS, genre = "Lo-fi")
+
+    val AllTracks: List<Track> = (Trending + WireGardenEtude + PeachGeometry + OpalRelay).distinctBy { it.key }
 
     val Artists: List<Artist> =
         listOf(
@@ -195,6 +203,26 @@ object FixtureCatalog {
                 Artwork.None,
                 null,
                 AmberFoldTracks + MidnightTracks,
+            ),
+            Playlist(
+                key("playlist-low-sun-club"),
+                SourceId.JAMENDO,
+                "Low Sun Club",
+                "Senn Tavi",
+                Artwork.None,
+                "Lo-fi loops for golden hours.",
+                AmberFoldTracks,
+                32,
+            ),
+            Playlist(
+                key("playlist-dune-register"),
+                SourceId.AUDIUS,
+                "Dune Register",
+                "Moth Vale",
+                Artwork.None,
+                "Warm lo-fi from the dunes.",
+                FreshTracks,
+                28,
             ),
         )
 

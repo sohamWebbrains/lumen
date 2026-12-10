@@ -51,7 +51,8 @@ class FixtureMusicSource
         override suspend fun searchPlaylists(
             query: String,
             page: Int,
-        ): List<Playlist> = FixtureCatalog.Playlists.filter { matches(query, it.title, it.owner.orEmpty()) }.page(page)
+        ): List<Playlist> =
+            FixtureCatalog.Playlists.filter { matches(query, it.title, it.owner.orEmpty(), it.description.orEmpty()) }.page(page)
 
         override suspend fun popularArtists(
             genre: Genre?,

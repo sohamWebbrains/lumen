@@ -17,10 +17,11 @@ import androidx.room.RoomDatabase
         DownloadMetaEntity::class,
         NotificationEntity::class,
         MixCacheEntity::class,
+        SavedCollectionEntity::class,
     ],
     version = LumenDatabase.VERSION,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class LumenDatabase : RoomDatabase() {
     abstract fun trackDao(): TrackDao
@@ -43,8 +44,10 @@ abstract class LumenDatabase : RoomDatabase() {
 
     abstract fun mixCacheDao(): MixCacheDao
 
+    abstract fun savedCollectionDao(): SavedCollectionDao
+
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val NAME = "lumen.db"
     }
 }

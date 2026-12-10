@@ -126,12 +126,49 @@ class JamendoMusicSource(
                     limit = PAGE_SIZE * ARTIST_POOL_FACTOR,
                     offset = offset(page) * ARTIST_POOL_FACTOR,
                 ).checked()
+        return artistsOf(pool, exclude = null, limit = PAGE_SIZE)
+    }
+
+    override suspend fun relatedArtists(id: String): List<Artist> {
+        val tags =
+            api
+                .tracks(artistId = id, order = JamendoApi.ORDER_POPULARITY_TOTAL, audioFormat = null, limit = PAGE_SIZE)
+                .checked()
+                .flatMap {
+                    it.musicinfo
+                        ?.tags
+                        ?.genres
+                        .orEmpty()
+                }.groupingBy { it.lowercase() }
+                .eachCount()
+                .entries
+                .sortedByDescending { it.value }
+                .take(RELATED_TAGS)
+                .map { it.key }
+        if (tags.isEmpty()) return emptyList()
+        val pool =
+            api
+                .tracks(
+                    fuzzyTags = tags.joinToString(" "),
+                    order = JamendoApi.ORDER_POPULARITY_WEEK,
+                    include = null,
+                    audioFormat = null,
+                    limit = PAGE_SIZE * ARTIST_POOL_FACTOR,
+                ).checked()
+        return artistsOf(pool, exclude = id, limit = RELATED_LIMIT)
+    }
+
+    private suspend fun artistsOf(
+        pool: List<JamendoTrackDto>,
+        exclude: String?,
+        limit: Int,
+    ): List<Artist> {
         val ids =
             pool
                 .map { it.artistId }
-                .filter { it.isNotBlank() }
+                .filter { it.isNotBlank() && it != exclude }
                 .distinct()
-                .take(PAGE_SIZE)
+                .take(limit)
         if (ids.isEmpty()) return emptyList()
         val byId = api.artists(id = ids.joinToString(" "), limit = ids.size).checked().associateBy { it.id }
         return ids.mapNotNull { byId[it] }.map(JamendoMapper::artist)
@@ -236,6 +273,8 @@ class JamendoMusicSource(
         private const val STATUS_SUCCESS = "success"
         private const val FRESH_DAYS = 120L
         private const val ARTIST_POOL_FACTOR = 3
+        private const val RELATED_TAGS = 3
+        private const val RELATED_LIMIT = 10
 
         fun streamFormat(quality: AudioQuality): String =
             when (quality) {

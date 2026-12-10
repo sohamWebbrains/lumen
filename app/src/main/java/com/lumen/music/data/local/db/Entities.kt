@@ -125,3 +125,14 @@ data class MixCacheEntity(
     val createdAt: Long,
     @ColumnInfo(defaultValue = "") val genreIds: String = "",
 )
+
+@Entity(tableName = "saved_collections", indices = [Index("savedAt")])
+data class SavedCollectionEntity(
+    @PrimaryKey val key: String,
+    val kind: String,
+    val title: String,
+    val subtitle: String?,
+    val artworkUrl: String?,
+    val source: String,
+    val savedAt: Long,
+)

@@ -18,6 +18,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lumen.music.MainActivity
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
+import com.lumen.music.feature.detail.DetailTags
 import com.lumen.music.feature.mix.MadeForYouTags
 import com.lumen.music.feature.shell.LumenRootTags
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -69,7 +70,9 @@ class HomeFlowTest {
 
             composeRule.onAllNodesWithTag(HomeTags.SHORTCUT).onFirst().performClick()
 
-            composeRule.waitUntilExactlyOneExists(hasTestTag(LumenRootTags.PENDING), TIMEOUT_MS)
+            composeRule.waitUntilExactlyOneExists(hasTestTag(DetailTags.PLAYLIST), TIMEOUT_MS)
+            composeRule.waitUntilExactlyOneExists(hasTestTag(DetailTags.TITLE), TIMEOUT_MS)
+            composeRule.waitUntilAtLeastOneExists(hasTestTag(DetailTags.TRACK), TIMEOUT_MS)
             composeRule.onNodeWithTag(LumenRootTags.NAV_BAR).assertDoesNotExist()
         }
     }
@@ -84,8 +87,9 @@ class HomeFlowTest {
             composeRule.waitUntilAtLeastOneExists(hasTestTag(MadeForYouTags.CARD), TIMEOUT_MS)
             composeRule.onNodeWithTag(LumenRootTags.NAV_BAR).assertDoesNotExist()
             composeRule.onAllNodesWithTag(MadeForYouTags.CARD).onFirst().performClick()
-            composeRule.waitUntilExactlyOneExists(hasTestTag(LumenRootTags.PENDING), TIMEOUT_MS)
-            composeRule.waitUntilAtLeastOneExists(hasText("Daily Mix 1"), TIMEOUT_MS)
+            composeRule.waitUntilExactlyOneExists(hasTestTag(DetailTags.PLAYLIST), TIMEOUT_MS)
+            composeRule.waitUntilExactlyOneExists(hasTestTag(DetailTags.TITLE) and hasText("Daily Mix 1"), TIMEOUT_MS)
+            composeRule.waitUntilAtLeastOneExists(hasTestTag(DetailTags.TRACK), TIMEOUT_MS)
         }
     }
 

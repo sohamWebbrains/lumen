@@ -12,11 +12,18 @@ import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Artist
 import com.lumen.music.domain.model.Playlist
 import com.lumen.music.domain.model.Track
+import com.lumen.music.domain.search.SearchRanking
+import com.lumen.music.domain.search.TopSearchResults
+import com.lumen.music.domain.text.TextNormalizer
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
 
 enum class SearchTab {
+    Top,
     Songs,
     Artists,
     Albums,
@@ -48,6 +55,25 @@ class SearchRepository(
             fetch = fetch,
         )
 
+    suspend fun top(query: String): TopSearchResults {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return TopSearchResults(trimmed)
+        if (!connectivity.isOnline.value) return TopSearchResults(trimmed, offline = true)
+        val sources = registry.active()
+        val outcomes = coroutineScope { sources.map { source -> async { source.id to source.firstPages(trimmed) } }.awaitAll() }
+        val answered = outcomes.filter { (_, pages) -> !pages.allFailed }.map { it.second }
+        val failed = outcomes.filter { (_, pages) -> pages.anyFailed }.map { it.first }.toSet()
+        val ranked =
+            SearchRanking.results(
+                query = trimmed,
+                tracks = CatalogRepository.dedupTracks(InterleavedPagingSource.interleave(answered.map { it.tracks })),
+                artists = InterleavedPagingSource.interleave(answered.map { it.artists }).distinctBy { TextNormalizer.normalize(it.name) },
+                albums = InterleavedPagingSource.interleave(answered.map { it.albums }).distinctBy { it.key },
+                playlists = InterleavedPagingSource.interleave(answered.map { it.playlists }).distinctBy { it.key },
+            )
+        return ranked.copy(failedSources = failed, allFailed = answered.isEmpty() && sources.isNotEmpty())
+    }
+
     fun recentQueries(limit: Int = HISTORY_LIMIT): Flow<List<String>> =
         historyDao.observeRecent(limit).map { rows -> rows.map { it.query } }
 
@@ -77,7 +103,8 @@ class SearchRepository(
     }
 
     companion object {
-        const val HISTORY_LIMIT = 10
+        const val HISTORY_LIMIT = 8
+        const val MIN_QUERY = 2
         const val HISTORY_KEEP = 50
     }
 }
@@ -87,4 +114,28 @@ private class EmptyPagingSource<T : Any> : androidx.paging.PagingSource<Interlea
         LoadResult.Page(emptyList(), prevKey = null, nextKey = null)
 
     override fun getRefreshKey(state: androidx.paging.PagingState<InterleavedKey, T>): InterleavedKey? = null
+}
+
+private suspend fun MusicSource.firstPages(query: String): SourcePages =
+    coroutineScope {
+        val tracks = async { catching { search(query, 0) } }
+        val artists = async { catching { searchArtists(query, 0) } }
+        val albums = async { catching { searchAlbums(query, 0) } }
+        val playlists = async { catching { searchPlaylists(query, 0) } }
+        SourcePages(tracks.await(), artists.await(), albums.await(), playlists.await())
+    }
+
+private class SourcePages(
+    trackResult: Result<List<Track>>,
+    artistResult: Result<List<Artist>>,
+    albumResult: Result<List<Album>>,
+    playlistResult: Result<List<Playlist>>,
+) {
+    private val results = listOf(trackResult, artistResult, albumResult, playlistResult)
+    val tracks: List<Track> = trackResult.getOrDefault(emptyList())
+    val artists: List<Artist> = artistResult.getOrDefault(emptyList())
+    val albums: List<Album> = albumResult.getOrDefault(emptyList())
+    val playlists: List<Playlist> = playlistResult.getOrDefault(emptyList())
+    val allFailed: Boolean get() = results.all { it.isFailure }
+    val anyFailed: Boolean get() = results.any { it.isFailure }
 }

@@ -105,14 +105,6 @@ fun SectionRetry(
     }
 }
 
-@Composable
-fun OrbImage(
-    size: Dp,
-    modifier: Modifier = Modifier,
-) {
-    Image(painterResource(R.drawable.lumen_orb), contentDescription = null, modifier = modifier.size(size))
-}
-
 private val BANNER_PADDING = 14.dp
 private val BANNER_VERTICAL = 8.dp
 private val RETRY_VERTICAL = 12.dp

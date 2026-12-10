@@ -31,6 +31,30 @@ class LumenDatabaseMigrationTest {
         migrated.close()
     }
 
+    @Test
+    fun given_versionTwoDatabase_when_migratedToThree_then_savedCollectionsTableIsUsable() {
+        helper.createDatabase(NAME, 2).apply {
+            execSQL("INSERT INTO followed_artists (artistKey, name, avatarUrl, followedAt) VALUES ('audius:a', 'A', NULL, 1)")
+            close()
+        }
+
+        val migrated = helper.runMigrationsAndValidate(NAME, 3, true)
+
+        migrated.execSQL(
+            "INSERT INTO saved_collections (`key`, kind, title, subtitle, artworkUrl, source, savedAt) " +
+                "VALUES ('audius:p', 'Playlist', 'P', NULL, NULL, 'AUDIUS', 2)",
+        )
+        migrated.query("SELECT COUNT(*) FROM saved_collections").use { cursor ->
+            assertThat(cursor.moveToFirst()).isTrue()
+            assertThat(cursor.getInt(0)).isEqualTo(1)
+        }
+        migrated.query("SELECT name FROM followed_artists").use { cursor ->
+            assertThat(cursor.moveToFirst()).isTrue()
+            assertThat(cursor.getString(0)).isEqualTo("A")
+        }
+        migrated.close()
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

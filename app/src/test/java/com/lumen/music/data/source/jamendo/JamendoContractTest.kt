@@ -253,6 +253,35 @@ class JamendoContractTest {
             assertThat(bare.artwork.isEmpty).isTrue()
         }
 
+    @Test
+    fun given_artistGenres_when_relatedArtists_then_poolsByTopTagsAndExcludesSelf() =
+        runTest {
+            dispatcher.inline["/v3.0/artists/"] =
+                jsonResponse(
+                    """{"headers":{"status":"success","code":0},"results":[""" +
+                        """{"id":"460908","name":"Joystock"},{"id":"508325","name":"LoveRecycle"}]}""",
+                )
+
+            val related = source.relatedArtists("527486")
+
+            assertThat(related.map { it.name }).containsExactly("LoveRecycle", "Joystock").inOrder()
+            assertThat(related.first().shareUrl).isEqualTo("https://www.jamendo.com/artist/508325")
+            val trackRequests = dispatcher.requests.filter { it.requestUrl?.encodedPath == "/v3.0/tracks/" }
+            assertThat(trackRequests.first().requestUrl!!.queryParameter("artist_id")).isEqualTo("527486")
+            assertThat(trackRequests.last().requestUrl!!.queryParameter("fuzzytags")).isEqualTo("futurebass electronic indierock")
+            assertThat(dispatcher.lastRequestTo("/v3.0/artists/").requestUrl!!.queryParameter("id")).isEqualTo("508325 460908")
+        }
+
+    @Test
+    fun given_untaggedArtist_when_relatedArtists_then_emptyWithoutPoolRequest() =
+        runTest {
+            dispatcher.inline["/v3.0/tracks/"] =
+                jsonResponse("""{"headers":{"status":"success","code":0},"results":[{"id":7,"name":"Bare","audio":"https://a/7"}]}""")
+
+            assertThat(source.relatedArtists("1")).isEmpty()
+            assertThat(dispatcher.requests.count { it.requestUrl?.encodedPath == "/v3.0/tracks/" }).isEqualTo(1)
+        }
+
     private companion object {
         const val ARTIST_IDS = "527486 508325 460908"
     }

@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumen.music.core.designsystem.theme.GlassTone
@@ -23,14 +25,16 @@ import com.lumen.music.domain.model.SourceId
 fun SourceBadge(
     source: SourceId,
     modifier: Modifier = Modifier,
+    size: Dp = BADGE_HEIGHT,
+    labelSize: TextUnit = LABEL_SIZE,
 ) {
     val colors = LumenTheme.colors
     val pill = LumenTheme.shapes.pill
     Box(
         modifier =
             modifier
-                .height(BADGE_HEIGHT)
-                .widthIn(min = BADGE_HEIGHT)
+                .height(size)
+                .widthIn(min = size)
                 .background(LumenTheme.glass.tintFor(GlassTone.Thin, colors), pill)
                 .border(1.dp, colors.glassBorder, pill)
                 .padding(horizontal = BADGE_PADDING)
@@ -39,7 +43,7 @@ fun SourceBadge(
     ) {
         Text(
             text = source.shortLabel,
-            style = LumenTheme.typography.captionSmall.copy(fontSize = LABEL_SIZE, fontWeight = FontWeight.Bold),
+            style = LumenTheme.typography.captionSmall.copy(fontSize = labelSize, fontWeight = FontWeight.Bold),
             color = colors.textSecondary,
         )
     }

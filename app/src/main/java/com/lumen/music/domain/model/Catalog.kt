@@ -36,6 +36,11 @@ data class License(
     val url: String?,
 )
 
+data class TrackCredits(
+    val writtenBy: List<String> = emptyList(),
+    val producedBy: List<String> = emptyList(),
+)
+
 data class Track(
     val key: TrackKey,
     val source: SourceId,
@@ -49,6 +54,7 @@ data class Track(
     val license: License?,
     val shareUrl: String?,
     val releaseDate: LocalDate? = null,
+    val credits: TrackCredits? = null,
 )
 
 data class Artist(
@@ -59,6 +65,7 @@ data class Artist(
     val cover: Artwork?,
     val followers: Long?,
     val bio: String?,
+    val shareUrl: String? = null,
 )
 
 data class Album(
@@ -70,6 +77,7 @@ data class Album(
     val releaseDate: LocalDate?,
     val tracks: List<Track>,
     val trackCount: Int = tracks.size,
+    val shareUrl: String? = null,
 )
 
 data class Playlist(
@@ -81,6 +89,8 @@ data class Playlist(
     val description: String?,
     val tracks: List<Track>,
     val trackCount: Int = tracks.size,
+    val ownerAvatar: Artwork = Artwork.None,
+    val shareUrl: String? = null,
 )
 
 data class LyricLine(

@@ -48,6 +48,11 @@ data class ArtistRoute(
 data object LikedRoute
 
 @Serializable
+data class GenreRoute(
+    val id: String,
+)
+
+@Serializable
 data object RecentlyPlayedRoute
 
 @Serializable
@@ -72,9 +77,17 @@ enum class ChromeMode {
 
 private val OnboardingRoutes: List<KClass<*>> = listOf(OnboardingGenresRoute::class, OnboardingArtistsRoute::class)
 
+private val TabOwnedRoutes: Map<KClass<*>, TopLevelDestination> = mapOf(GenreRoute::class to TopLevelDestination.Search)
+
 fun NavDestination?.topLevelDestination(): TopLevelDestination? {
     val destination = this ?: return null
     return TopLevelDestination.entries.firstOrNull { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }
+        ?: TabOwnedRoutes.entries.firstOrNull { (route, _) -> destination.hierarchy.any { it.hasRoute(route) } }?.value
+}
+
+fun NavDestination?.isTabRoot(): Boolean {
+    val destination = this ?: return false
+    return TopLevelDestination.entries.any { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }
 }
 
 fun NavDestination?.chromeMode(): ChromeMode {

@@ -13,6 +13,8 @@ class GenreCatalog
 
         fun byId(id: String): Genre? = all.firstOrNull { it.id == id }
 
+        val browseOrder: List<Genre> = BrowseOrder.mapNotNull(::byId)
+
         fun byIds(ids: Collection<String>): List<Genre> = all.filter { it.id in ids }
 
         fun forAudiusGenre(name: String?): Genre? =
@@ -30,6 +32,22 @@ class GenreCatalog
                         .any { TextNormalizer.normalize(it).replace(" ", "") == needle }
                 }
             }
+
+            private val BrowseOrder: List<String> =
+                listOf(
+                    "lofi",
+                    "electronic",
+                    "ambient",
+                    "indie",
+                    "jazz",
+                    "acoustic",
+                    "chill",
+                    "cinematic",
+                    "hiphop",
+                    "house",
+                    "rnb",
+                    "world",
+                )
 
             private val Affinity: Map<String, List<String>> =
                 mapOf(

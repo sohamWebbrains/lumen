@@ -1,6 +1,5 @@
 package com.lumen.music.feature.home
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,7 +30,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +42,7 @@ import com.lumen.music.R
 import com.lumen.music.core.designsystem.component.CircleAvatar
 import com.lumen.music.core.designsystem.component.EmptyState
 import com.lumen.music.core.designsystem.component.GlassSectionHeader
+import com.lumen.music.core.designsystem.component.LumenWordmark
 import com.lumen.music.core.designsystem.glass.GlassChip
 import com.lumen.music.core.designsystem.glass.GlassChipSize
 import com.lumen.music.core.designsystem.glass.GlassIconButton
@@ -148,13 +146,7 @@ private fun HomeHeader(
     val colors = LumenTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = dimens.screenPadding)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OrbImage(MARK_SIZE)
-            Spacer(Modifier.width(MARK_GAP))
-            Image(
-                painterResource(R.drawable.lumen_wordmark_white),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier.width(WORDMARK_WIDTH).aspectRatio(WORDMARK_ASPECT),
-            )
+            LumenWordmark()
             Spacer(Modifier.weight(1f))
             if (state.hasUnread) {
                 Box {
@@ -392,12 +384,9 @@ private fun <T> SectionRow(
     }
 }
 
-private const val WORDMARK_ASPECT = 302f / 87f
 private const val SHIMMER_COUNT = 4
 private val HEADER_TOP = 10.dp
-private val MARK_SIZE = 20.dp
 private val MARK_GAP = 8.dp
-private val WORDMARK_WIDTH = 52.dp
 private val AVATAR_SIZE = 36.dp
 private val GREETING_TOP = 8.dp
 private val CHIPS_TOP = 10.dp

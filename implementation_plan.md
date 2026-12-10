@@ -25,8 +25,8 @@
 | 4 | Playback engine + system media controls | 36 | ☑ 2026-12-10 (built and tested; the notification and lock-screen DoD item, Bluetooth and call handling await the user's on-device check) |
 | 5 | App shell, splash, onboarding | 01, 02, 03 | ☑ 2026-12-10 (flow verified in a Robolectric end-to-end test; the feel on the phone awaits the user's check) |
 | 6 | Home & Made for you | 04, 23 | ☑ 2026-12-10 (mix engine, both screens and tests done; live data from both sources on the phone awaits the user's check) |
-| 7 | Search & genres | 05, 06, 07, 35c | ☐ |
-| 8 | Content detail pages | 10, 11, 12, 25 | ☐ |
+| 7 | Search & genres | 05, 06, 07, 35c | ☑ 2026-12-10 (search, genre pages and tests done; live data on the phone awaits the user's check) |
+| 8 | Content detail pages | 10, 11, 12, 25 | ☑ 2026-12-10 (playlist, album, artist and credits pages with tests done; live Audius and Jamendo content on the phone awaits the user's check) |
 | 9 | Player experience | 13, 14, 15, 16, 26, 27, 28 | ☐ |
 | 10 | Library & playlists | 08, 09, 17, 18, 19, 20, 35b | ☐ |
 | 11 | Offline, downloads, storage | 21, 33, 35a | ☐ |
@@ -988,9 +988,62 @@ Extend the one in `PROJECT.md` §5 with `trendingByGenre`, `newReleases`, `searc
 - Screenshots and parity: 05, 06, 07, 35c (right panel).
 
 ### DoD
-- [ ] Searching "midnight" (or any term) returns merged results with source badges
-- [ ] Genre tiles open genre pages with real content
-- [ ] Parity check passed for 05, 06, 07, 35c
+- [x] Searching "midnight" (or any term) returns merged results with source badges (verified in fixture mode end to end and with two fake sources in tests; the live check on the phone awaits the user)
+- [x] Genre tiles open genre pages with real content (Lo-fi tile → genre page with playlists, top tracks and artists, in a Hilt end-to-end test)
+- [x] Parity check passed for 05, 06, 07, 35c (side-by-side with the references; remaining gaps are listed in the Outcome)
+
+### Outcome (2026-12-10)
+- **Where things live:**
+  - `domain/search/`:
+    - `SearchRanking`: match levels (exact > prefix > contains on normalized text), ties broken by play count or followers, with source order kept when scores are equal. `pickTop` compares the main field of the best song, artist, album and playlist; on a tie the song wins.
+    - `SearchSuggestions`: suggestions for 35c. In order: spelling fixes (Levenshtein, queries of 3+ characters), the first followed artist or recent search, the first genre as its page, then other genre names. At most 3.
+  - `data/repository/`:
+    - `SearchRepository.top()`: fetches the first page of songs, artists, albums and playlists from each source in parallel, then interleaves, dedups and ranks them. Results report offline, failed sources and "every source failed". `SearchTab` gains `Top`. History keeps 8 entries; the minimum query length is 2.
+    - `CatalogRepository.searchPlaylists()` and `GenreCatalog.browseOrder`.
+  - `feature/search/`: `SearchViewModel`, `SearchUiState` (`TopState`: Idle, Loading, Ready, Empty, Offline, Failed), `SearchScreen` (header, morphing field, browse), `SearchResults` (Top tab and paged tabs), `SearchEmptyStates` (35c, offline, error), `SearchCards` and `SearchTopCard` (genre tile, result rows, top result card, shimmer), `SearchRequests` (a singleton other screens use to open Search on a query and tab), `SearchTags`, `SearchActions`.
+  - `feature/genre/`: `GenreViewModel`, `GenreScreen` (hero and sections), `GenreArtists`, `GenrePresentation` (art, tint, page title and tagline for each of the 12 genres).
+  - `feature/player/TrackOptionsStub.kt`: the stub Track options sheet (Play next, Add to queue, with a toast) until Phase 9.
+  - Design system: `LiquidTabPills` (scrolling tab pills with the M3 liquid accent indicator), `GlassPill` (removable pills, long-press with a haptic), `LumenWordmark` (shared with Home). `SourceBadge` takes a size.
+  - Navigation: `GenreRoute(id)` belongs to the Search tab, so the genre page keeps the full nav bar with Search selected. Reselecting a tab pops back to its root.
+- **Search behaviour:**
+  - Queries are debounced by 300 ms (immediate under 2 characters) and run with `collectLatest`, so a newer query cancels the one in flight. Clearing the field returns to browse at once.
+  - Offline shows the offline state and retries when the connection returns. If every source fails, an error state with Retry is shown.
+  - Tapping a song plays it with the results as the queue (`PlaybackContext` type `search`). A query is saved to history only when a result is tapped or played. The keyboard hides on scroll and on the IME Search action.
+  - Recent searches are pills: tap to search again, long-press to remove, or "Clear" to remove all.
+- **Genre page:**
+  - Data:
+    - Trending by genre from both sources (top 10).
+    - Playlists from a playlist search on the genre name, keeping those with tracks.
+    - Artists to follow: up to 8 unique artists from the top tracks, with avatars fetched from the source and a fallback to the track art.
+  - Each section loads, fails and retries on its own. Missing sections reload when the connection returns.
+  - Motion:
+    - The hero moves at 0.5× the scroll speed.
+    - Pulling down zooms and stretches the hero, driven by the elastic overscroll's `visualOffset`.
+    - Sections bubble in with a stagger.
+  - The "›" next to Popular playlists and Artists to follow opens Search on the genre name, on the Playlists or Artists tab.
+- **Genre art:** 12 abstract 640×640 WebP tiles in `res/drawable-nodpi/genre_*.webp` (about 150 KB in total), generated by `tools/genre_art.py`. Run it with `python3 tools/genre_art.py app/src/main/res/drawable-nodpi`; it needs Pillow and NumPy.
+- **Fixtures:** added the "Opal Relay" track and the "Low Sun Club" and "Dune Register" Lo-fi playlists, appended at the end so the Home shortcuts are unchanged. The fixture playlist search also matches descriptions.
+- **Parity-driven deviations from the spec table:**
+  - Search header: wordmark only, no avatar (as in reference 05).
+  - Top tracks have no visible numbers (as in reference 07).
+  - Artists to follow use a small follow badge on the avatar instead of a Follow pill, to match reference 07.
+  - The genre hero is a rounded glass card about 210 dp tall, inset 16 dp, rather than a 300 dp full-bleed hero (as in reference 07).
+  - 35c is shown in the active search layout (back button and field) instead of under the big "Search" title.
+- **Parity:** 05, 06, 07 and 35c match the references in layout and section order (`src/test/screenshots/screens/05-search-browse.png`, `06-search-results.png`, `07-lo-fi-nights.png`, `35c-no-results.png`, plus `06-search-results-loading`, `07-lo-fi-nights-loading` and `35-search-offline`). Known differences:
+  - There is no status bar in the Robolectric captures.
+  - Generated orb art stands in for the reference photos.
+  - For "midnight", the ranking puts the prefix matches Midnight Filament and Midnight in Silt above Mica at Midnight (a "contains" match), as the spec's ranking rule requires; the reference shows Mica at Midnight first.
+- **Test environment note:** paging-compose dispatches on Compose's process-wide `AndroidUiDispatcher.Main`. Robolectric reuses the JVM and clears the main looper between tests, so a test that ends with work pending (for example `HomeScreensTest`) leaves that dispatcher stuck, and later paged lists stay in Loading. The Search UI tests call `reviveSharedUiDispatcher()` first. This can't happen on a device.
+- **Tests:** 422 unit tests (55 new):
+  - `SearchRankingTest`, `SearchSuggestionsTest`.
+  - `SearchRepositoryTopTest`: merge and dedup across sources, one source down, one endpoint failing, every source down, offline without network calls, no matches.
+  - `InterleavedPagingSourceTest`: 2 new cases, for source order with duplicates and the end of pagination.
+  - `SearchViewModelTest` (virtual time): debounce, fast typing searches only the last query, a slow query is cancelled and never shown, ranking, tap-to-play with history save, empty → suggestions, offline then reconnect, retry, clearing the query, 1-character queries, exit, removing a recent search, requests from the genre page, paged songs interleaved.
+  - `GenreViewModelTest`: both sources, unique artists with avatars, partial and full failure with retry, follow toggle, play from a track, "›" request, unknown genre, offline then reconnect.
+  - `SearchPlaybackShellTest`: Search inside `LumenShell` with a real `PlayerController`. Type "midnight" → results → Songs tab → tap a song → it plays and the mini-player shows it.
+  - Hilt end-to-end `SearchFlowTest` in fixture mode: Search tab → Lo-fi tile → genre page with content → back; type "midnight" → results → Playlists tab.
+  - `Phase7ScreenshotTest`: 7 screenshots. The existing 04 and 23 baselines still pass after the `LumenWordmark` refactor.
+  - ktlint, detekt, Lint (only the existing dependency-version notices remain), `verifyRoborazziDebug`, debug and release builds all pass.
 
 ---
 
@@ -1032,9 +1085,54 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 - Screenshots and parity: 10, 11, 12, 25.
 
 ### DoD
-- [ ] Every Audius and Jamendo playlist, album and artist opens and plays
-- [ ] Credits show source and license for every track
-- [ ] Parity check passed for 10, 11, 12, 25
+- [x] Every Audius and Jamendo playlist, album and artist opens and plays (both sources wired, tested with fakes and fixtures; live content on the phone awaits the user's check)
+- [x] Credits show source and license for every track ("Not specified by the artist" when the source gives no license)
+- [x] Parity check passed for 10, 11, 12, 25
+
+### Outcome (2026-12-10)
+- **Where things live:**
+  - `feature/detail/`:
+    - `DetailScaffold`: palette tint layer, `LazyColumn` padded for the bottom chrome, a glass top bar (back, eyebrow, ⋯) whose title fades in as the hero title passes under it (`CollapsingTitleState`), and `DetailStatus` for loading, failed, offline and not-found states.
+    - `DetailComponents`: `CoverHero` (parallax, stretch-zoom on overscroll, mirrored reflection), `MetaLine`, `DetailActionRow`, `DetailTrackRow` (three row styles), `CollectionCard`, `DetailTags`. `DetailText` holds the detail type scale measured from the references.
+    - `DetailSupport`: share via an `ACTION_SEND` chooser, the collection options sheet (Add to queue, Share, Go to artist), shimmer.
+    - Screens: `PlaylistDetailScreen`, `AlbumDetailScreen`, and `ArtistScreen` with `ArtistHero`. Each is a stateless `*Content` composable over `*UiState` plus `*Actions`.
+    - ViewModels: `PlaylistDetailViewModel` (loading via `PlaylistDetailLoader`), `AlbumDetailViewModel`, `ArtistViewModel`.
+  - `feature/player/SongCreditsSheet.kt`: `OverlayController.showCredits(track)`. The Track options stub gains Song credits, Go to album and Go to artist.
+  - Data:
+    - `Track.credits` (`TrackCredits`: written by, produced by).
+    - `shareUrl` on `Artist`, `Album` and `Playlist`; Jamendo falls back to `jamendo.com/<kind>/<id>`.
+    - `Playlist.ownerAvatar` (Audius).
+    - `JamendoMusicSource.relatedArtists`: the artist's top 3 genre tags, then a fuzzy-tag pool, deduped artists excluding self.
+    - `SavedCollectionRepository` with the new `saved_collections` table (Room v3, AutoMigration 2→3).
+  - `domain/text/DurationFormat.kt`: `DurationFormat.total` ("2h 14m", rounded to the nearest minute) and `CompactCount` ("1.2M").
+  - Design system: `GlassChip` takes an optional `leadingIcon` (the "+ Follow" pill).
+- **Behaviour:**
+  - Playlist keys route by origin:
+    - `local:mix:<id>` is a daily mix, from today's mixes.
+    - `local:<id>` is a local Room playlist, observed live so edits show at once.
+    - Anything else is a remote playlist from Audius or Jamendo.
+  - Play starts at index 0; shuffle turns on shuffle mode from a random start; tapping a row plays the whole list from that row. The playback context type is `playlist`, `mix`, `album` or `artist`.
+  - Long-pressing a row (or its accessibility action) opens Track options; the rows have no visible ⋯, as in the references.
+  - The heart saves remote playlists and albums to the library (it is hidden for mixes and local playlists). Download shows a "later update" toast (Phase 11). Edit for local playlists comes in Phase 10.
+  - Total duration shows only when every track is loaded, since Audius and Jamendo list counts can exceed the loaded tracks. The album meta line reads "artist · year · Album", with "Released d MMMM yyyy" and the track count above the rows. "More by this artist ›" opens the artist.
+  - Artist:
+    - Popular is the top 5 tracks by play count; Discography has Albums and Singles pills; "Fans also like" (no ›) shows related artists. About is hidden without a bio, and the followers line without a follower count.
+    - Follow persists to `followed_artists` with a chip pop and a confirm haptic.
+  - Song credits: Performed by is always shown; Written by and Produced by only when the source gives them, which neither real source does today (the fixture Apricot Receiver carries the reference credits). Source and License are always shown and open the share and license links.
+  - Detail-to-detail navigation pushes a new entry (no `launchSingleTop`), so album → artist → album stacks correctly.
+  - Error states: offline (reloads when the connection returns), source failure with "Try again", and "Not available" for missing items.
+- **Tests:** 466 unit tests (44 new, 3 skipped) pass. New tests:
+  - ViewModels: remote, local (live), mix, missing, failure/retry and reconnect for the playlist; album and artist load and error paths; row 3 plays at index 3; shuffle; saved toggles; follow.
+  - Data: `DurationFormat`/`CompactCount`, `SavedCollectionRepository`, migration 2→3, Jamendo related artists.
+  - UI: shell tests (Follow toggles and persists; row 3 starts at index 3; credits from Track options with and without credits).
+  - A Hilt flow (genre → artist → follow → back; search → album → credits).
+  - `HomeFlowTest` now lands on the real playlist page.
+  - Screenshots: 10 (plus loading and offline), 11, 12 and 25 (over Now Playing). Parity checked side by side.
+  - ktlint, detekt, Lint (6 existing NewerVersionAvailable warnings), screenshot checks, debug and release builds pass.
+- **Known gaps:**
+  - Live content from both sources has not been checked on the phone yet.
+  - Playback from the Hilt flow tests can't bind the media service under Robolectric, so playback is covered by the shell tests instead.
+  - The Phase 9 Track options sheet will replace the stub that now holds the credits entry.
 
 ---
 

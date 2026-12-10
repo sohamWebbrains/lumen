@@ -48,6 +48,7 @@ object AudiusMapper {
                     ?.takeUnless { it.isEmpty },
             followers = dto.followerCount,
             bio = dto.bio?.takeIf { it.isNotBlank() },
+            shareUrl = dto.handle?.takeIf { it.isNotBlank() }?.let { "$WEB_BASE/$it" },
         )
 
     fun artists(items: List<AudiusUserDto>?): List<Artist> = items.orEmpty().filterNot { it.isDeactivated }.map(::artist)
@@ -62,6 +63,7 @@ object AudiusMapper {
             releaseDate = parseLeadingIsoDate(dto.releaseDate),
             tracks = tracks(dto.tracks),
             trackCount = dto.trackCount ?: dto.tracks.size,
+            shareUrl = dto.permalink?.let { WEB_BASE + it },
         )
 
     fun playlist(dto: AudiusPlaylistDto): Playlist =
@@ -74,6 +76,8 @@ object AudiusMapper {
             description = dto.description?.takeIf { it.isNotBlank() },
             tracks = tracks(dto.tracks),
             trackCount = dto.trackCount ?: dto.tracks.size,
+            ownerAvatar = artwork(dto.user?.profilePicture),
+            shareUrl = dto.permalink?.let { WEB_BASE + it },
         )
 
     fun visible(items: List<AudiusPlaylistDto>?): List<AudiusPlaylistDto> = items.orEmpty().filterNot { it.isDelete || it.isPrivate }

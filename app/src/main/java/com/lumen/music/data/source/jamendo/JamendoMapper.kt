@@ -16,6 +16,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.Locale
 
 object JamendoMapper {
+    const val WEB_BASE = "https://www.jamendo.com"
     private const val MS_PER_SECOND = 1000L
     private const val WIDTH_SMALL = "200"
     private const val WIDTH_MEDIUM = "400"
@@ -55,7 +56,7 @@ object JamendoMapper {
                     ?.let(::prettyTag),
             playCount = dto.stats?.listened,
             license = license(dto.licenseUrl),
-            shareUrl = dto.shareUrl ?: "https://www.jamendo.com/track/${dto.id}",
+            shareUrl = dto.shareUrl ?: "$WEB_BASE/track/${dto.id}",
             releaseDate = parseLeadingIsoDate(dto.releaseDate),
         )
     }
@@ -71,6 +72,7 @@ object JamendoMapper {
             cover = null,
             followers = null,
             bio = null,
+            shareUrl = dto.shareUrl ?: "$WEB_BASE/artist/${dto.id}",
         )
 
     fun album(dto: JamendoAlbumDto): Album {
@@ -90,6 +92,7 @@ object JamendoMapper {
             releaseDate = parseLeadingIsoDate(dto.releaseDate),
             tracks = tracks,
             trackCount = tracks.size,
+            shareUrl = dto.shareUrl ?: "$WEB_BASE/album/${dto.id}",
         )
     }
 
@@ -108,6 +111,7 @@ object JamendoMapper {
             description = null,
             tracks = tracks,
             trackCount = tracks.size,
+            shareUrl = dto.shareUrl ?: "$WEB_BASE/playlist/${dto.id}",
         )
     }
 
