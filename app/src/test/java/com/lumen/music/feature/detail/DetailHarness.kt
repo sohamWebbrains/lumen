@@ -13,6 +13,7 @@ import com.lumen.music.data.local.prefs.UserPreferences
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.repository.HistoryRepository
+import com.lumen.music.data.repository.LibraryItemsRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.MixRepository
 import com.lumen.music.data.repository.SavedCollectionRepository
@@ -26,6 +27,7 @@ import com.lumen.music.playback.PlaybackContext
 import com.lumen.music.playback.PlaybackEvents
 import com.lumen.music.playback.PlayerController
 import com.lumen.music.testutil.FakeConnectivity
+import com.lumen.music.testutil.FakeCoverFiles
 import com.lumen.music.testutil.FakeMusicSource
 import com.lumen.music.testutil.MutableClock
 import com.lumen.music.testutil.inMemoryDatabase
@@ -63,6 +65,8 @@ class DetailHarness(
         )
     val library = LibraryRepository(db.trackDao(), db.likeDao(), db.playlistDao(), db.followDao(), db.hiddenTrackDao(), clock)
     val collections = SavedCollectionRepository(db.savedCollectionDao(), clock)
+    val covers = FakeCoverFiles()
+    val libraryItems = LibraryItemsRepository(db.libraryDao(), covers)
     val mixes =
         BuildMixesUseCase(
             catalog,

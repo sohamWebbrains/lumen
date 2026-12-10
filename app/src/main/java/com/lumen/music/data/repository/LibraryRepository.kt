@@ -146,6 +146,26 @@ class LibraryRepository(
 
     suspend fun deletePlaylist(id: String) = playlistDao.delete(id)
 
+    suspend fun savePlaylistEdits(
+        id: String,
+        title: String,
+        description: String?,
+        coverUri: String?,
+        trackKeys: List<String>,
+    ): Boolean {
+        val existing = playlistDao.get(id) ?: return false
+        playlistDao.saveEdits(
+            existing.copy(
+                title = title.trim(),
+                description = description?.trim()?.takeIf { it.isNotEmpty() },
+                coverUri = coverUri,
+                updatedAt = clock.millis(),
+            ),
+            trackKeys,
+        )
+        return true
+    }
+
     suspend fun addToPlaylist(
         id: String,
         tracks: List<Track>,

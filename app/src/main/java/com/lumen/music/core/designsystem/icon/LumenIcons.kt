@@ -245,4 +245,16 @@ object LumenIcons {
 
     val WifiOff: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_wifi_off)
+
+    val GridView: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_grid_view)
+
+    val PushPin: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_push_pin)
+
+    val Remove: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_remove)
+
+    val ViewList: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_view_list)
 }

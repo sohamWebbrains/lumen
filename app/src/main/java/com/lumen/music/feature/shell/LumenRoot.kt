@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -71,6 +72,7 @@ fun LumenApp(
         playerExpanded = false
         navController.navigate(target.route) { launchSingleTop = true }
     }
+    val sheetScope = rememberCoroutineScope()
     val sheets =
         remember(overlayController, nowPlayingViewModel) {
             PlayerSheets(
@@ -81,6 +83,8 @@ fun LumenApp(
                 outputs = nowPlayingViewModel.outputControls { nowPlayingViewModel.showSystemOutputs(context) },
                 text = context::getString,
                 onOpen = { target -> openContent(target) },
+                playlists = nowPlayingViewModel.playlistActions,
+                scope = sheetScope,
             )
         }
     val actions =

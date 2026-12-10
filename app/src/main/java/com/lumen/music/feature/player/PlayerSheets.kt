@@ -8,19 +8,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalResources
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.ui.overlay.OverlayController
 import com.lumen.music.domain.model.Track
+import com.lumen.music.feature.library.AddToPlaylistSheet
+import com.lumen.music.feature.library.PickResult
+import com.lumen.music.feature.library.PlaylistActions
+import com.lumen.music.feature.library.PlaylistPicker
+import com.lumen.music.feature.library.showCreatePlaylist
 import com.lumen.music.navigation.ContentTarget
 import com.lumen.music.playback.OutputDevice
 import com.lumen.music.playback.OutputState
 import com.lumen.music.playback.SleepOption
 import com.lumen.music.playback.SleepTimerState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 
 class SleepControls(
     val state: StateFlow<SleepTimerState>,
@@ -82,6 +91,8 @@ class PlayerSheets(
     private val outputs: OutputControls = OutputControls.inert(),
     private val text: (Int) -> String = { "" },
     private val onOpen: (ContentTarget) -> Unit = {},
+    private val playlists: PlaylistActions = PlaylistActions.Inert,
+    private val scope: CoroutineScope = MainScope(),
 ) {
     fun trackOptions(
         track: Track,
@@ -117,7 +128,7 @@ class PlayerSheets(
                     actions.toggleLike(track)
                     overlays.showToast(text(if (option.liked) R.string.track_options_unliked else R.string.track_options_liked))
                 },
-            onAddToPlaylist = act { overlays.showToast(text(R.string.track_options_playlists_later), option.icons.playlist) },
+            onAddToPlaylist = act { addToPlaylist(track) },
             onPlayNext =
                 act {
                     actions.playNext(track)
@@ -145,6 +156,52 @@ class PlayerSheets(
                     }
                 },
         )
+    }
+
+    fun addToPlaylist(track: Track) {
+        overlays.showSheet { sheet ->
+            val icons = rememberToastIcons()
+            val resources = LocalResources.current
+            val all by playlists.playlists.collectAsState(initial = null)
+            val containingFlow = remember(track.key) { playlists.playlistsContaining(track) }
+            val containing by containingFlow.collectAsState(initial = emptySet())
+            val picker = remember { PlaylistPicker() }
+            AddToPlaylistSheet(
+                playlists = all,
+                containing = containing,
+                picker = picker,
+                onToggle = { playlist ->
+                    if (picker.toggle(playlist.id, containing) == PickResult.AlreadyIn) {
+                        overlays.showToast(resources.getString(R.string.add_to_playlist_already, playlist.title), icons.playlist)
+                    }
+                },
+                onNewPlaylist = {
+                    overlays.showCreatePlaylist { name ->
+                        scope.launch {
+                            playlists.create(name, listOf(track))
+                            overlays.showToast(resources.getString(R.string.add_to_playlist_added_one, name), icons.playlist)
+                        }
+                    }
+                },
+                onDone = {
+                    val pending = picker.pending(containing)
+                    val titles = all.orEmpty().associate { it.id to it.title }
+                    sheet.dismiss()
+                    if (pending.isNotEmpty()) {
+                        scope.launch {
+                            val added = playlists.addToPlaylists(track, pending)
+                            val message =
+                                if (pending.size == 1) {
+                                    resources.getString(R.string.add_to_playlist_added_one, titles[pending.first()].orEmpty())
+                                } else {
+                                    resources.getQuantityString(R.plurals.add_to_playlist_added_many, added, added)
+                                }
+                            overlays.showToast(message, icons.playlist)
+                        }
+                    }
+                },
+            )
+        }
     }
 
     fun share(track: Track) {

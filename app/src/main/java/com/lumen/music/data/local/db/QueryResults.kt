@@ -36,3 +36,23 @@ data class PlayedTrackRow(
     @Embedded val track: TrackEntity,
     val lastPlayedAt: Long,
 )
+
+data class LibraryItemRow(
+    val kind: String,
+    val itemKey: String,
+    val title: String,
+    val creator: String?,
+    val artwork: String?,
+    val trackCount: Int?,
+    val pinned: Boolean,
+    val local: Boolean,
+    val addedAt: Long,
+    val lastPlayedAt: Long?,
+)
+
+data class HistoryRow(
+    @Embedded val track: TrackEntity,
+    val playedAt: Long,
+    val contextType: String?,
+    val contextKey: String?,
+)

@@ -28,11 +28,12 @@
 | 7 | Search & genres | 05, 06, 07, 35c | ☑ 2026-12-10 (search, genre pages and tests done; live data on the phone awaits the user's check) |
 | 8 | Content detail pages | 10, 11, 12, 25 | ☑ 2026-12-10 (playlist, album, artist and credits pages with tests done; live Audius and Jamendo content on the phone awaits the user's check) |
 | 9 | Player experience | 13, 14, 15, 16, 26, 27, 28 | ☑ 2026-12-10 (all seven screens, tests and parity done; the gesture feel at 120 Hz, Bluetooth switching and sharing to real apps await the user's check on the phone) |
-| 10 | Library & playlists | 08, 09, 17, 18, 19, 20, 35b | ☐ |
-| 11 | Offline, downloads, storage | 21, 33, 35a | ☐ |
-| 12 | Profile, stats, What's new | 22, 24, 30 | ☐ |
-| 13 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 | ☐ |
-| 14 | Polish, performance, QA, release APK | All | ☐ |
+| 10 | Library & playlists | 08, 09, 17, 18, 19, 20, 35b | ☑ 2026-12-10 (library, Liked Songs, add/create/edit playlist and history with tests and parity done; the photo picker, keyboard and drag feel await the user's check on the phone) |
+| 11 | More sources: JioSaavn, YouTube Music, YouTube, Spotify import, Last.fm | Sources screen, Import sheet (no reference images) | ☐ |
+| 12 | Offline, downloads, storage | 21, 33, 35a | ☐ |
+| 13 | Profile, stats, What's new | 22, 24, 30 | ☐ |
+| 14 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 | ☐ |
+| 15 | Polish, performance, QA, release APK | All | ☐ |
 
 ### Screen → Phase Index
 
@@ -58,25 +59,28 @@
 | 18 | Create playlist dialog | `18-create-playlist.png` | 10 |
 | 19 | Edit playlist | `19-edit-playlist.png` | 10 |
 | 20 | Recently played | `20-recently-played.png` | 10 |
-| 21 | Downloads | `21-downloads.png` | 11 |
-| 22 | Profile | `22-profile.png` | 12 |
+| 21 | Downloads | `21-downloads.png` | 12 |
+| 22 | Profile | `22-profile.png` | 13 |
 | 23 | Made for you | `23-made-for-you.png` | 6 |
-| 24 | Year in Music | `24-year-in-music.png` | 12 |
+| 24 | Year in Music | `24-year-in-music.png` | 13 |
 | 25 | Song credits sheet | `25-song-credits.png` | 8 |
 | 26 | Share sheet | `26-share.png` | 9 |
 | 27 | Sleep timer sheet | `27-sleep-timer.png` | 9 |
 | 28 | Output devices sheet | `28-output-devices.png` | 9 |
-| 29 | Equalizer | `29-equalizer.png` | 13 |
-| 30 | What's new | `30-whats-new.png` | 12 |
-| 31 | Settings | `31-settings.png` | 13 |
-| 32 | Playback settings | `32-playback-settings.png` | 13 |
-| 33 | Audio quality & storage | `33-audio-quality-storage.png` | 11 |
-| 34 | About & licenses | `34-about-licenses.png` | 13 |
-| 35a | Offline state | `35-offline-error-empty-states.png` (left) | 11 |
+| 29 | Equalizer | `29-equalizer.png` | 14 |
+| 30 | What's new | `30-whats-new.png` | 13 |
+| 31 | Settings | `31-settings.png` | 14 |
+| 32 | Playback settings | `32-playback-settings.png` | 14 |
+| 33 | Audio quality & storage | `33-audio-quality-storage.png` | 12 |
+| 34 | About & licenses | `34-about-licenses.png` | 14 |
+| 35a | Offline state | `35-offline-error-empty-states.png` (left) | 12 |
 | 35b | Empty library | `35-…` (middle) | 10 |
 | 35c | No search results | `35-…` (right) | 7 |
 | 36 | Lock screen + notification media | `36-android-media.png` | 4 |
-| 37 | Light theme | `37-light-theme-showcase.png` | 13 |
+| 37 | Light theme | `37-light-theme-showcase.png` | 14 |
+| — | Sources & accounts (no reference image) | — | 11 |
+| — | Import playlist sheet (no reference image) | — | 11 |
+| — | Lyrics search sheet (no reference image) | — | 11 |
 
 ---
 
@@ -97,6 +101,7 @@
 ```
 
 - **Single Activity** (`MainActivity`), edge-to-edge, portrait-only in v1.
+- **More sources (Phase 11):** `SaavnSource` and `YtMusicSource` join the `MusicSource` row above, YouTube audio is resolved by `YouTubeStreamResolver`, and Spotify (import) and Last.fm (scrobbling, recommendations) sit beside the sources as accounts, not playback sources.
 - **Track identity:** `TrackKey = "<source>:<rawId>"` (for example `audius:D7KyD`, `jamendo:1532771`). It's used as the Media3 `mediaId`, the Room primary key, and the cache key.
 - **Playback URIs:** use the custom scheme `lumen://<source>/track/<rawId>`, mapped to the real stream URL at play time by a `ResolvingDataSource`. Downloads and cache are keyed by `TrackKey`, so they keep working even if the stream URLs change.
 - **Glass sheets and dialogs never use separate windows.** Material `ModalBottomSheet` and `Dialog` open in a new window, where Haze can't blur the app content behind them. Every sheet and dialog is drawn inside the main window by a root `OverlayHost`.
@@ -836,7 +841,7 @@ Extend the one in `PROJECT.md` §5 with `trendingByGenre`, `newReleases`, `searc
 - **Parity:** 01, 02 and 03 match the references in layout, sizes and wrapping (`src/test/screenshots/screens/`). Known differences:
   - The Robolectric captures have no status bar, so content sits about 20 dp higher than in the references.
   - Fixture artists have no photos, so avatars show gradient placeholders.
-  - The accent fills are a little lighter than the references (Phase 2 tokens; to revisit in Phase 14 polish).
+  - The accent fills are a little lighter than the references (Phase 2 tokens; to revisit in Phase 15 polish).
   - The orb asset is a different render from the one in reference 01.
 - **Tests:** 327 unit tests (44 new):
   - View models: startup timeout and routing; genre toggle, minimum rule, persistence and restore; artists merge, dedup, debounce, cache, offline and failure retry, follow and finish, skip.
@@ -1113,7 +1118,7 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
     - Anything else is a remote playlist from Audius or Jamendo.
   - Play starts at index 0; shuffle turns on shuffle mode from a random start; tapping a row plays the whole list from that row. The playback context type is `playlist`, `mix`, `album` or `artist`.
   - Long-pressing a row (or its accessibility action) opens Track options; the rows have no visible ⋯, as in the references.
-  - The heart saves remote playlists and albums to the library (it is hidden for mixes and local playlists). Download shows a "later update" toast (Phase 11). Edit for local playlists comes in Phase 10.
+  - The heart saves remote playlists and albums to the library (it is hidden for mixes and local playlists). Download shows a "later update" toast (Phase 12). Edit for local playlists comes in Phase 10.
   - Total duration shows only when every track is loaded, since Audius and Jamendo list counts can exceed the loaded tracks. The album meta line reads "artist · year · Album", with "Released d MMMM yyyy" and the track count above the rows. "More by this artist ›" opens the artist.
   - Artist:
     - Popular is the top 5 tracks by play count; Discography has Albums and Singles pills; "Fans also like" (no ›) shows related artists. About is hidden without a bio, and the followers line without a follower count.
@@ -1218,7 +1223,7 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 | Aspect | Spec |
 |---|---|
 | Layout | Hero: a glowing glass heart orb (≈ 160 dp, animated sheen), title "Liked Songs", "N songs", play + shuffle bubbles, "Download" switch row, then the song list |
-| Interaction | The Download switch queues every liked song for download (Phase 11; disabled with a "Coming soon" hint until then) |
+| Interaction | The Download switch queues every liked song for download (Phase 12; disabled with a "Coming soon" hint until then) |
 
 ### 10.3 Screen 17 — Add to playlist sheet (`17-add-to-playlist.png`)
 - `GlassSheet`: title, "+ New playlist" accent pill (→ 18, which then adds the track), a search field, and a list of local playlists with art and round glass checkmarks (multi-select). "Done" applies the changes. Duplicates are prevented with a "Already in <name>" snackbar.
@@ -1244,33 +1249,254 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 - Screenshots and parity: 08, 09, 17, 18, 19, 20, 35b.
 
 ### DoD
-- [ ] The full playlist lifecycle works: create, add, reorder, edit cover, delete
-- [ ] Likes and follows show up in the library immediately
-- [ ] Parity check passed for 08, 09, 17, 18, 19, 20, 35b
+- [x] The full playlist lifecycle works: create, add, reorder, edit cover, delete (create → add from 16 → shows in 08 and 10 covered by a UI flow test; reorder, cover, save and discard by ViewModel tests; the photo picker on the phone awaits the user's check)
+- [x] Likes and follows show up in the library immediately (one live Room query; tested)
+- [x] Parity check passed for 08, 09, 17, 18, 19, 20, 35b
+
+### Outcome (2026-12-10)
+- **Where things live:**
+  - Data:
+    - `data/local/db/LibraryDao.kt`: one `UNION ALL` query over local playlists, `saved_collections` and `followed_artists`. It returns kind, key, title, creator, artwork (cover, else the first track's art), track count, pinned, added time and last played (the newest `play_events.startedAt` whose context is the item). Ordered pinned first, then by the chosen sort, then by title. It also has pin updates, deletes and `observeHistory` (play events grouped by track and context, newest first).
+    - Room v4 (AutoMigration 3→4) adds `pinned` to `followed_artists` and `saved_collections`. Local playlists already had it.
+    - `LibraryItemsRepository`: `items(filter, sort)`, `history()`, `setPinned`, `remove` (deletes a local playlist and its cover file, unfollows an artist, or unsaves) and `deletePlaylist`.
+    - `PlaylistDao.saveEdits` writes the name, description, cover and track order in one transaction and keeps each surviving track's `addedAt`.
+    - `CoverFiles` / `PlaylistCoverStore` copies picked images into `filesDir/playlist_covers/` and only ever deletes files inside that folder.
+    - The library sort and the grid/list choice are saved in `UserPreferences`.
+  - `domain/history/HistoryGrouping.kt`: Today / Yesterday / This week / Earlier by local calendar day (`Instant.atZone`, safe on API 26). Repeats of a track are removed within a section. Times use the locale's short time format; This week adds the weekday and Earlier shows `d MMM`.
+  - `feature/library/`:
+    - Screens: `LibraryScreen` (08, 35b), `LikedSongsScreen` (09), `EditPlaylistScreen` (19) and `RecentlyPlayedScreen` (20). Each is a stateless `*Content` composable plus `*Actions` (in `LibraryScreenActions.kt`).
+    - Sheets and dialogs: `AddToPlaylistSheet` (17) with `PlaylistPicker`, `showCreatePlaylist` (18), `showConfirm`, the library options sheet and the sort sheet.
+    - `PlaylistActions` connects the shared `PlayerSheets` to the library, so Add to playlist works from every Track options sheet.
+  - Design system: `LikedHeartOrb` / `LikedHeartTile` (a glass heart with a sheen, still under reduce motion), `BubbleClusterOrb` for 35b. `EmptyState` takes a custom orb, and `GlassTextField` gains focus, multi-line, text style, alignment and capitalization options. New icons: push pin, grid, list, remove.
+  - Navigation: `EditPlaylistRoute` (no chrome) and `DownloadsRoute` (a placeholder until Phase 12). Liked Songs and Downloads belong to the Library tab.
+- **Behaviour:**
+  - Library (08):
+    - Filter chips toggle Playlists, Artists and Albums. Downloaded opens Downloads.
+    - Sort: Recents (the later of added and last played), Recently added, Alphabetical, Creator.
+    - Search filters the list in place, ignoring case and accents.
+    - "+" creates a playlist and opens its page (10).
+    - Liked Songs is a row (not stored in the database) shown when there are likes, with no filter or with Playlists.
+    - Long-press opens options: Pin/Unpin, Edit (local playlists only), and Delete (with a confirm dialog), Unfollow or Remove. Each shows a toast.
+    - Grid mode shows two columns of art cards with the M10 bubble-in.
+  - 35b appears only when there are no items, no likes, no filter and no query. "Find music" opens Search.
+  - Liked Songs (09): heart orb hero, song count, Play, Shuffle, and rows that play from the tapped row (context `liked`). Long-press or ⋯ opens Track options. The Download switch is disabled with "Coming soon" until Phase 12.
+  - Add to playlist (17):
+    - Playlists that already have the track show as already added; tapping one shows the toast "Already in <name>" and doesn't select it.
+    - Multi-select. Done adds the track to every newly picked playlist and shows a toast.
+    - "+ New playlist" opens the create dialog (18) and creates the playlist with the track already inside.
+  - Create (18): autofocus with the keyboard shown, Create disabled while the name is blank, and Enter submits.
+  - Edit (19):
+    - All edits stay in a draft: name, description, a cover from the Photo Picker (`PickVisualMedia(ImageOnly)`), drag to reorder (Reorderable + M13 lift, with a haptic tick on each move), remove (−), and accessibility move up/down/remove actions.
+    - Save applies everything in one transaction, then deletes the replaced cover file. Discard deletes any picked cover that wasn't saved.
+    - Back with unsaved changes asks to discard.
+  - Playlist page (10) for local playlists: the ⋯ menu adds Edit playlist and Delete playlist (confirm, toast, then back).
+  - Recently played (20):
+    - Sticky headers that show their glass only while stuck at the top.
+    - Rows with art, title, artist and time. Tapping a row plays the history from that row; long-press opens Track options.
+    - "Clear history" asks for confirmation. There is an empty state.
+- **Tests:** 570 unit tests (44 new, 3 skipped) pass. New tests:
+  - `LibraryItemsRepositoryTest`: the merged list, filters, all four sort orders, pinned first in every sort, live updates when liking, following and saving, removing each kind (including the cover file), and history grouping.
+  - Migration 3→4.
+  - `HistoryGroupingTest`: midnight and week boundaries, the same instant in different time zones, future times, removing repeats, and labels in UK and US formats.
+  - `AddToPlaylistTest`: multi-select, already-added playlists, filtering by query, adding to two playlists with no duplicates, and creating from the sheet.
+  - `EditPlaylistViewModelTest`: load, not found, reorder and remove only change the draft, a blank name disables Save, one transaction that keeps `addedAt`, discard cleans up picked covers, and a failed cover import.
+  - `LibraryViewModelTest`: empty state, live likes, follows and saves, filters, search including Liked Songs, sort and grid saved, pin and remove, and create returns the new key.
+  - `LibraryFlowTest` (UI): create a playlist from 08 → add the playing track from Now Playing ⋯ → Add to playlist → it shows in 08 ("1 track") and on its page (10).
+  - Screenshots: 08 (plus grid), 09, 17, 18, 19, 20 (plus empty) and 35b. Parity checked side by side against the references.
+  - ktlint, detekt, Lint (the 6 existing NewerVersionAvailable warnings, plus one ModifierParameter warning in the Phase 9 `ExpandablePlayer.kt`, which this phase didn't change), screenshot checks, debug and release builds (release about 4.6 MB) pass.
+- **Known gaps:**
+  - Saved remote playlists show their creator, not a track count, because `saved_collections` doesn't store counts.
+  - The profile avatar in the header is a placeholder until Phase 13.
+  - The Photo Picker, the keyboard on the create dialog, and the drag feel need the user's check on the phone.
 
 ---
 
-## Phase 11 — Offline, Downloads, Storage (Screens 21, 33, 35a)
+## Phase 11 — More Sources: JioSaavn, YouTube Music, YouTube, Spotify Import, Last.fm
 
-### 11.1 Download engine
+**Goal:** Give Lumen the same sources and source features as BloomeeTunes (v2.13.3, the last release with sources built into the app, and v3's plugin-style source switching). JioSaavn and YouTube Music become catalog and streaming sources next to Audius and Jamendo. YouTube supplies the audio for YouTube Music tracks. Spotify playlists can be imported. Last.fm adds scrobbling and recommendations. Smart replace, charts, search suggestions and better lyrics come with them.
+
+**Prerequisites:** Phases 0–10 done, and the decisions in 11.0 recorded in `PROJECT.md`.
+
+### 11.0 Decisions and spike (first day)
+1. **Scope change in `PROJECT.md`:** recorded on 2026-12-10 as D14 (JioSaavn and YouTube Music sources, with the accepted risks), D15 (Spotify import only), D16 (Last.fm) and D17 (clean-room), with the Non-goals rewritten. At the start of the phase, confirm they still hold.
+2. **Clean-room rule (D17):** BloomeeTunes is GPL-2.0. Use its source only to learn endpoint names and request shapes. Write every Lumen class from scratch and copy no Dart code, so Lumen doesn't become a derivative work.
+3. **YouTube stream library licence:** NewPipeExtractor is GPL-3.0. Choose one and record it:
+   - (a) Use NewPipeExtractor and accept that a distributed Lumen APK falls under GPL-3.0. Recommended for a personal, sideloaded app.
+   - (b) Write Lumen's own InnerTube `/player` client. No licence impact, but it breaks more often.
+4. **Keys:** the user's own Spotify developer app (Client ID, redirect URI `lumen://spotify-callback`) and a Last.fm API key and shared secret. Store them in `local.properties`, read them into `BuildConfig`, never commit them, and add placeholders to `local.properties.example`.
+5. **Verification spike:** check every endpoint below against the live services and record the facts in `PROJECT.md` §3. Save scrubbed sample responses to `app/src/test/resources/api/{saavn,ytmusic,youtube,spotify,lastfm}`. Check JioSaavn from inside and outside India and record how a region block looks.
+
+### 11.1 Domain and infrastructure changes
+- **`SourceId`:** add `SAAVN("S", "JioSaavn")` and `YTMUSIC("Y", "YouTube Music")`. Track keys are `saavn:<songId>` and `ytmusic:<videoId>`. Spotify and Last.fm are not playback sources and get no `SourceId`.
+- **`SourceBadge`:** add S and Y badges with colors from the theme tokens. Re-record the gallery screenshot.
+- **`MusicSource`** gains methods with empty defaults: `homeFeed()`, `charts(region)`, `radio(seed: Track)`, `searchSuggestions(query)` and `importPlaylist(url)`. Unsupported calls still return empty results; they don't throw.
+- **`MusicSourceRegistry` and `CatalogRepository`:** the merge order comes from a user-set source priority instead of the fixed Audius → Jamendo order. Disabled sources are skipped everywhere: catalog, search paging, mixes, autoplay and the browse tree. Dedup stays normalized title + artist.
+- **`UserPreferences`** additions: `enabledSources`, `sourcePriority`, `defaultSearchSource`, `saavnLanguages` (used by the JioSaavn home feed), `ytMusicCountry`, `ytVisitorData`, `scrobblingEnabled`, `smartReplaceEnabled`.
+- **`CredentialsStore`:** Spotify and Last.fm tokens in a separate DataStore file encrypted with an Android Keystore key (Tink `Aead`). Tokens are never written to Room or to logs.
+- **Room v5** (AutoMigration 4→5):
+
+| Entity | Key fields |
+|---|---|
+| `ScrobbleQueueEntity` | `id`, `trackKey`, `artist`, `title`, `album`, `durationMs`, `startedAt`, `nowPlayingSent` |
+| `TrackAliasEntity` | `originalKey` PK, `replacementKey`, `score`, `createdAt` (smart replace) |
+| `LyricsOverrideEntity` | `trackKey` PK, `lrclibId`, `offsetMs` |
+| `ChartCacheEntity` | `chartId`, `source`, `region`, `date`, `title`, `artworkUrl`, `trackKeysJson` |
+| `ImportJobEntity` | `id`, `sourceUrl`, `provider`, `playlistId`, `state`, `total`, `matched`, `unmatchedJson`, `createdAt` |
+
+### 11.2 JioSaavn source (`data/source/saavn/`)
+- `SaavnApi` (Retrofit) on `https://www.jiosaavn.com/`. Every call goes to `api.php`, and `SaavnInterceptor` adds `_format=json&_marker=0&api_version=4&ctx=web6dot0` plus a browser `User-Agent`.
+
+| `MusicSource` method | `__call` |
+|---|---|
+| `homeFeed` | `webapi.getLaunchData` (sends `saavnLanguages` as the `L` cookie) |
+| `search` / `searchAlbums` / `searchArtists` / `searchPlaylists` | `search.getResults`, `search.getAlbumResults`, `search.getArtistResults`, `search.getPlaylistResults` |
+| `searchSuggestions` | `autocomplete.get`; `content.getTopSearches` when the query is empty |
+| `track` | `song.getDetails` |
+| `album` / `playlist` | `content.getAlbumDetails`, `playlist.getDetails` |
+| `artist` / `artistTracks` / `artistAlbums` | `webapi.get` (`type=artist`, token from the perma URL), `search.artistOtherTopSongs` |
+| `importPlaylist(url)` | `webapi.get` with the token taken from a `jiosaavn.com/song|album|featured/...` link |
+| `radio` | `webradio.createEntityStation` / `createArtistStation` / `createFeaturedStation`, then `webradio.getSong` |
+| `relatedArtists` / recommendations | `reco.getreco`, `reco.getAlbumReco` |
+| `lyrics` | `lyrics.getLyrics` when `has_lyrics` is true (confirm in the spike) |
+| `charts` | The charts list from `webapi.getLaunchData`, opened as playlists |
+
+- **`SaavnStreamDecryptor`:** DES/ECB/PKCS5 decrypt of `encrypted_media_url` with `javax.crypto` (no extra library). The result is a `_96.mp4` URL. `streamUri` swaps the suffix for the chosen quality: Low → `_96`, Normal → `_160`, High and Very high → `_320`.
+- **`SaavnMapper`:** unescape HTML entities in titles (`&quot;`, `&amp;`, `&#039;`). Artwork comes in `50x50`, `150x150` and `500x500`. Handle numbers sent as strings and fields that change between `api_version` 3 and 4.
+- Errors come back inside an HTTP 200 response as `{"error": …}` and are mapped to `SourceFailure`. A region block marks the source "Unavailable in your region" and turns it off with a toast.
+
+### 11.3 YouTube Music source (`data/source/ytmusic/`)
+- **`InnerTubeClient`:** POST to `https://music.youtube.com/youtubei/v1/{endpoint}?prettyPrint=false` with a `context.client` of `clientName=WEB_REMIX` and a pinned `clientVersion`, `hl`, `gl=ytMusicCountry` and the saved `visitorData` (taken from the first response).
+
+| `MusicSource` method | InnerTube call |
+|---|---|
+| `search` / `searchAlbums` / `searchArtists` / `searchPlaylists` | `search` with the filter `params` for songs, albums, artists and community playlists (values confirmed in the spike) |
+| `searchSuggestions` | `music/get_search_suggestions` |
+| `homeFeed` | `browse` `FEmusic_home`, with continuations |
+| `charts(region)` | `browse` `FEmusic_charts` with the country picker form data |
+| `artist` / `artistTracks` / `artistAlbums` / `artistSingles` / `relatedArtists` | `browse` `UC…` and its "See all" browse endpoints |
+| `album` | `browse` `MPREb_…` (an `OLAK5uy_…` link is turned into a `MPREb_…` id first) |
+| `playlist` / `importPlaylist(url)` | `browse` `VL<playlistId>`, with continuations past the first 100 tracks |
+| `radio` | `next` with `playlistId=RDAMVM<videoId>` |
+| `lyrics` | `next` → the Lyrics tab browse id → `browse` (unsynced text with its source credit) |
+
+- **Parsing:** renderer JSON changes often, so parsers use small, null-safe path helpers over `JsonElement` (`path("contents", "tabbedSearchResultsRenderer", …)`). A missing node skips that item; it never fails the whole page. There is one fixture test per renderer type (`musicResponsiveListItemRenderer`, `musicTwoRowItemRenderer`, `musicCardShelfRenderer`, `musicShelfRenderer`, `musicCarouselShelfRenderer`).
+- **Mapping:** only songs are playable tracks (`MUSIC_VIDEO_TYPE_ATV`, plus OMV/UGC videos if the "Include music videos" setting is on). Durations are parsed from `m:ss` text, and artwork from the largest `thumbnails` entry, rewritten to `w544-h544`.
+
+### 11.4 YouTube audio streams (`data/source/youtube/`)
+- `YouTubeStreamResolver` implements the `StreamResolver` part of `streamUri` for `ytmusic:` keys.
+- With option (a) from 11.0: NewPipeExtractor through JitPack, with a `Downloader` built on the shared `OkHttpClient`. It picks the audio-only stream for the chosen quality: Low/Normal → the lowest Opus or AAC above 64 kbps, High/Very high → the highest bitrate (Opus `251` or AAC `140`). ExoPlayer plays both WebM/Opus and MP4/AAC.
+- With option (b): `/youtubei/v1/player` with a client that returns plain, unciphered URLs (confirmed in the spike), with the client list kept in one place so it is easy to update.
+- **Throttling:** request the stream in ranges of 10 MB or less (`OkHttpDataSource` with a chunked `DataSpec`), because YouTube slows down open-ended downloads.
+- **Expiry:** URLs carry `expire=`, usually about 6 hours. The resolver keeps its current 20-minute in-memory TTL. A 403 goes through the existing `PlaybackErrorRecovery` (drop the URL, resolve again once, then skip). Cache and downloads keep working because they are keyed by `TrackKey`.
+
+### 11.5 Spotify import (`data/source/spotify/`, `feature/importer/`)
+- **Official Web API only.** Spotify never plays audio in Lumen.
+- **Public links:** client-credentials token from `https://accounts.spotify.com/api/token`, then `/v1/playlists/{id}/tracks` (paged by 100), `/v1/albums/{id}/tracks` and `/v1/tracks/{id}`. Because Spotify limits what client-credentials tokens can read, check in the spike which public playlists still work.
+- **"Your Spotify playlists":** Authorization Code with PKCE (no client secret on the phone). Login opens in a Custom Tab and returns to `lumen://spotify-callback`. Uses `/v1/me/playlists` and refresh tokens in `CredentialsStore`. "Disconnect" deletes the tokens.
+- **`TrackMatcher`** (`domain/usecase`, shared with smart replace and Last.fm):
+  - Searches the enabled sources in priority order for `"<title> <first artist>"`.
+  - Scores each result: normalized title similarity (stripping "feat.", "Remastered", "- Live" and bracketed tags), artist overlap, and duration within ±3 s (±8 s for a weaker match). Reuses `TextNormalizer` and `BestMatchRanker`.
+  - Accepts the best result at or above the threshold (tuned on fixtures). Anything below is reported as unmatched.
+- **Import flow:**
+  - The Library "+" bubble opens a small sheet: New playlist (18) or Import playlist.
+  - The Import sheet (`GlassSheet`, no reference image) has a link field that accepts Spotify, YouTube Music and JioSaavn links, and a "Connect Spotify" row that lists the user's playlists once connected.
+  - `PlaylistImportWorker` (WorkManager, foreground notification with progress) creates a local playlist. YouTube Music and JioSaavn links import directly with no matching. Spotify tracks go through `TrackMatcher`.
+  - Progress and results live in `ImportJobEntity`. The finished sheet shows "48 of 52 songs found", lists the unmatched songs, and opens the new playlist (10).
+
+### 11.6 Last.fm (`data/source/lastfm/`)
+- **Auth:** web auth (`auth.getToken` → the browser approval page → `auth.getSession`), so Lumen never handles the user's password. Signed calls use `api_sig` (MD5 of the sorted parameters + secret). The session key goes in `CredentialsStore`.
+- **Scrobbling** (`playback/ScrobbleTracker`, fed by `PlaybackHistoryTracker`):
+  - `track.updateNowPlaying` when a track starts.
+  - `track.scrobble` once at least half the track or 4 minutes has played, whichever comes first. Tracks shorter than 30 s are never scrobbled. Time only counts while actually playing.
+  - Every scrobble is written to `scrobble_queue` first. `ScrobbleFlushWorker` (network required, exponential backoff) sends batches of up to 50 and deletes them on success, so scrobbles made offline are sent later.
+  - Off when `scrobblingEnabled` is false or there's no session.
+- **Recommendations:** `track.getSimilar` and `artist.getSimilar`, turned into playable tracks with `TrackMatcher`. Used by:
+  - A new "Similar to <artist>" mix in `BuildMixesUseCase`, shown in Made for you (23).
+  - The radio fallback when a source has no `radio` of its own.
+  - "Autoplay similar" (Phase 14, 32), which can use it when Last.fm is connected.
+
+### 11.7 Lyrics
+- The `LyricsRepository` order becomes: LRCLIB synced (`/api/get`) → LRCLIB search (`/api/search`, best match by duration) → the track's own source (Jamendo, JioSaavn or YouTube Music, unsynced) → "Lyrics aren't available for this song".
+- **Lyrics search sheet:** opened from the Lyrics page (14) ⋯ menu. It searches LRCLIB by title and artist, lists the results with synced/plain labels, and saves the chosen `lrclibId` in `LyricsOverrideEntity`.
+- **Offset:** − and + buttons in 0.5 s steps on the Lyrics page, saved per track as `offsetMs` and applied to the line highlighting and tap-to-seek.
+
+### 11.8 Smart replace (`playback/SmartReplaceResolver`)
+- Runs when `PlaybackErrorRecovery` gives up on a track (after its one retry), when a source is region-blocked, or when a track's source has been turned off.
+- It looks up `TrackAliasEntity` first. If there's no alias, it runs `TrackMatcher` across the other enabled sources. A match plays in place of the dead track, an alias is saved, and a `GlassSnackbar` says "Played from YouTube Music instead". With no match, the current skip behaviour stays.
+- Playlists, likes and history keep the original key. The resolver follows the alias at play time, so nothing in the library is rewritten. Clearing the alias (Track options → "Reset source") is possible.
+- Off when `smartReplaceEnabled` is false.
+
+### 11.9 Charts, home and search suggestions
+- **`ChartsRepository`:** YouTube Music charts for `ytMusicCountry` and JioSaavn charts, cached once a day in `chart_cache`. Home (04) gets a "Top charts" carousel of chart cards that open the existing playlist page (10) through `Playlist(source, id)`.
+- **Home:** when JioSaavn or YouTube Music is enabled, their home feed shelves are added under Lumen's own sections, merged by `CatalogRepository` with the same per-section loading, error and offline states.
+- **Search suggestions** (05): as the user types, YouTube Music `get_search_suggestions` and JioSaavn `autocomplete.get` are merged (debounced 250 ms, deduped) into a glass suggestion list under the field. Saved search history stays above them.
+
+### 11.10 Sources & accounts screen (`feature/settings/SourcesSettingsScreen`, no reference image)
+- Route `SourcesSettings`. Until Settings (31) is built in Phase 14, it opens from the Import sheet's "Manage sources" link and from the debug Lumen Data screen. Phase 14 adds a "Sources & accounts" row to Settings.
+- **Layout** follows the 31/32 visual language: back + eyebrow "SETTINGS", title "Sources".
+  - A "Music sources" card: one `GlassRow` per source (Audius, Jamendo, JioSaavn, YouTube Music) with its badge, a `GlassSwitch`, a drag handle to set priority (Reorderable + M13), and a status line ("Working", "Unavailable in your region", "Last error 2 min ago").
+  - "Default search source" `SegmentedPills` (All plus each enabled source).
+  - JioSaavn languages as `GlassChip`s, and the YouTube Music country.
+  - "Include music videos" switch, "Smart replace" switch.
+  - A "Connected services" card: Spotify (Connect / Disconnect, account name) and Last.fm (Connect / Disconnect, user name, "Scrobbling" switch, number of queued scrobbles).
+- At least one source must stay on. Turning off the last one shows a toast and leaves it on.
+
+### 11.11 Networking and safety
+- Each new source gets its own OkHttp client built from the shared base client, with its own interceptors, `CacheControlInterceptor` and rate limit (JioSaavn and InnerTube: 5 requests/second, backing off on 429).
+- Debug body logging redacts `Authorization`, `api_key`, `api_sig`, `sk`, `code`, `code_verifier` and `access_token`.
+- Parser failures are reported as `SourceFailure.Parse` in `CatalogResult`, so a broken scraper shows the existing per-section error state instead of crashing.
+- **Source health:** the Lumen Data debug screen gets a card that runs one live probe per source (search one known query, resolve one stream) and shows how long each step took.
+
+### Tests
+- MockWebServer contract tests with the saved fixtures for every JioSaavn, InnerTube, Spotify and Last.fm call: parsing, mapping, missing optional fields, error bodies inside HTTP 200, and continuations.
+- `SaavnStreamDecryptor` against a known encrypted/decrypted pair, plus the quality suffix swap.
+- InnerTube renderer parsers: one fixture per renderer, plus a fixture with nodes removed.
+- `YouTubeStreamResolver` with a fake extractor: format choice per quality, URL expiry, and 403 → resolve again.
+- `TrackMatcher` scoring table: remasters, "feat.", live versions, durations just inside and outside the limits, different artist order.
+- Spotify: PKCE verifier and challenge, token refresh, paging over 100 tracks, a 401 forcing reconnect.
+- Last.fm: `api_sig` against a known vector, the scrobble rules (30 s, half, 4 min, paused time not counted), offline queue and batch flush.
+- `SmartReplaceResolver`: an alias is written and then reused, and a playlist plays through the alias without being rewritten.
+- `PlaylistImportWorker` with `TestListenableWorkerBuilder` and fake sources: matched/unmatched counts, the playlist is created, and the job can resume.
+- Migration 4→5.
+- Source toggles and priority: a disabled source disappears from catalog, search, mixes and autoplay; the merge order follows priority.
+- UI: the import flow with fakes, and screenshots of the Sources screen, the Import sheet, the lyrics search sheet, Home with charts, and Search with suggestions.
+- `LiveApiSmokeTest` (opt-in, `-Plumen.liveApi=true`) adds JioSaavn search + stream, YouTube Music search + audio bytes, and Last.fm `track.getSimilar`.
+- Manual: play a track from each source on the phone, connect Spotify and import a playlist, connect Last.fm and see the scrobbles on the Last.fm profile (including ones made in airplane mode).
+
+### DoD
+- [ ] Search, Home and artist/album/playlist pages show and play JioSaavn and YouTube Music content next to Audius and Jamendo, each with its badge
+- [ ] A Spotify playlist imports into a local playlist with a match summary, and a connected account lists the user's playlists
+- [ ] YouTube Music and JioSaavn links import directly
+- [ ] Last.fm scrobbles appear on the user's Last.fm profile, including ones queued offline
+- [ ] Smart replace plays a dead track from another source and remembers it
+- [ ] Turning off a source removes it from every screen, and the priority order is respected
+- [ ] Synced lyrics can be searched manually and their offset adjusted
+- [ ] `PROJECT.md` decision, Non-goals and §3 API facts updated; no BloomeeTunes code copied; Appendix B updated
+- [ ] Tests green
+
+---
+
+## Phase 12 — Offline, Downloads, Storage (Screens 21, 33, 35a)
+
+### 12.1 Download engine
 - Media3 `DownloadManager` + `LumenDownloadService : DownloadService`, sharing the `SimpleCache` with playback. Requests use `TrackKey` as the id and custom cache key. Concurrency is 2, Wi-Fi only (with a setting), and downloads resume automatically.
 - Downloads go to a separate `downloadCache` with `NoOpCacheEvictor`, so cache eviction never deletes them. Track metadata is snapshotted into `TrackEntity` + `DownloadMetaEntity`, and artwork is pre-cached in the Coil disk cache.
 - The playback data source checks the download cache first. Offline playback must work in airplane mode.
 
-### 11.2 Screen 21 — Downloads (`21-downloads.png`)
+### 12.2 Screen 21 — Downloads (`21-downloads.png`)
 | Aspect | Spec |
 |---|---|
 | Layout | Back + eyebrow, title "Downloads", a storage glass card with a ring chart ("2.4 GB of 64 GB", `StatFs` + downloads folder size), "Playlists" (downloaded playlists with progress rings or a ✓), "Songs" list |
 | Interaction | Swipe to remove a download; tapping a progress ring pauses or resumes |
 
-### 11.3 Screen 33 — Audio quality & storage (`33-audio-quality-storage.png`)
+### 12.3 Screen 33 — Audio quality & storage (`33-audio-quality-storage.png`)
 | Aspect | Spec |
 |---|---|
 | Layout | Back + eyebrow "SETTINGS", title. "Streaming quality" `SegmentedPills` Low / Normal / High / Very high. "Download quality" the same. "Storage" card: cache size, glass progress bar, cache limit chips, "Clear cache" pill |
 | Mapping | Jamendo: Low/Normal → `mp31` (96 kbps), High → `mp32` (VBR high), Very high → `flac` for downloads, `mp32` for streaming. Audius: a single stream quality; the selector shows "Audius uses a fixed quality" under it. Confirm in the Phase 3 spike |
 | Logic | Clear cache empties the stream cache only (never downloads). Changing the cache limit rebuilds the evictor at the next app start (a hint is shown) |
 
-### 11.4 Screen 35a — Offline state (left panel of `35-offline-error-empty-states.png`)
+### 12.4 Screen 35a — Offline state (left panel of `35-offline-error-empty-states.png`)
 - When there's no network and a screen has no cached data: `EmptyState` with a glass cloud-slash orb, "You're offline", "Play your downloads anytime", "Go to Downloads" pill.
 - A global slim glass banner "Offline" slides in under the status bar with a spring and slides out when the network is back.
 
@@ -1287,26 +1513,26 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 
 ---
 
-## Phase 12 — Profile, Stats, What's New (Screens 22, 24, 30)
+## Phase 13 — Profile, Stats, What's New (Screens 22, 24, 30)
 
-### 12.1 Stats engine (`domain/usecase/ListeningStatsUseCase`)
+### 13.1 Stats engine (`domain/usecase/ListeningStatsUseCase`)
 - From `PlayEventEntity`: total minutes, top genre, top artist, top 5 tracks, top 5 artists, longest streak, and listening by hour of day. Available for 30 days, the current year, and all time.
 
-### 12.2 Screen 22 — Profile (`22-profile.png`)
+### 13.2 Screen 22 — Profile (`22-profile.png`)
 | Aspect | Spec |
 |---|---|
 | Layout | Header wordmark + gear bubble (→ 31). A 120 dp avatar with a glow ring, name (30 sp Bold), "N playlists · N following", "✎ Edit profile" pill. Three glass stat cards (Minutes listened, Top genre, Top artist). A "Your Year in Music" banner card in December, or when there are at least 30 days of data (→ 24). "Public playlists" (the local playlists, as cards). "Recently played artists" (avatars) |
 | Edit profile | A `GlassSheet` with a name field and an avatar picker (Photo Picker), saved to DataStore |
 | Data | Local profile only; there are no accounts |
 
-### 12.3 Screen 24 — Year in Music (`24-year-in-music.png`)
+### 13.3 Screen 24 — Year in Music (`24-year-in-music.png`)
 | Aspect | Spec |
 |---|---|
 | Layout | A full-screen story `HorizontalPager` with segmented progress bars at the top and a close button. Pages: (1) "You listened for 18,240 minutes" with a huge number that counts up, (2) Top genre, (3) Top 5 artists, (4) Top 5 songs, (5) Summary share card + "Share" bubble |
 | Behavior | Pages advance automatically every 6 s; tap left or right to go back or forward; hold to pause. Floating 3D glass bubbles drift with a slight parallax from the device tilt (`SensorManager` rotation vector, off when reduce motion is on) |
 | Share | Reuses the share-card renderer from 9.5 |
 
-### 12.4 Screen 30 — What's new (`30-whats-new.png`)
+### 13.4 Screen 30 — What's new (`30-whats-new.png`)
 | Aspect | Spec |
 |---|---|
 | Layout | Back + eyebrow, title "What's new", a list of glass cards grouped by "New" / "Earlier": eyebrow type ("NEW RELEASE", "PLAYLIST UPDATE"), title, subtitle, art, glow dot for unread |
@@ -1326,37 +1552,37 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 
 ---
 
-## Phase 13 — Settings, Audio FX, Light Theme (Screens 29, 31, 32, 34, 37)
+## Phase 14 — Settings, Audio FX, Light Theme (Screens 29, 31, 32, 34, 37)
 
-### 13.1 Screen 31 — Settings (`31-settings.png`)
+### 14.1 Screen 31 — Settings (`31-settings.png`)
 | Aspect | Spec |
 |---|---|
-| Layout | Back + eyebrow "PROFILE", title "Settings". Account card (avatar, name, "Local profile only"). A group with Playback / Audio quality / Storage (→ 32, 33). Appearance card: Dark / Light / Auto `SegmentedPills`, "Glass intensity" `JellySlider` with a % label, "Dynamic color" `GlassSwitch`, plus a "Reduce motion" switch. A group with Notifications / Privacy / About (→ 34) |
+| Layout | Back + eyebrow "PROFILE", title "Settings". Account card (avatar, name, "Local profile only"). A group with Playback / Audio quality / Storage / Sources & accounts (→ 32, 33, and the Phase 11 Sources screen). Appearance card: Dark / Light / Auto `SegmentedPills`, "Glass intensity" `JellySlider` with a % label, "Dynamic color" `GlassSwitch`, plus a "Reduce motion" switch. A group with Notifications / Privacy / About (→ 34) |
 | Live preview | Changing theme or glass intensity updates the whole app immediately (through `LumenTheme` locals), with a 400 ms cross-fade on theme change |
 | Notifications | A sub-sheet with the new-releases toggle and a link to the system notification settings |
 | Privacy | A sub-sheet: clear search history, clear play history, export library (a JSON file through the Storage Access Framework) |
 
-### 13.2 Screen 32 — Playback settings (`32-playback-settings.png`)
+### 14.2 Screen 32 — Playback settings (`32-playback-settings.png`)
 | Setting | Implementation |
 |---|---|
 | Crossfade (+ 1–12 s slider) | v1: **fade transition**. Volume ramps down at the end of the track and up at the start of the next, using `player.volume` animation from the service. v2 (stretch goal): true overlap with two ExoPlayer instances |
 | Gapless playback | ExoPlayer is gapless by default for supported files; the toggle controls whether the next item is pre-buffered |
 | Normalize volume | `DynamicsProcessing` limiter + compressor on the audio session (API 28+); hidden below API 28 |
-| Autoplay similar | When the queue ends, add 20 tracks from the same genre or artist (hidden tracks excluded) |
+| Autoplay similar | When the queue ends, add 20 tracks from the same genre or artist, or from Last.fm similar tracks when Last.fm is connected (Phase 11); hidden tracks and disabled sources excluded |
 | Show lyrics | Toggles the lyrics card and page (14) |
 | Mono audio | Media3 `ChannelMixingAudioProcessor` added through a custom `DefaultRenderersFactory.buildAudioSink` |
 
-### 13.3 Screen 29 — Equalizer (`29-equalizer.png`)
+### 14.3 Screen 29 — Equalizer (`29-equalizer.png`)
 | Aspect | Spec |
 |---|---|
 | Layout | Back + eyebrow "AUDIO SETTINGS", an enable switch (top right), title "Equalizer". A "FREQUENCY RESPONSE" glass card: a smooth glowing cyan curve (cubic interpolation through the band points) over a ±6 dB grid, plus 6 vertical `JellySlider`s at 60 / 150 / 400 / 1k / 2.4k / 12k Hz. Preset pills: Flat, Bass boost, Vocal, Acoustic, Electronic, Night. "Tone" with Bass and Treble knob cards (M14) |
 | Audio | API 28+: `DynamicsProcessing` with a 6-band PreEq at those frequencies, attached to the player's `audioSessionId`. Bass = low-shelf boost folded into bands 1–2; Treble = high-shelf folded into bands 5–6. API 26–27: fall back to `android.media.audiofx.Equalizer` and map the 6 UI bands onto the device bands by nearest frequency |
 | Behavior | Dragging any band switches the preset to "Custom". The curve animates on `stretch` when a preset is chosen. The settings persist and are re-applied whenever the audio session id changes |
 
-### 13.4 Screen 34 — About & licenses (`34-about-licenses.png`)
-- Glowing orb icon, `lumen` wordmark, "Version x.y.z (build)" from `BuildConfig`, a "Music credits" card ("Music from Audius and Jamendo", links, a note that Jamendo tracks are CC-licensed and credited per track), an "Open-source licenses" list (AboutLibraries, generated automatically), and a "Made for learning" pill.
+### 14.4 Screen 34 — About & licenses (`34-about-licenses.png`)
+- Glowing orb icon, `lumen` wordmark, "Version x.y.z (build)" from `BuildConfig`, a "Music credits" card ("Music from Audius, Jamendo, JioSaavn and YouTube Music", links, a note that Jamendo tracks are CC-licensed and credited per track, and that JioSaavn and YouTube Music are unofficial sources not affiliated with Lumen), an "Open-source licenses" list (AboutLibraries, generated automatically), and a "Made for learning" pill.
 
-### 13.5 Screen 37 — Light theme (`37-light-theme-showcase.png`)
+### 14.5 Screen 37 — Light theme (`37-light-theme-showcase.png`)
 - Complete the light token set (§2.1): milky white glass (white 55% tint, white 70% border), pastel mesh (lavender `#DCD3FF`, sky `#CDEBFF`, peach `#FFE0CF`) and dark text. Orbs are lighter and less saturated.
 - Go through **every** screen in light mode; fix contrast (WCAG AA 4.5:1) and any hard-coded colors (a detekt rule bans `Color(0x…)` outside the theme files).
 - Auto mode follows the system dark-mode setting.
@@ -1365,7 +1591,7 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 - EQ math: preset → band gains; bass and treble folding; clamping to ±12 dB; the curve interpolation stays inside its bounds.
 - Settings ViewModel ↔ DataStore round trip.
 - An instrumented test that the audio-processor chain builds with mono enabled.
-- Screenshot: every Phase 5–13 screen in **light** theme (the 37 parity uses Home, Now Playing and Library).
+- Screenshot: every Phase 5–14 screen in **light** theme (the 37 parity uses Home, Now Playing and Library).
 - Manual: listen for EQ presets on headphones; crossfade timing; check the normalize effect on loud and quiet tracks.
 
 ### DoD
@@ -1376,15 +1602,15 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 
 ---
 
-## Phase 14 — Polish, Performance, QA, Release APK
+## Phase 15 — Polish, Performance, QA, Release APK
 
-### 14.1 Motion and visual polish pass
+### 15.1 Motion and visual polish pass
 - Go through every screen with the §3.2 catalog and confirm the M-effects are applied where listed.
 - Tune spring values on a real ColorOS/120 Hz device. Record the final values in `LumenSprings` and `PROJECT.md`.
 - Shared-element transitions from list artwork to the detail hero (`SharedTransitionLayout` + `sharedBounds` on artwork keys) for 10, 11, 12.
 - Glass layering check: at most 3 stacked blur layers on screen at once (backdrop → card → sheet) to keep the GPU cost down.
 
-### 14.2 Performance
+### 15.2 Performance
 | Metric | Target | Tool |
 |---|---|---|
 | Cold start (time to first frame on Home) | < 1.2 s on a mid-range device | Macrobenchmark `StartupTimingMetric` |
@@ -1396,21 +1622,21 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 - Generate a **Baseline Profile** (journeys: startup → Home scroll → open playlist → play → expand player) and ship it.
 - Use Compose stability reports (`-P compose compiler metrics`) to fix unstable parameters in hot lists.
 
-### 14.3 Accessibility
+### 15.3 Accessibility
 - Every interactive element has a `contentDescription` or semantic label, and touch targets are ≥ 48 dp.
 - The slider and seek bar support TalkBack adjust actions; the player announces track changes.
 - At font scale 200%, nothing clips (wrap or ellipsize, and the shortcut grid becomes 1 column).
 - Contrast is AA in both themes, with tint opacity raised automatically over busy artwork.
 - Reduce motion turns off M2 overshoot, M7 squash, M8 pulse, M11 drift and the 24 tilt effect.
 
-### 14.4 Robustness
+### 15.4 Robustness
 - Process death: the queue, position and current screen are restored (`SavedStateHandle` + the persisted queue in DataStore).
 - Configuration changes: theme switch, locale and font scale.
 - Network flapping: no duplicate requests, and screens recover automatically.
 - Expired or failed stream URLs: re-resolved through `ResolvingDataSource`.
 - Run Lint, detekt, ktlint and the dependency updates check; fix all warnings.
 
-### 14.5 Full QA run
+### 15.5 Full QA run
 - Run the whole automated suite (§4.6).
 - Do the visual parity check (§4.4) for **all 37 screens** in dark mode, plus 04, 08 and 13 in light mode. Save the comparison images to `qa/parity/` (git-ignored).
 - Run the manual end-to-end script on the physical device:
@@ -1421,11 +1647,12 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
   5. Sleep timer 5 min → screen off → it pauses
   6. Bluetooth output switch → EQ preset → mono
   7. Follow an artist → run the worker → What's new
+  7a. Play from JioSaavn and YouTube Music → import a Spotify playlist → check a Last.fm scrobble → turn a source off
   8. Profile stats → Year in Music → share the card
   9. Light theme → glass intensity 20% and 100% → reduce motion
   10. Kill the app while playing → reopen → state restored
 
-### 14.6 Release APK
+### 15.6 Release APK
 1. Create a keystore (`keytool -genkeypair -v -keystore lumen-release.jks -alias lumen -keyalg RSA -keysize 4096 -validity 10000`) and store it **outside** the repo; reference it from `~/.gradle/gradle.properties`.
 2. `signingConfigs.release` reads those properties.
 3. `./gradlew clean assembleRelease` → `app/build/outputs/apk/release/app-release.apk`.
@@ -1464,16 +1691,23 @@ app/src/main/java/com/lumen/music/
 │   ├── source/audius/    AudiusApi, AudiusDtos, AudiusMapper, AudiusHostProvider, AudiusInterceptor, AudiusSource
 │   ├── source/jamendo/   JamendoApi, JamendoDtos, JamendoMapper, JamendoInterceptor, JamendoSource
 │   ├── source/lyrics/    LrclibApi, LrcParser
+│   ├── source/saavn/     SaavnApi, SaavnDtos, SaavnMapper, SaavnInterceptor, SaavnStreamDecryptor, SaavnSource
+│   ├── source/ytmusic/   InnerTubeClient, InnerTubeParsers, YtMusicMapper, YtMusicSource
+│   ├── source/youtube/   YouTubeStreamResolver, OkHttpNewPipeDownloader
+│   ├── source/spotify/   SpotifyApi, SpotifyAuth (PKCE), SpotifyImporter
+│   ├── source/lastfm/    LastFmApi, LastFmAuth, LastFmSigner
+│   ├── credentials/      CredentialsStore
 │   ├── local/            LumenDatabase, entities/, dao/, UserPreferences
 │   ├── repository/       CatalogRepository, SearchRepository, LibraryRepository, HistoryRepository,
-│   │                     LyricsRepository, MixRepository, DownloadRepository, NotificationRepository
-│   └── work/             NewReleasesWorker
+│   │                     LyricsRepository, MixRepository, DownloadRepository, NotificationRepository,
+│   │                     ChartsRepository, ImportRepository, ScrobbleRepository
+│   └── work/             NewReleasesWorker, PlaylistImportWorker, ScrobbleFlushWorker
 ├── domain/
 │   ├── model/            Track, Artist, Album, Playlist, Genre, Lyrics, License, TrackKey, SourceId
-│   └── usecase/          BuildMixesUseCase, ListeningStatsUseCase, BestMatchRanker, GenreCatalog
+│   └── usecase/          BuildMixesUseCase, ListeningStatsUseCase, BestMatchRanker, GenreCatalog, TrackMatcher
 ├── playback/             PlaybackService, PlayerController, MediaItemFactory, LumenResolvingDataSource,
 │                         CacheModule, PlaybackHistoryListener, SleepTimer, AudioEffectsController,
-│                         LumenDownloadService, CrossfadeController
+│                         LumenDownloadService, CrossfadeController, ScrobbleTracker, SmartReplaceResolver
 ├── feature/
 │   ├── shell/            LumenRoot, MiniPlayer, ExpandablePlayer, AppStartupViewModel, SplashOverlay
 │   ├── onboarding/       GenresScreen, ArtistsScreen, OnboardingViewModel
@@ -1484,10 +1718,11 @@ app/src/main/java/com/lumen/music/
 │   ├── sheets/           TrackOptionsSheet, AddToPlaylistSheet, CreatePlaylistDialog, CreditsSheet,
 │   │                     ShareSheet, SleepTimerSheet, OutputDevicesSheet, TrackActionsHandler
 │   ├── library/          LibraryScreen, LikedSongsScreen, EditPlaylistScreen, RecentlyPlayedScreen
+│   ├── importer/         ImportPlaylistSheet, ImportViewModel
 │   ├── downloads/        DownloadsScreen, DownloadsViewModel
 │   ├── profile/          ProfileScreen, EditProfileSheet, YearInMusicScreen, WhatsNewScreen
 │   └── settings/         SettingsScreen, PlaybackSettingsScreen, AudioQualityStorageScreen,
-│                         EqualizerScreen, AboutScreen
+│                         EqualizerScreen, AboutScreen, SourcesSettingsScreen
 ├── navigation/           Routes, LumenNavHost
 └── di/                   NetworkModule, DatabaseModule, PlaybackModule, SourceModule, DispatchersModule
 ```
@@ -1496,7 +1731,12 @@ app/src/main/java/com/lumen/music/
 
 | Topic | Limitation | Handling |
 |---|---|---|
-| Catalog | Independent and CC music only, no major-label hits | Accepted (PROJECT.md non-goal) |
+| Catalog | Audius and Jamendo are independent and CC music only | From Phase 11, JioSaavn and YouTube Music add mainstream music |
+| Unofficial sources (Phase 11) | JioSaavn and YouTube Music are reverse-engineered and against their terms of service | Sideloaded APK for personal use only, never the Play Store; recorded in PROJECT.md |
+| Source breakage (Phase 11) | Private endpoints and renderer JSON change without notice | Tolerant parsers, per-section errors, smart replace, source health probe, quick parser updates |
+| JioSaavn region (Phase 11) | May be blocked outside India | Detected, marked "Unavailable in your region" and turned off |
+| YouTube streams (Phase 11) | Signed URLs expire after about 6 hours and are throttled when downloaded in one piece | Re-resolve on 403; ranged requests of 10 MB or less |
+| Licences (Phase 11) | BloomeeTunes is GPL-2.0; NewPipeExtractor is GPL-3.0 | Clean-room code; the NewPipeExtractor choice is recorded in PROJECT.md |
 | "Monthly listeners" (12) | Not provided by either source | Shows followers (Audius) or hides the line |
 | Lyrics (14) | Few independent tracks have lyrics | Jamendo → LRCLIB → empty state |
 | Lock screen / shade (36) | Styled by the system, not the app | The app provides content, artwork and actions |

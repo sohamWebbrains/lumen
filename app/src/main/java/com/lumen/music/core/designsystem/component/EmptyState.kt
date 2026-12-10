@@ -34,6 +34,8 @@ fun EmptyState(
     actionLabel: String? = null,
     actionIcon: ImageVector? = null,
     onAction: (() -> Unit)? = null,
+    orb: (@Composable (Modifier) -> Unit)? = null,
+    actionModifier: Modifier = Modifier,
 ) {
     val colors = LumenTheme.colors
     Column(
@@ -44,14 +46,20 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        GlassOrb(icon = icon, modifier = Modifier.size(ORB_SIZE))
+        if (orb != null) orb(Modifier.size(ORB_SIZE)) else GlassOrb(icon = icon, modifier = Modifier.size(ORB_SIZE))
         Spacer(Modifier.height(ORB_GAP))
         Text(title, style = LumenTheme.typography.sectionTitle, color = colors.textPrimary, textAlign = TextAlign.Center)
         Spacer(Modifier.height(TEXT_GAP))
         Text(body, style = LumenTheme.typography.body, color = colors.textSecondary, textAlign = TextAlign.Center)
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(ORB_GAP))
-            BubbleButton(text = actionLabel, onClick = onAction, leadingIcon = actionIcon, height = ACTION_HEIGHT)
+            BubbleButton(
+                text = actionLabel,
+                onClick = onAction,
+                leadingIcon = actionIcon,
+                height = ACTION_HEIGHT,
+                modifier = actionModifier,
+            )
         }
     }
 }
@@ -114,3 +122,61 @@ private const val SHINE_ALPHA = 0.55f
 private const val SHINE_SCALE = 0.12f
 private const val SHINE_SHIFT = 0.38f
 private const val ICON_ALPHA = 0.92f
+
+@Composable
+fun BubbleClusterOrb(modifier: Modifier = Modifier) {
+    val colors = LumenTheme.colors
+    Canvas(modifier) {
+        val radius = size.minDimension / 2f
+        drawCircle(
+            Brush.radialGradient(listOf(colors.accent.copy(alpha = HALO_ALPHA), Color.Transparent), center = center, radius = radius),
+            radius = radius,
+        )
+        drawCircle(Brush.radialGradient(listOf(ClusterCore, ClusterEdge), center = center, radius = radius), radius = radius * BODY_SCALE)
+        drawCircle(Color.White.copy(alpha = RIM_ALPHA), radius = radius * BODY_SCALE, style = Stroke(1.dp.toPx()))
+        ClusterBubbles.forEach { bubble ->
+            val bubbleCenter = Offset(center.x + radius * bubble.x, center.y + radius * bubble.y)
+            val bubbleRadius = radius * bubble.size
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(
+                        bubble.tint.copy(alpha = BUBBLE_FILL),
+                        bubble.tint.copy(alpha = BUBBLE_EDGE),
+                        Color.White.copy(alpha = BUBBLE_RIM),
+                    ),
+                    center = bubbleCenter,
+                    radius = bubbleRadius,
+                ),
+                radius = bubbleRadius,
+                center = bubbleCenter,
+            )
+            drawCircle(Color.White.copy(alpha = RIM_ALPHA), radius = bubbleRadius, center = bubbleCenter, style = Stroke(1.dp.toPx()))
+            drawCircle(
+                Color.White.copy(alpha = SHINE_ALPHA),
+                radius = bubbleRadius * BUBBLE_SHINE,
+                center = Offset(bubbleCenter.x - bubbleRadius * SHINE_SHIFT, bubbleCenter.y - bubbleRadius * SHINE_SHIFT),
+            )
+        }
+    }
+}
+
+private class ClusterBubble(
+    val x: Float,
+    val y: Float,
+    val size: Float,
+    val tint: Color,
+)
+
+private val ClusterCore = Color(0xFF241238)
+private val ClusterEdge = Color(0xFF0B0616)
+private val ClusterBubbles =
+    listOf(
+        ClusterBubble(-0.16f, -0.12f, 0.36f, Color(0xFFB57CFF)),
+        ClusterBubble(0.22f, 0.08f, 0.32f, Color(0xFFFF9EC7)),
+        ClusterBubble(-0.22f, 0.32f, 0.2f, Color(0xFF8FB8FF)),
+        ClusterBubble(0.34f, -0.36f, 0.12f, Color(0xFFC9A8FF)),
+    )
+private const val BUBBLE_FILL = 0.05f
+private const val BUBBLE_EDGE = 0.32f
+private const val BUBBLE_RIM = 0.55f
+private const val BUBBLE_SHINE = 0.16f

@@ -40,6 +40,7 @@ class PlaylistDetailViewModelTest {
             collections = harness.collections,
             connectivity = harness.connectivity,
             player = harness.player,
+            libraryItems = harness.libraryItems,
         )
 
     private fun remote(trackCount: Int = tracks.size) =

@@ -27,6 +27,7 @@ import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.domain.model.Track
+import com.lumen.music.feature.library.showConfirm
 import com.lumen.music.feature.mix.rememberMixArt
 import com.lumen.music.feature.player.LocalPlayerSheets
 import com.lumen.music.navigation.ContentTarget
@@ -36,6 +37,7 @@ fun PlaylistDetailScreen(
     onBack: () -> Unit,
     onOpen: (ContentTarget) -> Unit,
     modifier: Modifier = Modifier,
+    onEdit: (String) -> Unit = {},
     viewModel: PlaylistDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -49,7 +51,22 @@ fun PlaylistDetailScreen(
     val chooser = stringResource(R.string.detail_share_chooser)
     val queueLabel = stringResource(R.string.collection_options_add_to_queue)
     val shareLabel = stringResource(R.string.collection_options_share)
+    val editLabel = stringResource(R.string.library_edit_playlist)
+    val deleteLabel = stringResource(R.string.library_delete_playlist)
+    val deleteBody = stringResource(R.string.library_delete_body)
+    val deleteConfirm = stringResource(R.string.action_delete)
+    val cancelLabel = stringResource(R.string.action_cancel)
+    val deletedText = stringResource(R.string.library_deleted_toast)
+    val deleteTitle =
+        stringResource(
+            R.string.library_delete_title,
+            state.load.content
+                ?.title
+                .orEmpty(),
+        )
     val queueIcon = LumenIcons.PlaylistAdd
+    val editIcon = LumenIcons.Edit
+    val deleteIcon = LumenIcons.Delete
     val shareIcon = LumenIcons.Share
     val downloadIcon = LumenIcons.Download
     val detail = state.load.content
@@ -80,6 +97,19 @@ fun PlaylistDetailScreen(
                                 },
                             )
                             if (current.shareUrl != null) add(CollectionOption(shareIcon, shareLabel, DetailTags.OPTION_SHARE) { share() })
+                            if (current.origin == PlaylistOrigin.Local) {
+                                add(CollectionOption(editIcon, editLabel, DetailTags.OPTION_EDIT) { onEdit(current.key) })
+                                add(
+                                    CollectionOption(deleteIcon, deleteLabel, DetailTags.OPTION_DELETE) {
+                                        overlays.showConfirm(deleteTitle, deleteBody, deleteConfirm, cancelLabel) {
+                                            viewModel.deletePlaylist {
+                                                overlays.showToast(deletedText, deleteIcon)
+                                                onBack()
+                                            }
+                                        }
+                                    },
+                                )
+                            }
                         },
                     )
                 }

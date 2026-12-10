@@ -7,8 +7,8 @@
 | App name | **Lumen** (locked) |
 | Package name | **`com.lumen.music`** (locked) |
 | Platform | Android only |
-| Output | `.apk` (sideload + Play Store ready) |
-| Status | Phase 9 complete, ready for Phase 10 (see `implementation_plan.md`) |
+| Output | `.apk`, sideloaded only (the Phase 11 sources rule out the Play Store, D14) |
+| Status | Phase 10 complete, ready for Phase 11: more sources (see `implementation_plan.md`) |
 | Last updated | 2026-12-10 |
 
 ---
@@ -19,12 +19,13 @@ A music-streaming Android app with the depth of a mainstream streaming service, 
 
 - **Own name, own icon, own UI.** No Spotify name, logo, icon, colors, layouts, or assets.
 - **Design language inspired by ColorOS 17:** fully frosted, translucent, glass-like surfaces with soft blur, light depth, and fluid motion.
-- **100% free and legal music** that streams full tracks with no subscription for the listener.
+- **Free music** that streams full tracks with no subscription for the listener: legal sources (Audius, Jamendo) plus, from Phase 11, unofficial JioSaavn and YouTube Music sources, as in BloomeeTunes (D14).
 
 ### Non-goals
 - Login, sign-up, or user accounts. The app is for personal learning and use only, with a local profile.
-- Mainstream label catalog (major-label hits). No free legal source provides it.
-- Ripping or scraping from YouTube, Spotify, or any other service that forbids it.
+- Playing audio from Spotify. Spotify is used only through its official Web API, to import playlists (D15).
+- A Play Store release. The JioSaavn and YouTube Music sources break those services' terms, so Lumen stays a sideloaded APK for personal use (D14).
+- Copying code from BloomeeTunes (GPL-2.0). Lumen's sources are written from scratch (D17).
 - iOS (for now).
 
 ---
@@ -44,8 +45,12 @@ A music-streaming Android app with the depth of a mainstream streaming service, 
 | D9 | Package name / applicationId | **`com.lumen.music`** | Matches the app name; personal, non-commercial app, so no owned domain is needed |
 | D10 | Font | **Poppins** | Chosen by the user on 2026-12-10 in place of Lato (the first choice, picked to match the reference screens); open license (OFL) |
 | D11 | Orientation | **Portrait only** (v1) | Every reference screen is portrait; landscape can come later |
-| D12 | Default theme | **Dark** | The frosted glass looks best on dark; light theme comes in Phase 13 |
+| D12 | Default theme | **Dark** | The frosted glass looks best on dark; light theme comes in Phase 14 |
 | D13 | Version control | **Git**, default branch `main`, Android `.gitignore` | `local.properties`, keystores and build output are never committed |
+| D14 | More sources (Phase 11) | **JioSaavn** and **YouTube Music** (audio from YouTube) as unofficial catalog and streaming sources next to Audius and Jamendo | Chosen by the user on 2026-12-10 to match BloomeeTunes and add mainstream music. Accepted risks: it breaks the JioSaavn and YouTube terms of service, rules out the Play Store, and the private endpoints can change without notice. Replaces the earlier non-goals "no mainstream catalog" and "no scraping" |
+| D15 | Spotify | **Official Web API, import only** (public links with a client-credentials token; the user's own playlists with Authorization Code + PKCE) | Spotify tracks are matched to playable tracks from the other sources; Lumen never plays Spotify audio |
+| D16 | Last.fm | **Scrobbling and recommendations** through the official API (web auth, signed calls, offline queue) | Same features as BloomeeTunes; recommendations feed mixes, radio and Autoplay similar |
+| D17 | BloomeeTunes code | **Clean-room**: its source is used only to learn endpoint names and request shapes | BloomeeTunes is GPL-2.0; copying its code would make Lumen a derivative work |
 
 ---
 
@@ -112,11 +117,26 @@ A music-streaming Android app with the depth of a mainstream streaming service, 
 ### 3.3 LRCLIB (lyrics fallback)
 - `GET https://lrclib.net/api/get?track_name=&artist_name=&album_name=&duration=` returns `syncedLyrics` (LRC), `plainLyrics` and `instrumental`, or `404 TrackNotFound`.
 - No API key. Clients must identify themselves with a `User-Agent` (Lumen sends `Lumen/<version> (Android; personal non-commercial music player)`). Identified clients get about 90 requests/minute per IP. Over the limit you get `429` with `Retry-After`.
-- Order used by `LyricsRepository`: the track's own source (Jamendo lyrics) → LRCLIB → none.
+- Order used by `LyricsRepository`: the track's own source (Jamendo lyrics) → LRCLIB → none. From Phase 11: LRCLIB synced → LRCLIB search → the track's own source (Jamendo, JioSaavn or YouTube Music) → none, with a manual lyrics search and a per-track offset.
 
-### 3.4 Source rules
+### 3.4 Planned sources (Phase 11, not yet verified)
+> These come from BloomeeTunes v2.13.3 and the services' own docs. The Phase 11 spike must check each one against the live service, save scrubbed fixtures to `app/src/test/resources/api/{saavn,ytmusic,youtube,spotify,lastfm}`, and replace this note with verified facts.
+
+- **JioSaavn (unofficial):**
+  - `https://www.jiosaavn.com/api.php?_format=json&_marker=0&api_version=4&ctx=web6dot0&__call=<method>`, with no key.
+  - Methods: `webapi.getLaunchData` (home and charts), `search.getResults` / `getAlbumResults` / `getArtistResults` / `getPlaylistResults`, `autocomplete.get`, `content.getTopSearches`, `song.getDetails`, `content.getAlbumDetails`, `playlist.getDetails`, `webapi.get` (link tokens and artists), `search.artistOtherTopSongs`, `webradio.*` (radio), `reco.getreco` / `reco.getAlbumReco`, and `lyrics.getLyrics` (to confirm).
+  - Stream URLs come as a DES-encrypted `encrypted_media_url`. Decrypting it gives a `_96` URL, and the suffix is swapped for `_160` or `_320` by quality.
+  - Errors come back inside HTTP 200. The service may be blocked outside India.
+- **YouTube Music (unofficial):** the InnerTube API, `POST https://music.youtube.com/youtubei/v1/{search,browse,next,music/get_search_suggestions}` with the `WEB_REMIX` client context and saved `visitorData`. Browse ids: `FEmusic_home`, `FEmusic_charts`, `UC…` (artist), `MPREb_…` (album), `VL…` (playlist); radio is `next` with `RDAMVM<videoId>`.
+- **YouTube audio:** audio-only streams (Opus `251`, AAC `140`) through NewPipeExtractor or Lumen's own `/player` client (open question). URLs expire after about 6 hours and are throttled unless requested in ranges.
+- **Spotify Web API (official, import only):** `https://accounts.spotify.com/api/token`, `/v1/playlists/{id}/tracks` (pages of 100), `/v1/albums/{id}/tracks`, `/v1/tracks/{id}`, `/v1/me/playlists`. Needs the user's own Client ID; redirect URI `lumen://spotify-callback`.
+- **Last.fm API (official):** `auth.getToken` / `auth.getSession` (web auth), `track.updateNowPlaying`, `track.scrobble` (batches of up to 50), `track.getSimilar`, `artist.getSimilar`. Signed calls use an MD5 `api_sig`. Needs an API key and shared secret.
+- **LRCLIB additions:** `/api/search` for manual lyrics search and as a fallback when `/api/get` finds nothing.
+
+### 3.5 Source rules
 - Every track carries its `source` and a `TrackKey` of `<source>:<rawId>` (`audius:ZRRBr6`, `jamendo:2069449`, `local:<uuid>`, `fixture:<slug>`). Keys route lookups to the right source.
 - Lists query both sources in parallel. `CatalogRepository` puts Audius first, then Jamendo, and removes duplicates by normalized title + artist. Search pages interleave the two sources.
+- From Phase 11: `saavn:<songId>` and `ytmusic:<videoId>` keys join these. The merge order follows a user-set source priority, any source can be turned off, and a disabled source is skipped everywhere. A track that can't be played can be swapped for a match from another source (smart replace), remembered as an alias without rewriting the library.
 - If one source fails, the other's results are still returned and the failed source is reported (`CatalogResult.failedSources`).
 - Offline: no network calls. Catalog lists come back marked `offline`, single tracks come from the Room snapshot, and library data (likes, playlists, follows, history) always comes from Room.
 
@@ -140,6 +160,10 @@ A music-streaming Android app with the depth of a mainstream streaming service, 
 | DI | Hilt |
 | Async | Coroutines + Flow |
 | Paging | Paging 3 (search results, long lists) |
+| YouTube audio (Phase 11) | NewPipeExtractor (GPL-3.0) or Lumen's own InnerTube `/player` client; decided in Phase 11.0 |
+| Credentials (Phase 11) | Encrypted DataStore with an Android Keystore key (Tink `Aead`) for Spotify and Last.fm tokens |
+| Sign-in pages (Phase 11) | AndroidX Browser (Custom Tabs) for Spotify and Last.fm |
+| Background jobs | WorkManager (new releases; from Phase 11 also playlist import and scrobble upload) |
 | Build | Gradle 9.9.3 wrapper (Kotlin DSL) + version catalog (`gradle/libs.versions.toml`), AGP 9.5.3 with built-in Kotlin 2.4.21, KSP 2.3.15 |
 | Testing | JUnit 4, Truth, MockK, Turbine, coroutines-test, MockWebServer, Robolectric, Roborazzi, Media3 test utils, Hilt testing, Compose UI test |
 | Static analysis | Android Lint, detekt 2.0 (+ custom `lumen:NoComments` rule in `:detekt-rules`), ktlint 1.8 |
@@ -159,13 +183,16 @@ Clean architecture with MVVM, in a single app module at first. Split it into mod
 ```
 UI (Compose screens)  ──>  ViewModels  ──>  Repositories  ──>  MusicSource implementations
                                                     │              ├── AudiusSource
-                                                    │              └── JamendoSource
+                                                    │              ├── JamendoSource
+                                                    │              ├── SaavnSource      (Phase 11)
+                                                    │              └── YtMusicSource    (Phase 11, audio via YouTubeStreamResolver)
+                                                    ├──>  Accounts: Spotify import, Last.fm (Phase 11)
                                                     └──>  Room (local data)
 Playback: PlaybackService (MediaSessionService) <── PlayerController (UI-facing)
 ```
 
 ### Core abstraction
-`MusicSource` (`data/source/MusicSource.kt`) is implemented by `AudiusMusicSource`, `JamendoMusicSource` and the debug-only `FixtureMusicSource`. Unsupported calls return empty lists or `null` instead of throwing.
+`MusicSource` (`data/source/MusicSource.kt`) is implemented by `AudiusMusicSource`, `JamendoMusicSource` and the debug-only `FixtureMusicSource`. Unsupported calls return empty lists or `null` instead of throwing. Phase 11 adds `SaavnSource` and `YtMusicSource`, and new methods with empty defaults: `homeFeed()`, `charts(region)`, `radio(seed)`, `searchSuggestions(query)` and `importPlaylist(url)`.
 ```kotlin
 interface MusicSource {
     val id: SourceId
@@ -194,6 +221,8 @@ app/src/main/java/<package>/
 ├── data/
 │   ├── source/audius/
 │   ├── source/jamendo/
+│   ├── source/saavn/, source/ytmusic/, source/youtube/   (Phase 11)
+│   ├── source/spotify/, source/lastfm/                   (Phase 11, accounts)
 │   ├── local/       Room DB, DAOs
 │   └── repository/
 ├── domain/          models (Track, Artist, Album, Playlist), use cases
@@ -244,10 +273,11 @@ The detailed screen-by-screen plan, with tasks, specs, tests and a Definition of
 | 8 | Content detail pages | 10, 11, 12, 25 |
 | 9 | Player experience | 13, 14, 15, 16, 26, 27, 28 |
 | 10 | Library & playlists | 08, 09, 17, 18, 19, 20, 35b |
-| 11 | Offline, downloads, storage | 21, 33, 35a |
-| 12 | Profile, stats, What's new | 22, 24, 30 |
-| 13 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 |
-| 14 | Polish, performance, QA, release APK | All |
+| 11 | More sources: JioSaavn, YouTube Music, YouTube, Spotify import, Last.fm | Sources screen, Import sheet (no reference images) |
+| 12 | Offline, downloads, storage | 21, 33, 35a |
+| 13 | Profile, stats, What's new | 22, 24, 30 |
+| 14 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 |
+| 15 | Polish, performance, QA, release APK | All |
 
 ---
 
@@ -274,7 +304,7 @@ The detailed screen-by-screen plan, with tasks, specs, tests and a Definition of
 - Genre tile art (`res/drawable-nodpi/genre_*.webp`) is generated by `python3 tools/genre_art.py app/src/main/res/drawable-nodpi` (needs Pillow and NumPy).
 - Screenshot baselines live in `app/src/test/screenshots/` (`gallery/dark`, `gallery/light`, `gallery/sdk30`). After an intended visual change, re-record them with `recordRoborazziDebug`.
 - **JDK:** Temurin JDK 21.0.13.1 in `~/.local/jdk/jdk-21.0.13.1+2` (user-local, reinstalled on 2026-12-10 after the system Java was removed). The shell's `JAVA_HOME` still points to the old `/opt/jdk-21.0.13.1+2`, so run Gradle with `JAVA_HOME=$HOME/.local/jdk/jdk-21.0.13.1+2 ./gradlew …`, or update `~/.bashrc`. The foojay toolchain resolver downloads JDK 17 into `~/.gradle/jdks` for compilation. Unit tests run on Java 21 (needed by Robolectric SDK 36).
-- `BuildConfig` fields: `JAMENDO_CLIENT_ID`, `AUDIUS_APP_NAME` (from `local.properties`, or environment variables in CI), `FIXTURE_MODE_AVAILABLE` and `HTTP_BODY_LOGGING` (true in debug, false in release).
+- `BuildConfig` fields: `JAMENDO_CLIENT_ID`, `AUDIUS_APP_NAME` (from `local.properties`, or environment variables in CI), `FIXTURE_MODE_AVAILABLE` and `HTTP_BODY_LOGGING` (true in debug, false in release). Phase 11 adds `SPOTIFY_CLIENT_ID`, `LASTFM_API_KEY` and `LASTFM_SHARED_SECRET`, from the user's own Spotify and Last.fm developer accounts.
 - Comments are banned in code: `./gradlew detekt` fails on any `//`, `/* */` or KDoc comment (`lumen:NoComments`).
 - Secrets go in `local.properties` (git-ignored) and are exposed through `BuildConfig`. Never commit them. It already holds `sdk.dir`, `JAMENDO_CLIENT_ID`, `JAMENDO_CLIENT_SECRET` and `AUDIUS_APP_NAME=Lumen`. The client secret is only for Jamendo OAuth (write actions), which the app doesn't use, so it is never compiled into the app.
 - Jamendo `client_id` verified against `GET /v3.0/tracks` on 2026-12-09 (status `success`).
@@ -287,19 +317,25 @@ The detailed screen-by-screen plan, with tasks, specs, tests and a Definition of
 
 ## 9. Legal & Attribution Checklist
 
-- [ ] No Spotify name, logo, icon, colors, or copied layouts anywhere
+- [ ] No Spotify name, logo, icon, colors, or copied layouts in Lumen's own identity. From Phase 11 the name "Spotify" appears only where the import feature names the service, following Spotify's attribution rules
 - [ ] No OPPO / ColorOS assets (inspired by them, not copied)
 - [ ] Artist credit visible on every track and in the player
 - [ ] Jamendo CC license shown per track
 - [ ] "Powered by Audius" / "Music from Jamendo" credits in About
 - [ ] Respect Jamendo's non-commercial terms unless licensed
 - [ ] Open-source licenses screen for all libraries
+- [ ] JioSaavn and YouTube Music are labelled in About as unofficial sources not affiliated with Lumen (Phase 11)
+- [ ] Lumen is never published to the Play Store or any app store while the unofficial sources are in it (D14)
+- [ ] No code copied from BloomeeTunes (D17)
+- [ ] If NewPipeExtractor is used, any shared APK meets GPL-3.0 (source made available)
+- [ ] Spotify and Last.fm keys and tokens are never committed, logged or written to Room
 
 ---
 
 ## 10. Open Questions
 
 - Will user accounts or cloud sync ever be needed?
+- YouTube audio: NewPipeExtractor (GPL-3.0, sturdier) or Lumen's own `/player` client (no licence impact, breaks more often)? Decide at the start of Phase 11.
 
 ---
 
@@ -326,3 +362,5 @@ The detailed screen-by-screen plan, with tasks, specs, tests and a Definition of
 | 2026-12-10 | **Phase 8 complete.** Content detail pages (screens 10, 11, 12, 25). A shared `DetailScaffold` with a palette tint, a glass top bar whose title fades in as the hero title scrolls under it, cover parallax, stretch-zoom and reflection, and loading, offline, error and not-found states. The playlist page serves remote Audius and Jamendo playlists, local playlists (live from Room) and daily mixes. The album page has release info and "More by this artist". The artist page has a full-bleed hero, Follow (persisted, chip pop and haptic), Popular top 5, Albums/Singles discography, related artists (Audius related, Jamendo by shared genre tags) and About. Song credits sheet (Source and License always shown, with links), reached from Track options, which also gains Go to album and Go to artist. Save to library for playlists and albums (Room v3, AutoMigration 2→3), share chooser, add all to queue, shuffle mode. 466 unit tests (44 new), including shell tests (follow persists, row 3 plays at index 3, credits from track options) and a Hilt flow (genre → artist → follow; search → album → credits). Parity checked for 10, 11, 12 and 25; ktlint, detekt, Lint, screenshot checks, debug and release builds pass. Live content on the phone still needs the user's check. |
 | 2026-12-10 | **Font changed from Lato to Poppins** at the user's request. Poppins Regular, Medium, SemiBold, Bold and Black TTFs (from Google Fonts) are in `res/font`, its OFL license is in `assets/licenses/poppins-OFL.txt`, and the Lato files are removed. `LumenTypography` keeps the same sizes, weights and line heights. Screenshot baselines re-recorded. |
 | 2026-12-10 | **Phase 9 complete.** Player experience (screens 13, 14, 15, 16, 26, 27, 28). `ExpandablePlayer` is now one `AnchoredDraggable` layer that morphs from the mini-player into the full player (M7): size, corners and margins follow the drag, the artwork flies between its two positions, a squash while dragging, and the drag can be caught mid-flight; a 30% positional threshold or a fling settles it, and Back goes page → Now Playing → collapsed. Now Playing: palette backdrop, artwork swipe for next/previous with rubber-band, double-tap to like, shuffle/repeat with active dots, output chip, sleep-timer chip, share, queue, and a Lyrics card. Lyrics: LRC parser handles several time tags per line, the `[offset:]` tag and malformed lines; the current line auto-scrolls to 35% with a stretch spring, tapping a line seeks, manual scrolling pauses auto-scroll for 3 s; loaded only while the player is open, with offline and unavailable states, hidden when Show lyrics is off. Queue: "Next in queue" (user-added) above "Next from: <context>"; Add to queue now lands at the end of the user queue, ahead of the context; drag to reorder within a section (Reorderable + M13, off while shuffling), swipe left to remove, tap to jump, accessibility move/remove actions. One shared Track options sheet (replaces the stub) driven by `TrackActionsHandler`: like, play next, add to queue, go to album/artist, share, credits, sleep timer, hide with Undo; Add to playlist and Download show "later update" toasts until Phases 10 and 11. Share: a share card drawn with `rememberGraphicsLayer` → PNG in `cacheDir/share/` → `FileProvider`, Copy link, Save image (MediaStore), Instagram and WhatsApp (shown only when installed), and the system chooser. Sleep timer lives in `PlaybackService`: countdown, 10 s fade that ends exactly at the deadline, pause, volume restored; End of track uses `pauseAtEndOfMediaItems`. Output devices: speaker, Bluetooth (A2DP/LE/hearing aid), wired and USB from `AudioManager`, refreshed by `AudioDeviceCallback`, routed with `setPreferredAudioDevice`, system output switcher for more, and a STREAM_MUSIC volume slider. 526 unit tests (60 new: LRC parsing and timeline, sleep timer on a fake clock, queue order and drafts, player controller queue and hide, output mapping, share file/URI/intents, and 13 Compose tests for drag thresholds, controls, queue, sheets and lyrics). Parity checked for 13, 14, 15, 16, 26, 27, 28 (plus light theme, timer chip and offline lyrics); ktlint, detekt, Lint, screenshot checks, debug and release builds pass. Known limit: with shuffle on, ExoPlayer places Play next / Add to queue items at a random shuffle position. The gesture feel at 120 Hz, Bluetooth switching and sharing to real apps still need the user's check on the phone. |
+| 2026-12-10 | **Phase 10 complete.** Library and playlists (screens 08, 09, 17, 18, 19, 20, 35b). One live Room `UNION ALL` query merges local playlists, saved playlists and albums, and followed artists, with pinned items first and four sorts (Recents by the later of added and last played, Recently added, Alphabetical, Creator). Room v4 (AutoMigration 3→4) adds `pinned` to saved collections and followed artists. Library: filter chips, Downloaded → a Downloads placeholder until Phase 11, search in place, grid/list toggle (saved with the sort in preferences), a Liked Songs row, long-press Pin/Edit/Delete/Unfollow/Remove, "+" → create → the new playlist page, and the 35b empty state with Find music. Liked Songs: glass heart orb with a sheen, play, shuffle, and a disabled Download switch until Phase 11. Add to playlist now works from every Track options sheet: multi-select, "Already in <name>" for duplicates, and New playlist creates it with the track inside. Create dialog with autofocus and the keyboard shown. Edit playlist: Photo Picker cover copied into app storage, name, description, drag reorder (M13), remove, and accessibility actions, all kept in a draft and saved in one transaction (original `addedAt` kept, the replaced cover file deleted), with a discard prompt. Local playlist pages gain Edit and Delete. Recently played: Today/Yesterday/This week/Earlier by local calendar day, sticky headers whose glass shows only while stuck, play from a row, and Clear history with a confirmation. 570 unit tests (44 new), including DAO union and sort tests, the 3→4 migration, history grouping across midnight and time zones, add-to-playlist duplicates, the edit transaction, and a UI flow (create in 08 → add from Now Playing → shows in 08 and 10). Parity checked for 08, 09, 17, 18, 19, 20 and 35b; ktlint, detekt, Lint, screenshot checks, debug and release builds pass. The Photo Picker, keyboard and drag feel still need the user's check on the phone. |
+| 2026-12-10 | **Phase 11 added: more sources** (BloomeeTunes parity), and the old Phases 11–14 moved to 12–15 in `implementation_plan.md`. D14–D17 locked: unofficial JioSaavn and YouTube Music sources (audio from YouTube), Spotify import through the official Web API, Last.fm scrobbling and recommendations, and clean-room code with nothing copied from BloomeeTunes (GPL-2.0). Non-goals rewritten: "no mainstream catalog" and "no scraping" are gone; no Play Store release and no Spotify playback are added. §3.4 lists the planned endpoints, still to be verified in the Phase 11 spike. Open question added: NewPipeExtractor (GPL-3.0) or Lumen's own YouTube client. |

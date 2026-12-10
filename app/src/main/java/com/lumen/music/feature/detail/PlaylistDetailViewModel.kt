@@ -5,8 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.repository.LibraryItemsRepository
 import com.lumen.music.data.repository.SavedCollectionRepository
 import com.lumen.music.domain.model.CollectionKind
+import com.lumen.music.domain.model.ContentKey
 import com.lumen.music.domain.model.SavedCollection
 import com.lumen.music.domain.model.Track
 import com.lumen.music.navigation.PlaylistRoute
@@ -33,6 +35,7 @@ class PlaylistDetailViewModel
         private val collections: SavedCollectionRepository,
         private val connectivity: ConnectivityObserver,
         private val player: PlayerController,
+        private val libraryItems: LibraryItemsRepository,
     ) : ViewModel() {
         val key: String = savedStateHandle.toRoute<PlaylistRoute>().key
         private val mutableState = MutableStateFlow(PlaylistDetailUiState())
@@ -92,6 +95,14 @@ class PlaylistDetailViewModel
 
         fun addToQueue(track: Track) {
             player.addToQueue(track)
+        }
+
+        fun deletePlaylist(onDeleted: () -> Unit) {
+            if (PlaylistDetailLoader.originOf(key) != PlaylistOrigin.Local) return
+            viewModelScope.launch {
+                libraryItems.deletePlaylist(ContentKey.rawIdOf(key))
+                onDeleted()
+            }
         }
 
         fun toggleSaved() {

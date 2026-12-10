@@ -94,6 +94,7 @@ class DetailScreensTest {
             harness.collections,
             harness.connectivity,
             harness.player,
+            harness.libraryItems,
         )
 
     private fun artistViewModel() =

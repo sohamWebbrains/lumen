@@ -3,11 +3,14 @@ package com.lumen.music.di
 import android.content.Context
 import androidx.room.Room
 import com.lumen.music.BuildConfig
+import com.lumen.music.data.local.CoverFiles
 import com.lumen.music.data.local.DeveloperSettings
+import com.lumen.music.data.local.PlaylistCoverStore
 import com.lumen.music.data.local.db.LumenDatabase
 import com.lumen.music.data.network.ConnectivityObserver
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.HistoryRepository
+import com.lumen.music.data.repository.LibraryItemsRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.LyricsRepository
 import com.lumen.music.data.repository.MixRepository
@@ -27,6 +30,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.Dispatchers
 import java.time.Clock
 import java.util.Optional
 import javax.inject.Singleton
@@ -138,6 +142,19 @@ object DataModule {
         database: LumenDatabase,
         clock: Clock,
     ): SavedCollectionRepository = SavedCollectionRepository(database.savedCollectionDao(), clock)
+
+    @Provides
+    @Singleton
+    fun provideCoverFiles(
+        @ApplicationContext context: Context,
+    ): CoverFiles = PlaylistCoverStore(context, Dispatchers.IO)
+
+    @Provides
+    @Singleton
+    fun provideLibraryItemsRepository(
+        database: LumenDatabase,
+        covers: CoverFiles,
+    ): LibraryItemsRepository = LibraryItemsRepository(database.libraryDao(), covers)
 
     @Provides
     fun provideNotificationDao(database: LumenDatabase) = database.notificationDao()

@@ -73,6 +73,8 @@ class UserPreferencesRepository(
             bassDb = prefs.or(Keys.BASS_DB, defaults.bassDb),
             trebleDb = prefs.or(Keys.TREBLE_DB, defaults.trebleDb),
             notifyNewReleases = prefs.or(Keys.NOTIFY_NEW_RELEASES, defaults.notifyNewReleases),
+            librarySort = enumOr(prefs[Keys.LIBRARY_SORT], defaults.librarySort),
+            libraryGrid = prefs.or(Keys.LIBRARY_GRID, defaults.libraryGrid),
         )
     }
 
@@ -107,6 +109,8 @@ class UserPreferencesRepository(
         prefs[Keys.BASS_DB] = value.bassDb
         prefs[Keys.TREBLE_DB] = value.trebleDb
         prefs[Keys.NOTIFY_NEW_RELEASES] = value.notifyNewReleases
+        prefs[Keys.LIBRARY_SORT] = value.librarySort.name
+        prefs[Keys.LIBRARY_GRID] = value.libraryGrid
     }
 
     private fun <T> Preferences.or(
@@ -151,6 +155,8 @@ class UserPreferencesRepository(
         val BASS_DB = floatPreferencesKey("bassDb")
         val TREBLE_DB = floatPreferencesKey("trebleDb")
         val NOTIFY_NEW_RELEASES = booleanPreferencesKey("notifyNewReleases")
+        val LIBRARY_SORT = stringPreferencesKey("librarySort")
+        val LIBRARY_GRID = booleanPreferencesKey("libraryGrid")
     }
 
     private companion object {

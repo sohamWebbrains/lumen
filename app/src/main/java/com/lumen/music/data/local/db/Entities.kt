@@ -73,6 +73,7 @@ data class FollowedArtistEntity(
     val name: String,
     val avatarUrl: String?,
     val followedAt: Long,
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
 )
 
 @Entity(tableName = "play_events", indices = [Index("trackKey"), Index("startedAt")])
@@ -135,4 +136,5 @@ data class SavedCollectionEntity(
     val artworkUrl: String?,
     val source: String,
     val savedAt: Long,
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
 )

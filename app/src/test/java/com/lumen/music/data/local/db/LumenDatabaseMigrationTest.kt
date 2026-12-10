@@ -55,6 +55,32 @@ class LumenDatabaseMigrationTest {
         migrated.close()
     }
 
+    @Test
+    fun given_versionThreeLibrary_when_migratedToFour_then_rowsKeptAndUnpinned() {
+        helper.createDatabase(NAME, 3).apply {
+            execSQL("INSERT INTO followed_artists (artistKey, name, avatarUrl, followedAt) VALUES ('audius:a', 'A', NULL, 1)")
+            execSQL(
+                "INSERT INTO saved_collections (`key`, kind, title, subtitle, artworkUrl, source, savedAt) " +
+                    "VALUES ('audius:p', 'Playlist', 'P', NULL, NULL, 'AUDIUS', 2)",
+            )
+            close()
+        }
+
+        val migrated = helper.runMigrationsAndValidate(NAME, 4, true)
+
+        migrated.query("SELECT name, pinned FROM followed_artists").use { cursor ->
+            assertThat(cursor.moveToFirst()).isTrue()
+            assertThat(cursor.getString(0)).isEqualTo("A")
+            assertThat(cursor.getInt(1)).isEqualTo(0)
+        }
+        migrated.query("SELECT title, pinned FROM saved_collections").use { cursor ->
+            assertThat(cursor.moveToFirst()).isTrue()
+            assertThat(cursor.getString(0)).isEqualTo("P")
+            assertThat(cursor.getInt(1)).isEqualTo(0)
+        }
+        migrated.close()
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

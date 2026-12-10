@@ -412,6 +412,8 @@ object DetailTags {
     const val COLLECTION_OPTIONS = "detail_collection_options"
     const val OPTION_QUEUE = "detail_option_queue"
     const val OPTION_SHARE = "detail_option_share"
+    const val OPTION_EDIT = "detail_option_edit"
+    const val OPTION_DELETE = "detail_option_delete"
     const val OPTION_ARTIST = "detail_option_artist"
 }
 

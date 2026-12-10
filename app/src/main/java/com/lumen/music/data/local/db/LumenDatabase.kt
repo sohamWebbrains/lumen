@@ -21,8 +21,9 @@ import androidx.room.RoomDatabase
     ],
     version = LumenDatabase.VERSION,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
+@Suppress("TooManyFunctions")
 abstract class LumenDatabase : RoomDatabase() {
     abstract fun trackDao(): TrackDao
 
@@ -46,8 +47,10 @@ abstract class LumenDatabase : RoomDatabase() {
 
     abstract fun savedCollectionDao(): SavedCollectionDao
 
+    abstract fun libraryDao(): LibraryDao
+
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         const val NAME = "lumen.db"
     }
 }

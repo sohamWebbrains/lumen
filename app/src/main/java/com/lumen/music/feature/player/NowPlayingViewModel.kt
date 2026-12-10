@@ -6,6 +6,7 @@ import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.network.ConnectivityObserver
 import com.lumen.music.data.repository.LyricsRepository
 import com.lumen.music.domain.model.Track
+import com.lumen.music.feature.library.PlaylistActionsHandler
 import com.lumen.music.playback.AudioOutputs
 import com.lumen.music.playback.OutputState
 import com.lumen.music.playback.PlayerController
@@ -36,6 +37,7 @@ class NowPlayingViewModel
         private val sleepTimer: SleepTimer,
         private val outputs: AudioOutputs,
         val trackActions: TrackActionsHandler,
+        val playlistActions: PlaylistActionsHandler,
         val sharer: TrackSharer,
         preferences: UserPreferencesRepository,
     ) : ViewModel() {

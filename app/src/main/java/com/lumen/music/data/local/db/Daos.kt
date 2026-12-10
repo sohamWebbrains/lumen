@@ -106,6 +106,21 @@ interface PlaylistDao {
         updatedAt: Long,
     )
 
+    @Transaction
+    suspend fun saveEdits(
+        playlist: PlaylistEntity,
+        trackKeys: List<String>,
+    ) {
+        val addedAt = entries(playlist.id).associate { it.trackKey to it.addedAt }
+        update(playlist)
+        clearEntries(playlist.id)
+        insertEntries(
+            trackKeys.distinct().mapIndexed { index, key ->
+                PlaylistTrackEntity(playlist.id, key, index, addedAt[key] ?: playlist.updatedAt)
+            },
+        )
+    }
+
     @Query("SELECT playlistId FROM playlist_tracks WHERE trackKey = :trackKey")
     fun observePlaylistsContaining(trackKey: String): Flow<List<String>>
 

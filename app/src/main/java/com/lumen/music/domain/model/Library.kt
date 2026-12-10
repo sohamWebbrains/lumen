@@ -60,3 +60,46 @@ data class CatalogResult<T>(
         fun <T> offline(): CatalogResult<T> = CatalogResult(emptyList(), offline = true)
     }
 }
+
+enum class LibraryItemKind {
+    Playlist,
+    Album,
+    Artist,
+}
+
+enum class LibraryFilter(
+    val kind: LibraryItemKind,
+) {
+    Playlists(LibraryItemKind.Playlist),
+    Artists(LibraryItemKind.Artist),
+    Albums(LibraryItemKind.Album),
+}
+
+enum class LibrarySort(
+    val sqlKey: String,
+) {
+    Recents("recents"),
+    RecentlyAdded("added"),
+    Alphabetical("alpha"),
+    Creator("creator"),
+}
+
+data class LibraryItem(
+    val kind: LibraryItemKind,
+    val key: String,
+    val title: String,
+    val creator: String?,
+    val artwork: String?,
+    val trackCount: Int?,
+    val pinned: Boolean,
+    val local: Boolean,
+    val addedAt: Long,
+    val lastPlayedAt: Long?,
+)
+
+data class HistoryEntry(
+    val track: Track,
+    val playedAt: Long,
+    val contextType: String?,
+    val contextKey: String?,
+)

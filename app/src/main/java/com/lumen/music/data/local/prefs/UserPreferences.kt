@@ -2,6 +2,7 @@ package com.lumen.music.data.local.prefs
 
 import com.lumen.music.core.designsystem.theme.ThemeMode
 import com.lumen.music.domain.model.AudioQuality
+import com.lumen.music.domain.model.LibrarySort
 
 enum class EqPreset {
     Flat,
@@ -39,6 +40,8 @@ data class UserPreferences(
     val bassDb: Float = 0f,
     val trebleDb: Float = 0f,
     val notifyNewReleases: Boolean = true,
+    val librarySort: LibrarySort = LibrarySort.Recents,
+    val libraryGrid: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_GLASS_INTENSITY = 0.6f

@@ -22,6 +22,10 @@ import com.lumen.music.feature.detail.ArtistScreen
 import com.lumen.music.feature.detail.PlaylistDetailScreen
 import com.lumen.music.feature.genre.GenreScreen
 import com.lumen.music.feature.home.HomeScreen
+import com.lumen.music.feature.library.EditPlaylistScreen
+import com.lumen.music.feature.library.LibraryScreen
+import com.lumen.music.feature.library.LikedSongsScreen
+import com.lumen.music.feature.library.RecentlyPlayedScreen
 import com.lumen.music.feature.mix.MadeForYouScreen
 import com.lumen.music.feature.onboarding.OnboardingArtistsScreen
 import com.lumen.music.feature.onboarding.OnboardingGenresScreen
@@ -75,7 +79,11 @@ fun LumenNavHost(
             )
         }
         composable<PlaylistRoute> {
-            PlaylistDetailScreen(onBack = { navController.popBackStack() }, onOpen = { target -> navController.navigate(target.route) })
+            PlaylistDetailScreen(
+                onBack = { navController.popBackStack() },
+                onOpen = { target -> navController.navigate(target.route) },
+                onEdit = { key -> navController.navigate(EditPlaylistRoute(key)) { launchSingleTop = true } },
+            )
         }
         composable<AlbumRoute> {
             AlbumDetailScreen(onBack = { navController.popBackStack() }, onOpen = { target -> navController.navigate(target.route) })
@@ -84,10 +92,16 @@ fun LumenNavHost(
             ArtistScreen(onBack = { navController.popBackStack() }, onOpen = { target -> navController.navigate(target.route) })
         }
         composable<LikedRoute> {
-            PendingScreen(LumenIcons.Favorite, stringResource(R.string.home_liked_songs), onBack = { navController.popBackStack() })
+            LikedSongsScreen(onBack = { navController.popBackStack() })
         }
         composable<RecentlyPlayedRoute> {
-            PendingScreen(LumenIcons.History, stringResource(R.string.home_recently_played), onBack = { navController.popBackStack() })
+            RecentlyPlayedScreen(onBack = { navController.popBackStack() })
+        }
+        composable<EditPlaylistRoute> {
+            EditPlaylistScreen(onDone = { navController.popBackStack() })
+        }
+        composable<DownloadsRoute> {
+            PendingScreen(LumenIcons.Download, stringResource(R.string.downloads_title), onBack = { navController.popBackStack() })
         }
         composable<WhatsNewRoute> {
             PendingScreen(LumenIcons.Notifications, stringResource(R.string.cd_notifications), onBack = { navController.popBackStack() })
@@ -108,7 +122,13 @@ fun LumenNavHost(
             )
         }
         composable<LibraryRoute> {
-            ComingSoonScreen(LumenIcons.LibraryMusic, R.string.nav_library, R.string.interim_coming_library, LumenRootTags.LIBRARY)
+            LibraryScreen(
+                onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
+                onEditPlaylist = { key -> navController.navigate(EditPlaylistRoute(key)) { launchSingleTop = true } },
+                onDownloads = { navController.navigate(DownloadsRoute) { launchSingleTop = true } },
+                onProfile = { navController.navigateToTab(TopLevelDestination.Profile) },
+                onFindMusic = { navController.navigateToTab(TopLevelDestination.Search) },
+            )
         }
         composable<ProfileRoute> {
             ComingSoonScreen(LumenIcons.Person, R.string.nav_profile, R.string.interim_coming_profile, LumenRootTags.PROFILE)

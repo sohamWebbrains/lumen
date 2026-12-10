@@ -16,11 +16,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumen.music.R
@@ -41,9 +45,13 @@ fun GlassTextField(
     imeAction: ImeAction = ImeAction.Search,
     onImeAction: () -> Unit = {},
     showClear: Boolean = true,
+    focusRequester: FocusRequester? = null,
+    singleLine: Boolean = true,
+    textStyle: TextStyle = LumenTheme.typography.body,
+    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
+    capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
 ) {
     val colors = LumenTheme.colors
-    val typography = LumenTheme.typography
     GlassSurface(
         modifier =
             modifier
@@ -52,29 +60,35 @@ fun GlassTextField(
         shape = shape,
         tone = GlassTone.Thin,
         shadow = false,
-        contentAlignment = Alignment.CenterStart,
+        contentAlignment = if (verticalAlignment == Alignment.Top) Alignment.TopStart else Alignment.CenterStart,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = FIELD_PADDING),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+                Modifier
+                    .padding(horizontal = FIELD_PADDING)
+                    .then(if (verticalAlignment == Alignment.Top) Modifier.padding(vertical = FIELD_PADDING) else Modifier),
+            verticalAlignment = verticalAlignment,
         ) {
             if (leadingIcon != null) {
                 Icon(leadingIcon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(ICON_SIZE))
                 Spacer(Modifier.width(ICON_GAP))
             }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.weight(1f), contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart) {
                 if (value.isEmpty()) {
-                    Text(text = placeholder, style = typography.body, color = colors.textTertiary, maxLines = 1)
+                    Text(text = placeholder, style = textStyle, color = colors.textTertiary, maxLines = 1)
                 }
                 BasicTextField(
                     value = value,
                     onValueChange = onValueChange,
-                    singleLine = true,
-                    textStyle = typography.body.copy(color = colors.textPrimary),
+                    singleLine = singleLine,
+                    textStyle = textStyle.copy(color = colors.textPrimary),
                     cursorBrush = SolidColor(colors.accent),
-                    keyboardOptions = KeyboardOptions(imeAction = imeAction),
+                    keyboardOptions = KeyboardOptions(imeAction = imeAction, capitalization = capitalization),
                     keyboardActions = KeyboardActions(onAny = { onImeAction() }),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
                 )
             }
             if (showClear && value.isNotEmpty()) {

@@ -58,6 +58,14 @@ data object RecentlyPlayedRoute
 @Serializable
 data object WhatsNewRoute
 
+@Serializable
+data class EditPlaylistRoute(
+    val key: String,
+)
+
+@Serializable
+data object DownloadsRoute
+
 enum class TopLevelDestination(
     val route: Any,
     val routeClass: KClass<*>,
@@ -77,7 +85,14 @@ enum class ChromeMode {
 
 private val OnboardingRoutes: List<KClass<*>> = listOf(OnboardingGenresRoute::class, OnboardingArtistsRoute::class)
 
-private val TabOwnedRoutes: Map<KClass<*>, TopLevelDestination> = mapOf(GenreRoute::class to TopLevelDestination.Search)
+private val NoChromeRoutes: List<KClass<*>> = listOf(EditPlaylistRoute::class)
+
+private val TabOwnedRoutes: Map<KClass<*>, TopLevelDestination> =
+    mapOf(
+        GenreRoute::class to TopLevelDestination.Search,
+        LikedRoute::class to TopLevelDestination.Library,
+        DownloadsRoute::class to TopLevelDestination.Library,
+    )
 
 fun NavDestination?.topLevelDestination(): TopLevelDestination? {
     val destination = this ?: return null
@@ -94,6 +109,7 @@ fun NavDestination?.chromeMode(): ChromeMode {
     val destination = this ?: return ChromeMode.None
     return when {
         OnboardingRoutes.any { route -> destination.hierarchy.any { it.hasRoute(route) } } -> ChromeMode.None
+        NoChromeRoutes.any { route -> destination.hierarchy.any { it.hasRoute(route) } } -> ChromeMode.None
         destination.topLevelDestination() != null -> ChromeMode.Full
         else -> ChromeMode.MiniPlayerOnly
     }
