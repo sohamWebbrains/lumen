@@ -3,8 +3,10 @@ package com.lumen.music.feature.home
 import androidx.annotation.StringRes
 import com.lumen.music.R
 import com.lumen.music.domain.model.CatalogResult
+import com.lumen.music.domain.model.HomeShelf
 import com.lumen.music.domain.model.Mix
 import com.lumen.music.domain.model.MixKind
+import com.lumen.music.domain.model.Playlist
 import com.lumen.music.domain.model.Track
 import com.lumen.music.navigation.ContentTarget
 
@@ -25,13 +27,14 @@ enum class HomeFilter(
                         HomeSection.Shortcuts,
                         HomeSection.MadeForYou,
                         HomeSection.Trending,
+                        HomeSection.TopCharts,
                         HomeSection.FreshReleases,
                         HomeSection.RecentlyPlayed,
                     )
                 }
 
                 Music -> {
-                    listOf(HomeSection.Trending, HomeSection.FreshReleases)
+                    listOf(HomeSection.Trending, HomeSection.TopCharts, HomeSection.FreshReleases)
                 }
 
                 Mixes -> {
@@ -48,6 +51,7 @@ enum class HomeSection {
     Shortcuts,
     MadeForYou,
     Trending,
+    TopCharts,
     FreshReleases,
     NewForYou,
     RecentlyPlayed,
@@ -113,6 +117,8 @@ data class HomeUiState(
     val trending: SectionState<Track> = SectionState.Loading,
     val fresh: SectionState<Track> = SectionState.Loading,
     val recentArtists: SectionState<RecentArtist> = SectionState.Loading,
+    val charts: SectionState<Playlist> = SectionState.Loading,
+    val sourceShelves: List<HomeShelf> = emptyList(),
     val offline: Boolean = false,
     val refreshing: Boolean = false,
 ) {
@@ -131,6 +137,7 @@ data class HomeUiState(
             HomeSection.Shortcuts -> shortcuts
             HomeSection.MadeForYou -> mixes
             HomeSection.Trending -> trending
+            HomeSection.TopCharts -> charts
             HomeSection.FreshReleases -> fresh
             HomeSection.NewForYou -> newForYou
             HomeSection.RecentlyPlayed -> recentArtists
@@ -138,6 +145,7 @@ data class HomeUiState(
 
     fun isVisible(section: HomeSection): Boolean =
         section in filter.sections &&
+            !(offline && section == HomeSection.TopCharts) &&
             when (val current = state(section)) {
                 SectionState.Loading -> true
                 is SectionState.Ready -> current.items.isNotEmpty()
@@ -145,6 +153,9 @@ data class HomeUiState(
             }
 
     val visibleSections: List<HomeSection> get() = filter.sections.filter(::isVisible)
+
+    val visibleShelves: List<HomeShelf>
+        get() = if (!offline && (filter == HomeFilter.All || filter == HomeFilter.Music)) sourceShelves else emptyList()
 
     companion object {
         const val NEW_FOR_YOU_LIMIT = 12

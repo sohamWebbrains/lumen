@@ -47,7 +47,7 @@ object PlaybackDataSources {
         callFactory: Call.Factory,
         userAgent: String,
         resolver: StreamResolver,
-    ): DataSource.Factory = cached(cache, resolving(network(callFactory, userAgent), resolver))
+    ): DataSource.Factory = cached(cache, resolving(ChunkedDataSource.Factory(network(callFactory, userAgent)), resolver))
 
     private fun resolve(
         spec: DataSpec,

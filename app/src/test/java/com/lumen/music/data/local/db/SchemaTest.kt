@@ -56,6 +56,11 @@ class SchemaTest {
             "notifications",
             "mix_cache",
             "saved_collections",
+            "scrobble_queue",
+            "track_aliases",
+            "lyrics_overrides",
+            "chart_cache",
+            "import_jobs",
         )
     }
 }

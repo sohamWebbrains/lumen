@@ -1,6 +1,10 @@
 package com.lumen.music.feature.shell
 
 import androidx.lifecycle.ViewModel
+import com.lumen.music.data.account.AccountEvent
+import com.lumen.music.data.account.AccountLinker
+import com.lumen.music.data.source.SourceGuard
+import com.lumen.music.data.source.SourceNotice
 import com.lumen.music.playback.PlaybackEvent
 import com.lumen.music.playback.PlayerController
 import com.lumen.music.playback.PlayerUiState
@@ -14,7 +18,21 @@ class MiniPlayerViewModel
     @Inject
     constructor(
         private val controller: PlayerController,
+        private val sourceGuard: SourceGuard,
+        private val accountLinker: AccountLinker,
     ) : ViewModel() {
+        val accountEvents: SharedFlow<AccountEvent> = accountLinker.events
+
+        fun accountEventShown() {
+            accountLinker.consumed()
+        }
+
+        val sourceNotices: SharedFlow<SourceNotice> = sourceGuard.notices
+
+        fun noticeShown() {
+            sourceGuard.consumed()
+        }
+
         val state: StateFlow<PlayerUiState> = controller.state
 
         val events: SharedFlow<PlaybackEvent> = controller.events

@@ -72,6 +72,16 @@ class SearchViewModel
                 combine(debouncedQuery(), retryTick) { query, _ -> query }.collectLatest(::runSearch)
             }
             viewModelScope.launch {
+                queryInput
+                    .map { it.trim() }
+                    .debounce(SUGGEST_DEBOUNCE_MS)
+                    .distinctUntilChanged()
+                    .collectLatest { query ->
+                        val found = search.suggestions(query, mutableState.value.recent)
+                        mutableState.update { it.copy(suggestions = found) }
+                    }
+            }
+            viewModelScope.launch {
                 connectivity.isOnline.collect { online ->
                     if (online && mutableState.value.top == TopState.Offline) retryTick.update { it + 1 }
                 }
@@ -101,6 +111,7 @@ class SearchViewModel
                     submittedQuery = if (cleared) "" else state.submittedQuery,
                     top = if (cleared) TopState.Idle else state.top,
                     tab = if (cleared) SearchTab.Top else state.tab,
+                    suggestionsOpen = !cleared && query.trim() != state.query.trim(),
                 )
             }
             if (query.isBlank()) submitted.value = ""
@@ -126,6 +137,16 @@ class SearchViewModel
         fun pickRecent(query: String) {
             mutableState.update { it.copy(active = true, tab = SearchTab.Top) }
             onQueryChange(query)
+            closeSuggestions()
+        }
+
+        fun pickSuggestion(query: String) {
+            pickRecent(query)
+            saveQuery()
+        }
+
+        fun closeSuggestions() {
+            mutableState.update { it.copy(suggestionsOpen = false) }
         }
 
         fun removeRecent(query: String) {
@@ -137,6 +158,7 @@ class SearchViewModel
         }
 
         fun saveQuery() {
+            closeSuggestions()
             val query = mutableState.value.query.trim()
             if (query.length < SearchRepository.MIN_QUERY) return
             viewModelScope.launch { search.saveQuery(query) }
@@ -206,5 +228,6 @@ class SearchViewModel
 
         companion object {
             const val DEBOUNCE_MS = 300L
+            const val SUGGEST_DEBOUNCE_MS = 250L
         }
     }

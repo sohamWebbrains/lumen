@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -47,10 +49,34 @@ class NowPlayingViewModel
         private val liked: Flow<Boolean> =
             currentTrack.flatMapLatest { track -> if (track == null) flowOf(false) else trackActions.isLiked(track) }
 
+        private val lyricsReload = MutableStateFlow(0)
+
         private val lyrics: Flow<LyricsUiState> =
-            combine(currentTrack, playerVisible) { track, visible -> track.takeIf { visible } }
-                .distinctUntilChanged { old, new -> old?.key == new?.key }
-                .flatMapLatest { track -> if (track == null) flowOf(LyricsUiState.Idle) else loadLyrics(track) }
+            combine(currentTrack, playerVisible, lyricsReload) { track, visible, reload -> track.takeIf { visible }?.let { it to reload } }
+                .distinctUntilChanged { old, new -> old?.first?.key == new?.first?.key && old?.second == new?.second }
+                .flatMapLatest { pair ->
+                    val track = pair?.first
+                    if (track == null) {
+                        flowOf(LyricsUiState.Idle)
+                    } else {
+                        combine(loadLyrics(track), lyricsRepository.offset(track.key)) { state, offset ->
+                            if (state is LyricsUiState.Ready) state.copy(offsetMs = offset) else state
+                        }
+                    }
+                }
+
+        val lyricsTools =
+            LyricsTools(
+                search = { query -> lyricsRepository.search(query) },
+                choose = { track, id ->
+                    viewModelScope.launch {
+                        lyricsRepository.choose(track.key, id)
+                        lyricsReload.update { it + 1 }
+                    }
+                },
+                adjustOffset = { track, delta -> viewModelScope.launch { lyricsRepository.adjustOffset(track.key, delta) } },
+                offset = { track -> lyricsRepository.offset(track.key) },
+            )
 
         val outputState: StateFlow<OutputState> =
             outputs.observe().stateIn(

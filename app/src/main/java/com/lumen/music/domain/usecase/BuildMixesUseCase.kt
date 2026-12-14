@@ -5,13 +5,16 @@ import com.lumen.music.data.network.ConnectivityObserver
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.repository.HistoryRepository
+import com.lumen.music.data.repository.InterleavedPagingSource
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.MixRepository
+import com.lumen.music.data.repository.catching
 import com.lumen.music.domain.model.CatalogResult
 import com.lumen.music.domain.model.Genre
 import com.lumen.music.domain.model.Mix
 import com.lumen.music.domain.model.MixKind
 import com.lumen.music.domain.model.Track
+import com.lumen.music.domain.text.TextNormalizer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -25,6 +28,10 @@ import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
+fun interface SimilarArtistsProvider {
+    suspend fun similar(artist: String): List<String>
+}
+
 @Singleton
 class BuildMixesUseCase
     @Inject
@@ -37,6 +44,7 @@ class BuildMixesUseCase
         private val genres: GenreCatalog,
         private val connectivity: ConnectivityObserver,
         private val clock: Clock,
+        private val similarArtists: SimilarArtistsProvider = SimilarArtistsProvider { emptyList() },
     ) {
         private val lock = Mutex()
 
@@ -83,6 +91,7 @@ class BuildMixesUseCase
                 val newForYou = async { newForYou(userGenres) }
                 val throwback = async { history.throwback(monthAgo, now.minus(FORTNIGHT), Mix.TRACKS_PER_MIX) }
                 val onRepeat = async { history.topTracks(monthAgo, Mix.TRACKS_PER_MIX).map { it.track } }
+                val similar = async { catching { similarMix(onRepeat.await(), hidden) }.getOrNull() }
                 val dailyResults = daily.awaitAll()
                 val freshResult = fresh.await()
                 val newResult = newForYou.await()
@@ -112,7 +121,7 @@ class BuildMixesUseCase
                                 MixComposer.clean(throwback.await(), hidden),
                             ),
                             Mix(Mix.idOf(MixKind.OnRepeat), MixKind.OnRepeat, 0, emptyList(), MixComposer.clean(onRepeat.await(), hidden)),
-                        )
+                        ) + listOfNotNull(similar.await())
                 val reached = (dailyResults.map { it.second } + freshResult + newResult).any { !it.allFailed && !it.offline }
                 BuildResult(built, reached)
             }
@@ -178,6 +187,36 @@ class BuildMixesUseCase
                 )
             }
 
+        private suspend fun similarMix(
+            top: List<Track>,
+            hidden: Set<String>,
+        ): Mix? {
+            val seed = top.firstOrNull { it.artist.name.isNotBlank() } ?: return null
+            val artist = TrackMatchScorer.splitArtists(seed.artist.name).firstOrNull() ?: return null
+            val names = catching { similarArtists.similar(artist) }.getOrDefault(emptyList()).take(SIMILAR_ARTISTS)
+            val sources = catalog.enabledSources()
+            val fromArtists =
+                if (names.isEmpty()) {
+                    emptyList()
+                } else {
+                    coroutineScope {
+                        names
+                            .map { name ->
+                                async {
+                                    val wanted = TextNormalizer.normalize(name)
+                                    catching { catalog.searchTracks(name, sources) }
+                                        .getOrDefault(emptyList())
+                                        .filter { TextNormalizer.normalize(it.artist.name).contains(wanted) }
+                                        .take(PER_SIMILAR_ARTIST)
+                                }
+                            }.awaitAll()
+                    }
+                }
+            val pool = InterleavedPagingSource.interleave(fromArtists).ifEmpty { catalog.radio(seed) }
+            val tracks = MixComposer.clean(CatalogRepository.dedupTracks(pool), hidden).take(Mix.TRACKS_PER_MIX)
+            return Mix(Mix.similarId(artist), MixKind.Similar, 0, emptyList(), tracks)
+        }
+
         private fun List<Mix>.playable(): List<Mix> = filter { it.tracks.size >= Mix.MIN_TRACKS }
 
         private class BuildResult(
@@ -191,6 +230,8 @@ class BuildMixesUseCase
             const val GENRE_SCAN = 20
             const val PERSONAL_SCAN = 200
             const val FOLLOWED_SCAN = 8
+            const val SIMILAR_ARTISTS = 8
+            const val PER_SIMILAR_ARTIST = 4
             val MixOrder: Comparator<Mix> = compareBy<Mix>({ it.kind.ordinal }, { it.number })
         }
     }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -46,6 +47,7 @@ import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.domain.model.Artwork
 import com.lumen.music.domain.model.Mix
 import com.lumen.music.domain.model.Track
 import com.lumen.music.feature.mix.rememberMixArt
@@ -217,6 +219,48 @@ fun TrackCard(
 }
 
 @Composable
+fun CollectionCard(
+    title: String,
+    subtitle: String,
+    artwork: Artwork,
+    seed: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    circle: Boolean = false,
+) {
+    Column(
+        modifier
+            .width(COLLECTION_WIDTH)
+            .bubblyClickable(onClick = onClick, depth = BubbleDepth.Subtle, role = Role.Button),
+    ) {
+        ArtworkImage(
+            artwork.best,
+            contentDescription = null,
+            modifier = Modifier.size(COLLECTION_WIDTH),
+            shape = if (circle) CircleShape else LumenTheme.shapes.md,
+            placeholder = rememberArtworkPlaceholder(seed, null),
+        )
+        Spacer(Modifier.height(COLLECTION_TEXT_GAP))
+        Text(
+            title,
+            style = LumenTheme.typography.bodyStrong,
+            color = LumenTheme.colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (subtitle.isNotBlank()) {
+            Text(
+                subtitle,
+                style = LumenTheme.typography.caption,
+                color = LumenTheme.colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
 fun FreshTile(
     track: Track,
     onClick: () -> Unit,
@@ -294,6 +338,8 @@ val MIX_CARD_WIDTH = 226.dp
 val MIX_CARD_HEIGHT = 110.dp
 val TRACK_CARD_HEIGHT = 48.dp
 val FRESH_WIDTH = 118.dp
+val COLLECTION_WIDTH = 140.dp
+val COLLECTION_HEIGHT = 190.dp
 val FRESH_HEIGHT = 56.dp
 val ARTIST_WIDTH = 74.dp
 val ARTIST_AVATAR = 46.dp
@@ -305,6 +351,7 @@ private val LIKED_ICON = 18.dp
 private val MIX_TEXT_INSET = 14.dp
 private val MIX_TEXT_BOTTOM = 10.dp
 private val TRACK_CARD_ART = 36.dp
+private val COLLECTION_TEXT_GAP = 8.dp
 private val TRACK_CARD_INSET = 6.dp
 private val TRACK_CARD_END = 14.dp
 private val FRESH_INSET = 12.dp

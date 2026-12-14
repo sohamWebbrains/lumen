@@ -78,14 +78,21 @@ fun LyricsPage(
                 leadingIcon = LumenIcons.ExpandMore,
                 leadingLabel = stringResource(R.string.cd_collapse_player),
                 onLeading = onClose,
-                onMore = { sheets?.trackOptions(track) },
+                onMore = {
+                    val synced = (lyrics as? LyricsUiState.Ready)?.lyrics?.synced == true
+                    sheets?.lyricsOptions(track, synced)
+                },
                 modifier = Modifier.padding(top = TOP_GAP),
             )
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (lyrics) {
                 is LyricsUiState.Ready -> {
-                    LyricsBody(track, lyrics.lyrics, state.positionMs, actions.onSeek)
+                    LyricsBody(
+                        track,
+                        lyrics.lyrics,
+                        state.positionMs + lyrics.offsetMs,
+                    ) { time -> actions.onSeek((time - lyrics.offsetMs).coerceAtLeast(0L)) }
                 }
 
                 LyricsUiState.Unavailable -> {

@@ -54,6 +54,8 @@ import com.lumen.music.core.motion.StretchyPullRefresh
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.staggeredBubbleIn
+import com.lumen.music.domain.model.HomeShelf
+import com.lumen.music.domain.model.ShelfItem
 import com.lumen.music.feature.shell.LocalBottomChromePadding
 import com.lumen.music.feature.shell.LumenRootTags
 import com.lumen.music.navigation.ContentTarget
@@ -84,6 +86,7 @@ fun HomeScreen(
                 onPlayTrending = viewModel::playTrending,
                 onPlayFresh = viewModel::playFresh,
                 onPlayNewForYou = viewModel::playNewForYou,
+                onPlayShelf = viewModel::playShelf,
             ),
         modifier = modifier,
     )
@@ -117,6 +120,11 @@ fun HomeContent(
                         Box(Modifier.staggeredBubbleIn(index, bubbleIn, section.name)) {
                             HomeSectionBlock(section, state, actions, cardWidth)
                         }
+                    }
+                }
+                state.visibleShelves.forEach { shelf ->
+                    item(key = "shelf-${shelf.id}", contentType = "shelf") {
+                        SourceShelfBlock(shelf, actions, cardWidth)
                     }
                 }
                 emptyHint(state)
@@ -263,6 +271,25 @@ private fun HomeSectionBlock(
                 }
             }
 
+            HomeSection.TopCharts -> {
+                GlassSectionHeader(
+                    stringResource(R.string.home_top_charts),
+                    pad,
+                    titleStyle = sectionTitleStyle(),
+                    height = SECTION_HEADER_HEIGHT,
+                )
+                SectionRow(state.charts, { actions.onRetry(section) }, COLLECTION_WIDTH, COLLECTION_HEIGHT, key = { it.key }) { _, chart ->
+                    CollectionCard(
+                        title = chart.title,
+                        subtitle = chart.source.displayName,
+                        artwork = chart.artwork,
+                        seed = chart.key,
+                        onClick = { actions.onOpen(ContentTarget.Playlist(chart.key)) },
+                        modifier = Modifier.testTag(HomeTags.CHART_CARD),
+                    )
+                }
+            }
+
             HomeSection.FreshReleases -> {
                 GlassSectionHeader(
                     stringResource(R.string.home_fresh_releases),
@@ -379,6 +406,73 @@ private fun <T> SectionRow(
                 horizontalArrangement = Arrangement.spacedBy(gap),
             ) {
                 itemsIndexed(state.items, key = { _, value -> key(value) }) { index, value -> item(index, value) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceShelfBlock(
+    shelf: HomeShelf,
+    actions: HomeActions,
+    cardWidth: Dp,
+) {
+    val pad = Modifier.padding(horizontal = LumenTheme.dimens.screenPadding)
+    val allTracks = shelf.items.all { it is ShelfItem.TrackItem }
+    Column(Modifier.fillMaxWidth().padding(bottom = SECTION_GAP).testTag(HomeTags.SOURCE_SHELF)) {
+        GlassSectionHeader(shelf.title, pad, titleStyle = sectionTitleStyle(), height = SECTION_HEADER_HEIGHT)
+        SectionRow(
+            SectionState.Ready(shelf.items),
+            {},
+            if (allTracks) cardWidth else COLLECTION_WIDTH,
+            if (allTracks) TRACK_CARD_HEIGHT else COLLECTION_HEIGHT,
+            key = { it.key },
+        ) { index, item ->
+            when (item) {
+                is ShelfItem.TrackItem -> {
+                    if (allTracks) {
+                        TrackCard(item.track, onClick = { actions.onPlayShelf(shelf, index) }, width = cardWidth)
+                    } else {
+                        CollectionCard(
+                            title = item.track.title,
+                            subtitle = item.track.artist.name,
+                            artwork = item.track.artwork,
+                            seed = item.key,
+                            onClick = { actions.onPlayShelf(shelf, index) },
+                        )
+                    }
+                }
+
+                is ShelfItem.AlbumItem -> {
+                    CollectionCard(
+                        item.album.title,
+                        item.album.artist.name,
+                        item.album.artwork,
+                        item.key,
+                        { actions.onOpen(ContentTarget.Album(item.album.key)) },
+                    )
+                }
+
+                is ShelfItem.PlaylistItem -> {
+                    CollectionCard(
+                        item.playlist.title,
+                        item.playlist.owner.orEmpty(),
+                        item.playlist.artwork,
+                        item.key,
+                        { actions.onOpen(ContentTarget.Playlist(item.playlist.key)) },
+                    )
+                }
+
+                is ShelfItem.ArtistItem -> {
+                    CollectionCard(
+                        item.artist.name,
+                        stringResource(R.string.home_shelf_artist),
+                        item.artist.avatar,
+                        item.key,
+                        { actions.onOpen(ContentTarget.Artist(item.artist.key)) },
+                        circle = true,
+                    )
+                }
             }
         }
     }

@@ -4,11 +4,13 @@ import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Artist
 import com.lumen.music.domain.model.AudioQuality
 import com.lumen.music.domain.model.Genre
+import com.lumen.music.domain.model.HomeShelf
 import com.lumen.music.domain.model.Lyrics
 import com.lumen.music.domain.model.Playlist
 import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.Track
 
+@Suppress("TooManyFunctions")
 interface MusicSource {
     val id: SourceId
 
@@ -82,6 +84,18 @@ interface MusicSource {
         track: Track,
         quality: AudioQuality,
     ): String?
+
+    suspend fun homeFeed(): List<HomeShelf> = emptyList()
+
+    suspend fun charts(region: String): List<Playlist> = emptyList()
+
+    suspend fun radio(seed: Track): List<Track> = emptyList()
+
+    suspend fun searchSuggestions(query: String): List<String> = emptyList()
+
+    suspend fun importPlaylist(url: String): Playlist? = null
+
+    fun canImport(url: String): Boolean = false
 
     companion object {
         const val PAGE_SIZE = 20

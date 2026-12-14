@@ -29,7 +29,7 @@
 | 8 | Content detail pages | 10, 11, 12, 25 | ☑ 2026-12-10 (playlist, album, artist and credits pages with tests done; live Audius and Jamendo content on the phone awaits the user's check) |
 | 9 | Player experience | 13, 14, 15, 16, 26, 27, 28 | ☑ 2026-12-10 (all seven screens, tests and parity done; the gesture feel at 120 Hz, Bluetooth switching and sharing to real apps await the user's check on the phone) |
 | 10 | Library & playlists | 08, 09, 17, 18, 19, 20, 35b | ☑ 2026-12-10 (library, Liked Songs, add/create/edit playlist and history with tests and parity done; the photo picker, keyboard and drag feel await the user's check on the phone) |
-| 11 | More sources: JioSaavn, YouTube Music, YouTube, Spotify import, Last.fm | Sources screen, Import sheet (no reference images) | ☐ |
+| 11 | More sources: JioSaavn, YouTube Music, YouTube, Spotify import, Last.fm | Sources screen, Import sheet (no reference images) | ☑ 2026-12-14 (JioSaavn and YouTube Music verified live; Spotify and Last.fm built and tested against doc fixtures but await the user's own keys; playback on the phone awaits the user's check) |
 | 12 | Offline, downloads, storage | 21, 33, 35a | ☐ |
 | 13 | Profile, stats, What's new | 22, 24, 30 | ☐ |
 | 14 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 | ☐ |
@@ -1464,15 +1464,15 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 - Manual: play a track from each source on the phone, connect Spotify and import a playlist, connect Last.fm and see the scrobbles on the Last.fm profile (including ones made in airplane mode).
 
 ### DoD
-- [ ] Search, Home and artist/album/playlist pages show and play JioSaavn and YouTube Music content next to Audius and Jamendo, each with its badge
-- [ ] A Spotify playlist imports into a local playlist with a match summary, and a connected account lists the user's playlists
-- [ ] YouTube Music and JioSaavn links import directly
-- [ ] Last.fm scrobbles appear on the user's Last.fm profile, including ones queued offline
-- [ ] Smart replace plays a dead track from another source and remembers it
-- [ ] Turning off a source removes it from every screen, and the priority order is respected
-- [ ] Synced lyrics can be searched manually and their offset adjusted
-- [ ] `PROJECT.md` decision, Non-goals and §3 API facts updated; no BloomeeTunes code copied; Appendix B updated
-- [ ] Tests green
+- [x] Search, Home and artist/album/playlist pages show and play JioSaavn and YouTube Music content next to Audius and Jamendo, each with its badge (live smoke test resolved and fetched real streams from both; playing on the phone awaits the user's check)
+- [ ] A Spotify playlist imports into a local playlist with a match summary, and a connected account lists the user's playlists (built and tested against fixtures from the Spotify docs; needs `SPOTIFY_CLIENT_ID` in `local.properties` to try live)
+- [x] YouTube Music and JioSaavn links import directly
+- [ ] Last.fm scrobbles appear on the user's Last.fm profile, including ones queued offline (built and tested against fixtures from the Last.fm docs; needs `LASTFM_API_KEY` and `LASTFM_SHARED_SECRET` to try live)
+- [x] Smart replace plays a dead track from another source and remembers it
+- [x] Turning off a source removes it from every screen, and the priority order is respected
+- [x] Synced lyrics can be searched manually and their offset adjusted
+- [x] `PROJECT.md` decision, Non-goals and §3 API facts updated; no BloomeeTunes code copied; Appendix B updated
+- [x] Tests green
 
 ---
 
@@ -1736,7 +1736,10 @@ app/src/main/java/com/lumen/music/
 | Source breakage (Phase 11) | Private endpoints and renderer JSON change without notice | Tolerant parsers, per-section errors, smart replace, source health probe, quick parser updates |
 | JioSaavn region (Phase 11) | May be blocked outside India | Detected, marked "Unavailable in your region" and turned off |
 | YouTube streams (Phase 11) | Signed URLs expire after about 6 hours and are throttled when downloaded in one piece | Re-resolve on 403; ranged requests of 10 MB or less |
-| Licences (Phase 11) | BloomeeTunes is GPL-2.0; NewPipeExtractor is GPL-3.0 | Clean-room code; the NewPipeExtractor choice is recorded in PROJECT.md |
+| Licences (Phase 11) | BloomeeTunes is GPL-2.0; NewPipeExtractor is GPL-3.0 | Clean-room code; NewPipeExtractor chosen (D18), so a shared APK must come with Lumen's source |
+| Accounts (Phase 11) | Spotify and Last.fm need the user's own developer keys, and were not tried live while building | Without keys the features show "Not set up in this build"; contract tests use fixtures written from the official docs |
+| Charts cache (Phase 11) | Top charts for both sources are cached under the YouTube Music country, even though JioSaavn charts don't depend on it | Harmless: the JioSaavn charts are the same for every country, and the cache is daily |
+| Offline home (Phase 11) | Top charts and source shelves need the network | Hidden while offline, like the other network sections |
 | "Monthly listeners" (12) | Not provided by either source | Shows followers (Audius) or hides the line |
 | Lyrics (14) | Few independent tracks have lyrics | Jamendo → LRCLIB → empty state |
 | Lock screen / shade (36) | Styled by the system, not the app | The app provides content, artwork and actions |

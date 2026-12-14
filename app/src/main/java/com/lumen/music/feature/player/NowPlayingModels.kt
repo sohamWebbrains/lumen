@@ -16,6 +16,7 @@ sealed interface LyricsUiState {
 
     data class Ready(
         val lyrics: Lyrics,
+        val offsetMs: Long = 0L,
     ) : LyricsUiState
 }
 

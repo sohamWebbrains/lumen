@@ -56,6 +56,7 @@ import com.lumen.music.core.motion.StretchyPullRefresh
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.staggeredBubbleIn
+import com.lumen.music.domain.model.HomeShelf
 import com.lumen.music.feature.shell.LocalBottomChromePadding
 import com.lumen.music.feature.shell.LumenRootTags
 import com.lumen.music.navigation.ContentTarget
@@ -72,4 +73,5 @@ data class HomeActions(
     val onPlayTrending: (Int) -> Unit = {},
     val onPlayFresh: (Int) -> Unit = {},
     val onPlayNewForYou: (Int) -> Unit = {},
+    val onPlayShelf: (HomeShelf, Int) -> Unit = { _, _ -> },
 )

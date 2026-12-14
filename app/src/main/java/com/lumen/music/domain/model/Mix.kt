@@ -8,6 +8,7 @@ enum class MixKind(
     NewForYou("new-for-you"),
     Throwback("throwback"),
     OnRepeat("on-repeat"),
+    Similar("similar:"),
 }
 
 data class Mix(
@@ -31,8 +32,16 @@ data class Mix(
 
         fun idOf(kind: MixKind): String = kind.idPrefix
 
+        fun similarId(artist: String): String = MixKind.Similar.idPrefix + artist.trim()
+
+        fun similarArtistOf(id: String): String = id.removePrefix(MixKind.Similar.idPrefix)
+
         fun kindOf(id: String): MixKind? =
-            if (id.startsWith("${MixKind.Daily.idPrefix}-")) MixKind.Daily else MixKind.entries.firstOrNull { it.idPrefix == id }
+            when {
+                id.startsWith("${MixKind.Daily.idPrefix}-") -> MixKind.Daily
+                id.startsWith(MixKind.Similar.idPrefix) && id.length > MixKind.Similar.idPrefix.length -> MixKind.Similar
+                else -> MixKind.entries.firstOrNull { it.idPrefix == id }
+            }
 
         fun numberOf(id: String): Int = id.substringAfterLast('-').toIntOrNull()?.takeIf { kindOf(id) == MixKind.Daily } ?: 0
 
@@ -52,6 +61,7 @@ data class Mix(
                 MixKind.NewForYou -> "New for you"
                 MixKind.Throwback -> "Throwback"
                 MixKind.OnRepeat -> "On Repeat"
+                MixKind.Similar -> "Similar to ${similarArtistOf(id)}"
                 null -> id
             }
     }

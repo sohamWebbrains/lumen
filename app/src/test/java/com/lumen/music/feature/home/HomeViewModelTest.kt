@@ -12,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.lumen.music.data.local.prefs.UserPreferences
 import com.lumen.music.data.repository.CatalogRepository
+import com.lumen.music.data.repository.ChartsRepository
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
@@ -103,6 +104,7 @@ class HomeViewModelTest {
         HomeViewModel(
             buildMixes = buildMixes,
             catalog = catalog,
+            charts = ChartsRepository(catalog, db.chartCacheDao(), clock) { "US" },
             history = history,
             library = library,
             preferences = preferences,

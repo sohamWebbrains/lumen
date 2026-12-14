@@ -41,3 +41,14 @@
 -keep class * extends androidx.media3.session.MediaSessionService
 -keep class * extends androidx.media3.session.MediaLibraryService
 -dontwarn androidx.media3.**
+
+-keep class org.schabi.newpipe.extractor.** { *; }
+-keep class org.mozilla.javascript.** { *; }
+-keep class org.mozilla.classfile.ClassFileWriter
+-dontwarn org.mozilla.javascript.**
+-dontwarn javax.script.**
+-dontwarn java.beans.**
+-dontwarn jdk.dynalink.**
+-dontwarn org.jsoup.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**

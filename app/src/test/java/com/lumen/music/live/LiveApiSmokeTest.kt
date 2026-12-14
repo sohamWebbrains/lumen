@@ -13,6 +13,15 @@ import com.lumen.music.data.source.jamendo.JamendoApi
 import com.lumen.music.data.source.jamendo.JamendoInterceptor
 import com.lumen.music.data.source.jamendo.JamendoMusicSource
 import com.lumen.music.data.source.lrclib.UserAgentInterceptor
+import com.lumen.music.data.source.saavn.SaavnApi
+import com.lumen.music.data.source.saavn.SaavnInterceptor
+import com.lumen.music.data.source.saavn.SaavnMusicSource
+import com.lumen.music.data.source.youtube.NewPipeYouTubeExtractor
+import com.lumen.music.data.source.youtube.YouTubeStreamResolver
+import com.lumen.music.data.source.ytmusic.InnerTubeClient
+import com.lumen.music.data.source.ytmusic.InnerTubeLocale
+import com.lumen.music.data.source.ytmusic.VisitorDataStore
+import com.lumen.music.data.source.ytmusic.YtMusicMusicSource
 import com.lumen.music.di.NetworkModule
 import com.lumen.music.domain.model.AudioQuality
 import com.lumen.music.testutil.InMemoryHostStore
@@ -85,6 +94,66 @@ class LiveApiSmokeTest {
             assertThat(tracks).isNotEmpty()
             assertThat(tracks.first().license).isNotNull()
             assertThat(stream).contains("format=mp31")
+            assertThat(status(stream, followRedirects = true)).isEqualTo(OK)
+        }
+
+    private fun saavn(): SaavnMusicSource {
+        val client =
+            base
+                .newBuilder()
+                .addInterceptor(
+                    SaavnInterceptor(SaavnInterceptor.BROWSER_AGENT) { setOf("hindi", "english") },
+                ).build()
+        return SaavnMusicSource(retrofitApi(SaavnApi.BASE_URL, client, SaavnApi::class.java))
+    }
+
+    private fun ytMusic(): YtMusicMusicSource {
+        val store =
+            object : VisitorDataStore {
+                var visitor: String? = null
+
+                override suspend fun locale(): InnerTubeLocale = InnerTubeLocale("US", visitorData = visitor)
+
+                override suspend fun saveVisitorData(value: String) {
+                    visitor = value
+                }
+            }
+        val client = base.newBuilder().cache(null).build()
+        return YtMusicMusicSource(
+            InnerTubeClient(client, store),
+            YouTubeStreamResolver(NewPipeYouTubeExtractor(client)),
+            includeMusicVideos = { false },
+            country = { "US" },
+        )
+    }
+
+    @Test
+    fun given_liveJioSaavn_when_searching_then_returnsDecryptableStreams() =
+        runBlocking {
+            val source = saavn()
+            val tracks = source.search("believer", 0)
+            val stream = source.streamUri(tracks.first(), AudioQuality.High)
+
+            tracks.take(PRINT).forEach { println("SAAVN   ${it.title} - ${it.artist.name} ${it.key}") }
+            assertThat(tracks).isNotEmpty()
+            assertThat(stream).contains("saavncdn.com")
+            assertThat(status(stream, followRedirects = true)).isEqualTo(OK)
+            assertThat(source.searchSuggestions("arijit")).isNotEmpty()
+        }
+
+    @Test
+    fun given_liveYouTubeMusic_when_searching_then_returnsPlayableAudio() =
+        runBlocking {
+            val source = ytMusic()
+            val tracks = source.search("believer imagine dragons", 0)
+            val stream = source.streamUri(tracks.first(), AudioQuality.High)
+
+            tracks.take(PRINT).forEach { println("YTMUSIC ${it.title} - ${it.artist.name} ${it.durationMs} ${it.key}") }
+            assertThat(tracks).isNotEmpty()
+            assertThat(tracks.first().durationMs).isGreaterThan(0)
+            assertThat(source.searchSuggestions("imagine")).isNotEmpty()
+            assertThat(source.charts("US")).isNotEmpty()
+            assertThat(stream).contains("googlevideo.com")
             assertThat(status(stream, followRedirects = true)).isEqualTo(OK)
         }
 

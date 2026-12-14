@@ -1,5 +1,6 @@
 package com.lumen.music
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -7,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.lumen.music.core.ui.permission.NotificationPermissionPrompt
+import com.lumen.music.data.account.AccountLinker
 import com.lumen.music.feature.shell.LumenApp
 import com.lumen.music.playback.PlayerController
 import dagger.hilt.android.AndroidEntryPoint
@@ -16,6 +18,9 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var playerController: PlayerController
+
+    @Inject
+    lateinit var accountLinker: AccountLinker
 
     private val notificationPrompt = NotificationPermissionPrompt(this)
 
@@ -27,8 +32,15 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         notificationPrompt.requestWhenPlaybackStarts(playerController.state)
+        if (savedInstanceState == null) accountLinker.handle(intent?.data)
         setContent {
             LumenApp()
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        accountLinker.handle(intent.data)
     }
 }

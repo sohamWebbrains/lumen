@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
@@ -42,6 +43,8 @@ fun DataInspectorScreen(
     onPlayBackToBack: () -> Unit = {},
     onTogglePlay: () -> Unit = {},
     onSkip: () -> Unit = {},
+    onProbe: () -> Unit = {},
+    onSourceSettings: () -> Unit = {},
 ) {
     val colors = LumenTheme.colors
     val type = LumenTheme.typography
@@ -79,6 +82,37 @@ fun DataInspectorScreen(
                     onClick = onRefresh,
                     enabled = !state.loading,
                     tone = GlassTone.Accent,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            item(key = "probes") {
+                GlassSectionHeader("Source health")
+                GlassCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (state.probes.isEmpty()) {
+                            Text("Not probed yet", style = type.body, color = colors.textSecondary)
+                        }
+                        state.probes.forEach { probe ->
+                            StatusLine(
+                                probe.source.displayName + if (probe.enabled) "" else " (off)",
+                                if (probe.ok) "OK · ${probe.results} results · ${probe.millis} ms" else "Failed · ${probe.message}",
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                BubbleButton(
+                    text = if (state.probing) "Probing…" else "Probe sources",
+                    onClick = onProbe,
+                    enabled = !state.probing,
+                    tone = GlassTone.Regular,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                BubbleButton(
+                    text = "Source settings",
+                    onClick = onSourceSettings,
+                    tone = GlassTone.Regular,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

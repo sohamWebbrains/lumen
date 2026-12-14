@@ -9,6 +9,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -22,6 +23,7 @@ import com.lumen.music.feature.detail.ArtistScreen
 import com.lumen.music.feature.detail.PlaylistDetailScreen
 import com.lumen.music.feature.genre.GenreScreen
 import com.lumen.music.feature.home.HomeScreen
+import com.lumen.music.feature.importer.ImportViewModel
 import com.lumen.music.feature.library.EditPlaylistScreen
 import com.lumen.music.feature.library.LibraryScreen
 import com.lumen.music.feature.library.LikedSongsScreen
@@ -30,6 +32,7 @@ import com.lumen.music.feature.mix.MadeForYouScreen
 import com.lumen.music.feature.onboarding.OnboardingArtistsScreen
 import com.lumen.music.feature.onboarding.OnboardingGenresScreen
 import com.lumen.music.feature.search.SearchScreen
+import com.lumen.music.feature.settings.SourcesSettingsScreen
 import com.lumen.music.feature.shell.ComingSoonScreen
 import com.lumen.music.feature.shell.LumenRootTags
 import com.lumen.music.feature.shell.PendingScreen
@@ -128,7 +131,12 @@ fun LumenNavHost(
                 onDownloads = { navController.navigate(DownloadsRoute) { launchSingleTop = true } },
                 onProfile = { navController.navigateToTab(TopLevelDestination.Profile) },
                 onFindMusic = { navController.navigateToTab(TopLevelDestination.Search) },
+                onSourceSettings = { navController.navigate(SourcesSettingsRoute) { launchSingleTop = true } },
+                importViewModel = hiltViewModel<ImportViewModel>(),
             )
+        }
+        composable<SourcesSettingsRoute> {
+            SourcesSettingsScreen(onBack = { navController.popBackStack() })
         }
         composable<ProfileRoute> {
             ComingSoonScreen(LumenIcons.Person, R.string.nav_profile, R.string.interim_coming_profile, LumenRootTags.PROFILE)

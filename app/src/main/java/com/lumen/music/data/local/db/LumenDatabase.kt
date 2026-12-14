@@ -18,10 +18,18 @@ import androidx.room.RoomDatabase
         NotificationEntity::class,
         MixCacheEntity::class,
         SavedCollectionEntity::class,
+        ScrobbleQueueEntity::class,
+        TrackAliasEntity::class,
+        LyricsOverrideEntity::class,
+        ChartCacheEntity::class,
+        ImportJobEntity::class,
     ],
     version = LumenDatabase.VERSION,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
+    ],
 )
 @Suppress("TooManyFunctions")
 abstract class LumenDatabase : RoomDatabase() {
@@ -49,8 +57,18 @@ abstract class LumenDatabase : RoomDatabase() {
 
     abstract fun libraryDao(): LibraryDao
 
+    abstract fun scrobbleDao(): ScrobbleDao
+
+    abstract fun trackAliasDao(): TrackAliasDao
+
+    abstract fun lyricsOverrideDao(): LyricsOverrideDao
+
+    abstract fun chartCacheDao(): ChartCacheDao
+
+    abstract fun importJobDao(): ImportJobDao
+
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
         const val NAME = "lumen.db"
     }
 }

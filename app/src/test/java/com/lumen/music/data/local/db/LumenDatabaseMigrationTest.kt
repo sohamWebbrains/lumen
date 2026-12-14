@@ -81,6 +81,38 @@ class LumenDatabaseMigrationTest {
         migrated.close()
     }
 
+    @Test
+    fun given_versionFourLibrary_when_migratedToFive_then_rowsKeptAndSourceTablesUsable() {
+        helper.createDatabase(NAME, 4).apply {
+            execSQL("INSERT INTO followed_artists (artistKey, name, avatarUrl, followedAt, pinned) VALUES ('audius:a', 'A', NULL, 1, 1)")
+            close()
+        }
+
+        val migrated = helper.runMigrationsAndValidate(NAME, 5, true)
+
+        migrated.query("SELECT name, pinned FROM followed_artists").use { cursor ->
+            assertThat(cursor.moveToFirst()).isTrue()
+            assertThat(cursor.getString(0)).isEqualTo("A")
+            assertThat(cursor.getInt(1)).isEqualTo(1)
+        }
+        migrated.execSQL(
+            "INSERT INTO scrobble_queue (trackKey, artist, title, album, durationMs, startedAt, nowPlayingSent) " +
+                "VALUES ('saavn:1', 'Artist', 'Song', NULL, 200000, 5, 1)",
+        )
+        migrated.execSQL(
+            "INSERT INTO track_aliases (originalKey, replacementKey, score, createdAt) VALUES ('saavn:1', 'ytmusic:1', 0.9, 5)",
+        )
+        migrated.query("SELECT COUNT(*) FROM scrobble_queue").use { cursor ->
+            cursor.moveToFirst()
+            assertThat(cursor.getInt(0)).isEqualTo(1)
+        }
+        migrated.query("SELECT replacementKey FROM track_aliases").use { cursor ->
+            cursor.moveToFirst()
+            assertThat(cursor.getString(0)).isEqualTo("ytmusic:1")
+        }
+        migrated.close()
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

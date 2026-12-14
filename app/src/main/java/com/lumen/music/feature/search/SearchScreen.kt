@@ -27,9 +27,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,8 +47,10 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -56,13 +60,17 @@ import com.lumen.music.core.designsystem.component.GlassSectionHeader
 import com.lumen.music.core.designsystem.component.LumenWordmark
 import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.glass.GlassPill
+import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.glass.GlassTextField
 import com.lumen.music.core.designsystem.glass.LiquidTabPills
 import com.lumen.music.core.designsystem.icon.LumenIcons
+import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.staggeredBubbleIn
+import com.lumen.music.data.repository.LiveSuggestions
 import com.lumen.music.data.repository.SearchTab
 import com.lumen.music.domain.model.Genre
 import com.lumen.music.domain.search.SearchSuggestion
@@ -109,6 +117,8 @@ fun SearchScreen(
                 onPlaySongs = viewModel::playSongs,
                 onTrackMore = { track -> sheets?.trackOptions(track) },
                 onSubmit = viewModel::saveQuery,
+                onPickSuggestion = viewModel::pickSuggestion,
+                onDismissSuggestions = viewModel::closeSuggestions,
             )
         }
     SearchContent(state = state, pages = pages, actions = actions, modifier = modifier)
@@ -149,6 +159,13 @@ fun SearchContent(
             actions.onExit()
         })
         AnimatedVisibility(
+            visible = state.showSuggestions,
+            enter = expandVertically(LumenTheme.motion.morph()) + fadeIn(),
+            exit = shrinkVertically(LumenTheme.motion.morph()) + fadeOut(),
+        ) {
+            SuggestionList(state.suggestions, actions.onPickSuggestion)
+        }
+        AnimatedVisibility(
             visible = state.showTabs,
             enter = expandVertically(LumenTheme.motion.morph()) + fadeIn(),
             exit = shrinkVertically(LumenTheme.motion.morph()) + fadeOut(),
@@ -173,6 +190,52 @@ fun SearchContent(
                 SearchResults(state, pages, actions, Modifier.fillMaxSize())
             } else {
                 BrowseContent(state, actions, Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuggestionList(
+    suggestions: LiveSuggestions,
+    onPick: (String) -> Unit,
+) {
+    val colors = LumenTheme.colors
+    GlassSurface(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = LumenTheme.dimens.screenPadding)
+            .padding(top = SUGGESTIONS_TOP)
+            .testTag(SearchTags.SUGGESTIONS),
+        shape = LumenTheme.shapes.lg,
+        tone = GlassTone.Regular,
+    ) {
+        Column(Modifier.padding(vertical = SUGGESTION_LIST_PAD)) {
+            val rows = suggestions.history.map { it to true } + suggestions.remote.map { it to false }
+            rows.forEachIndexed { index, (text, past) ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .bubblyClickable(onClick = { onPick(text) }, depth = BubbleDepth.Subtle, role = Role.Button)
+                        .padding(horizontal = SUGGESTION_INSET, vertical = SUGGESTION_V)
+                        .testTag(SearchTags.LIVE_SUGGESTION + index),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        if (past) LumenIcons.History else LumenIcons.Search,
+                        contentDescription = null,
+                        tint = colors.textSecondary,
+                        modifier = Modifier.size(SUGGESTION_ICON),
+                    )
+                    Spacer(Modifier.width(SUGGESTION_GAP))
+                    Text(
+                        text,
+                        style = LumenTheme.typography.body,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -335,6 +398,12 @@ fun SectionHeader(
 fun sectionTitleStyle() = LumenTheme.typography.sectionTitle.copy(fontSize = SECTION_TITLE.sp)
 
 private val HEADER_TOP = 10.dp
+private val SUGGESTIONS_TOP = 10.dp
+private val SUGGESTION_LIST_PAD = 6.dp
+private val SUGGESTION_INSET = 16.dp
+private val SUGGESTION_V = 11.dp
+private val SUGGESTION_ICON = 18.dp
+private val SUGGESTION_GAP = 14.dp
 private val TITLE_TOP = 16.dp
 private val FIELD_TOP = 20.dp
 private val BROWSE_FIELD = 48.dp

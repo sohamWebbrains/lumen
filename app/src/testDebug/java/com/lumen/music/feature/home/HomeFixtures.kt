@@ -59,5 +59,12 @@ object HomeFixtures {
             trending = SectionState.Ready(FixtureCatalog.Trending),
             fresh = SectionState.Ready(FixtureCatalog.FreshTracks.take(3) + FixtureCatalog.FreshTracks.drop(3)),
             recentArtists = SectionState.Ready(RecentArtists),
+            charts =
+                SectionState.Ready(
+                    FixtureCatalog.Playlists
+                        .drop(3)
+                        .ifEmpty { FixtureCatalog.Playlists }
+                        .take(4),
+                ),
         )
 }

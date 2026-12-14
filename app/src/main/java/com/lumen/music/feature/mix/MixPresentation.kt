@@ -17,6 +17,7 @@ fun Mix.artPalette(): ArtPalette =
         MixKind.NewForYou -> GenrePalette.NewForYou
         MixKind.Throwback -> GenrePalette.Throwback
         MixKind.OnRepeat -> GenrePalette.OnRepeat
+        MixKind.Similar -> GenrePalette.forSeed(id)
     }
 
 fun Mix.secondaryPalette(): ArtPalette = if (kind == MixKind.Daily && genres.size > 1) GenrePalette.forGenre(genres[1].id) else artPalette()
@@ -29,6 +30,7 @@ fun Mix.title(): String =
         MixKind.NewForYou -> stringResource(R.string.mix_new_for_you)
         MixKind.Throwback -> stringResource(R.string.mix_throwback)
         MixKind.OnRepeat -> stringResource(R.string.mix_on_repeat)
+        MixKind.Similar -> stringResource(R.string.mix_similar, Mix.similarArtistOf(id))
     }
 
 @Composable
@@ -39,6 +41,7 @@ fun Mix.subtitle(): String =
         MixKind.NewForYou -> stringResource(R.string.mix_new_for_you_subtitle)
         MixKind.Throwback -> stringResource(R.string.mix_throwback_subtitle)
         MixKind.OnRepeat -> stringResource(R.string.mix_on_repeat_subtitle)
+        MixKind.Similar -> stringResource(R.string.mix_similar_subtitle, Mix.similarArtistOf(id))
     }
 
 @Composable

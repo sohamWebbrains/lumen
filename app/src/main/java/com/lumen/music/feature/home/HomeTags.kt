@@ -57,6 +57,8 @@ object HomeTags {
     const val SHORTCUT = "home_shortcut"
     const val MIX_CARD = "home_mix_card"
     const val TRENDING_CARD = "home_trending_card"
+    const val CHART_CARD = "home_chart_card"
+    const val SOURCE_SHELF = "home_source_shelf"
     const val FRESH_TILE = "home_fresh_tile"
     const val NEW_FOR_YOU = "home_new_for_you"
     const val ARTIST = "home_artist"

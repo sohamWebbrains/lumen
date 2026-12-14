@@ -31,6 +31,8 @@ data class SearchActions(
     val onPlaySongs: (List<Track>, Int) -> Unit = { _, _ -> },
     val onTrackMore: (Track) -> Unit = {},
     val onSubmit: () -> Unit = {},
+    val onPickSuggestion: (String) -> Unit = {},
+    val onDismissSuggestions: () -> Unit = {},
 )
 
 @Immutable

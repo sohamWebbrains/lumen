@@ -91,6 +91,12 @@ fun TrackOptionsSheet(
         )
         OptionRow(LumenIcons.QueueMusic, stringResource(R.string.track_options_play_next), TrackOptionsTags.PLAY_NEXT, handlers.onPlayNext)
         OptionRow(
+            LumenIcons.AutoAwesome,
+            stringResource(R.string.track_options_start_radio),
+            TrackOptionsTags.START_RADIO,
+            handlers.onStartRadio,
+        )
+        OptionRow(
             LumenIcons.PlaylistAdd,
             stringResource(R.string.track_options_add_to_queue),
             TrackOptionsTags.ADD_TO_QUEUE,
@@ -106,12 +112,15 @@ fun TrackOptionsSheet(
         OptionRow(LumenIcons.Download, stringResource(R.string.track_options_download), TrackOptionsTags.DOWNLOAD, handlers.onDownload)
         OptionRow(LumenIcons.Info, stringResource(R.string.track_options_credits), TrackOptionsTags.CREDITS, handlers.onCredits)
         OptionRow(LumenIcons.Timer, stringResource(R.string.track_options_sleep_timer), TrackOptionsTags.SLEEP_TIMER, handlers.onSleepTimer)
+        handlers.onResetSource?.let {
+            OptionRow(LumenIcons.Refresh, stringResource(R.string.track_options_reset_source), TrackOptionsTags.RESET_SOURCE, it)
+        }
         OptionRow(LumenIcons.VisibilityOff, stringResource(R.string.track_options_hide), TrackOptionsTags.HIDE, handlers.onHide)
     }
 }
 
 @Composable
-private fun OptionRow(
+internal fun OptionRow(
     icon: ImageVector,
     label: String,
     tag: String,

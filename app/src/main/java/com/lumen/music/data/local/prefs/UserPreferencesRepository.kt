@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.lumen.music.core.designsystem.theme.ThemeMode
 import com.lumen.music.domain.model.AudioQuality
+import com.lumen.music.domain.model.SourceId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -75,6 +76,15 @@ class UserPreferencesRepository(
             notifyNewReleases = prefs.or(Keys.NOTIFY_NEW_RELEASES, defaults.notifyNewReleases),
             librarySort = enumOr(prefs[Keys.LIBRARY_SORT], defaults.librarySort),
             libraryGrid = prefs.or(Keys.LIBRARY_GRID, defaults.libraryGrid),
+            enabledSources = prefs[Keys.ENABLED_SOURCES]?.mapNotNull(SourceId::fromName)?.toSet() ?: defaults.enabledSources,
+            sourcePriority = decodeSources(prefs[Keys.SOURCE_PRIORITY]) ?: defaults.sourcePriority,
+            defaultSearchSource = SourceId.fromName(prefs[Keys.DEFAULT_SEARCH_SOURCE]),
+            saavnLanguages = prefs.or(Keys.SAAVN_LANGUAGES, defaults.saavnLanguages),
+            ytMusicCountry = prefs.or(Keys.YT_COUNTRY, defaults.ytMusicCountry),
+            ytVisitorData = prefs[Keys.YT_VISITOR_DATA],
+            includeMusicVideos = prefs.or(Keys.INCLUDE_MUSIC_VIDEOS, defaults.includeMusicVideos),
+            scrobblingEnabled = prefs.or(Keys.SCROBBLING_ENABLED, defaults.scrobblingEnabled),
+            smartReplaceEnabled = prefs.or(Keys.SMART_REPLACE_ENABLED, defaults.smartReplaceEnabled),
         )
     }
 
@@ -111,6 +121,22 @@ class UserPreferencesRepository(
         prefs[Keys.NOTIFY_NEW_RELEASES] = value.notifyNewReleases
         prefs[Keys.LIBRARY_SORT] = value.librarySort.name
         prefs[Keys.LIBRARY_GRID] = value.libraryGrid
+        prefs[Keys.ENABLED_SOURCES] = value.enabledSources.map { it.name }.toSet()
+        prefs[Keys.SOURCE_PRIORITY] = value.sourcePriority.joinToString(SOURCE_SEPARATOR) { it.name }
+        val searchSource = value.defaultSearchSource
+        if (searchSource == null) prefs.remove(Keys.DEFAULT_SEARCH_SOURCE) else prefs[Keys.DEFAULT_SEARCH_SOURCE] = searchSource.name
+        prefs[Keys.SAAVN_LANGUAGES] = value.saavnLanguages
+        prefs[Keys.YT_COUNTRY] = value.ytMusicCountry
+        val visitor = value.ytVisitorData
+        if (visitor.isNullOrBlank()) prefs.remove(Keys.YT_VISITOR_DATA) else prefs[Keys.YT_VISITOR_DATA] = visitor
+        prefs[Keys.INCLUDE_MUSIC_VIDEOS] = value.includeMusicVideos
+        prefs[Keys.SCROBBLING_ENABLED] = value.scrobblingEnabled
+        prefs[Keys.SMART_REPLACE_ENABLED] = value.smartReplaceEnabled
+    }
+
+    private fun decodeSources(raw: String?): List<SourceId>? {
+        if (raw.isNullOrBlank()) return null
+        return raw.split(SOURCE_SEPARATOR).mapNotNull(SourceId::fromName).takeIf { it.isNotEmpty() }
     }
 
     private fun <T> Preferences.or(
@@ -157,9 +183,19 @@ class UserPreferencesRepository(
         val NOTIFY_NEW_RELEASES = booleanPreferencesKey("notifyNewReleases")
         val LIBRARY_SORT = stringPreferencesKey("librarySort")
         val LIBRARY_GRID = booleanPreferencesKey("libraryGrid")
+        val ENABLED_SOURCES = stringSetPreferencesKey("enabledSources")
+        val SOURCE_PRIORITY = stringPreferencesKey("sourcePriority")
+        val DEFAULT_SEARCH_SOURCE = stringPreferencesKey("defaultSearchSource")
+        val SAAVN_LANGUAGES = stringSetPreferencesKey("saavnLanguages")
+        val YT_COUNTRY = stringPreferencesKey("ytMusicCountry")
+        val YT_VISITOR_DATA = stringPreferencesKey("ytVisitorData")
+        val INCLUDE_MUSIC_VIDEOS = booleanPreferencesKey("includeMusicVideos")
+        val SCROBBLING_ENABLED = booleanPreferencesKey("scrobblingEnabled")
+        val SMART_REPLACE_ENABLED = booleanPreferencesKey("smartReplaceEnabled")
     }
 
     private companion object {
         const val BAND_SEPARATOR = ","
+        const val SOURCE_SEPARATOR = ","
     }
 }

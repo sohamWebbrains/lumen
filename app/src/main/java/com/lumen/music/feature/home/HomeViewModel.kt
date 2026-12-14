@@ -6,14 +6,17 @@ import com.lumen.music.data.local.db.NotificationDao
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.network.ConnectivityObserver
 import com.lumen.music.data.repository.CatalogRepository
+import com.lumen.music.data.repository.ChartsRepository
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.catching
 import com.lumen.music.domain.model.ContentKey
+import com.lumen.music.domain.model.HomeShelf
 import com.lumen.music.domain.model.Mix
 import com.lumen.music.domain.model.PlayedTrack
 import com.lumen.music.domain.model.RecentContext
+import com.lumen.music.domain.model.ShelfItem
 import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.Track
 import com.lumen.music.domain.usecase.BuildMixesUseCase
@@ -44,6 +47,7 @@ class HomeViewModel
     constructor(
         private val buildMixes: BuildMixesUseCase,
         private val catalog: CatalogRepository,
+        private val charts: ChartsRepository,
         private val history: HistoryRepository,
         private val library: LibraryRepository,
         private val preferences: UserPreferencesRepository,
@@ -87,6 +91,8 @@ class HomeViewModel
             viewModelScope.launch { loadMixes(forceRefresh = false) }
             viewModelScope.launch { loadTrending() }
             viewModelScope.launch { loadFresh() }
+            viewModelScope.launch { loadCharts(forceRefresh = false) }
+            viewModelScope.launch { loadShelves() }
         }
 
         fun setFilter(filter: HomeFilter) {
@@ -101,6 +107,8 @@ class HomeViewModel
                     launch { loadMixes(forceRefresh = true) },
                     launch { loadTrending() },
                     launch { loadFresh() },
+                    launch { loadCharts(forceRefresh = true) },
+                    launch { loadShelves() },
                 ).joinAll()
                 mutableState.update { it.copy(refreshing = false) }
             }
@@ -122,6 +130,11 @@ class HomeViewModel
                     HomeSection.FreshReleases -> {
                         mutableState.update { it.copy(fresh = SectionState.Loading) }
                         loadFresh()
+                    }
+
+                    HomeSection.TopCharts -> {
+                        mutableState.update { it.copy(charts = SectionState.Loading) }
+                        loadCharts(forceRefresh = true)
                     }
 
                     HomeSection.RecentlyPlayed -> {
@@ -168,6 +181,46 @@ class HomeViewModel
             mutableState.update { it.copy(trending = result.toSection(it.trending, TRENDING_LIMIT)) }
         }
 
+        fun playShelf(
+            shelf: HomeShelf,
+            index: Int,
+        ) {
+            val tracks = shelf.tracks
+            val track = (shelf.items.getOrNull(index) as? ShelfItem.TrackItem)?.track ?: return
+            player.play(
+                tracks,
+                tracks.indexOf(track).coerceAtLeast(0),
+                PlaybackContext(PlaybackContext.TYPE_TRENDING, shelf.id, shelf.title),
+            )
+        }
+
+        private suspend fun loadCharts(forceRefresh: Boolean) {
+            val result = catching { charts.charts(forceRefresh) }
+            mutableState.update { state ->
+                val list = result.getOrNull()
+                state.copy(
+                    charts =
+                        when {
+                            !list.isNullOrEmpty() -> SectionState.Ready(list)
+                            state.charts.items.isNotEmpty() -> state.charts
+                            result.isFailure && !state.offline -> SectionState.Failed
+                            else -> SectionState.Ready(emptyList())
+                        },
+                )
+            }
+        }
+
+        private suspend fun loadShelves() {
+            val result = catalog.homeShelves()
+            if (result.items.isEmpty()) return
+            val shelves =
+                result.items
+                    .filter { it.items.size >= MIN_SHELF_ITEMS }
+                    .distinctBy { it.title.lowercase() }
+                    .take(MAX_SHELVES)
+            mutableState.update { it.copy(sourceShelves = shelves) }
+        }
+
         private suspend fun loadFresh() {
             val chosen = genres.byIds(preferences.current().selectedGenres)
             val result = catalog.newReleases(chosen)
@@ -179,6 +232,8 @@ class HomeViewModel
             if (current.trending.items.isEmpty()) viewModelScope.launch { loadTrending() }
             if (current.fresh.items.isEmpty()) viewModelScope.launch { loadFresh() }
             if (current.mixes.items.isEmpty()) viewModelScope.launch { loadMixes(forceRefresh = false) }
+            if (current.charts.items.isEmpty()) viewModelScope.launch { loadCharts(forceRefresh = false) }
+            if (current.sourceShelves.isEmpty()) viewModelScope.launch { loadShelves() }
         }
 
         private suspend fun resolveShortcuts(
@@ -279,6 +334,8 @@ class HomeViewModel
             const val TRENDING_LIMIT = 20
             const val FRESH_LIMIT = 12
             const val RECENT_ARTISTS = 10
+            const val MAX_SHELVES = 8
+            private const val MIN_SHELF_ITEMS = 3
             private const val SHORTCUT_SCAN = 12
             private const val RECENT_SCAN = 50
             private const val LIKED_ID = "liked"

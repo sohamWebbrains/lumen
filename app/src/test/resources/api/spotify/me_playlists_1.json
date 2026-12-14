@@ -1,0 +1,1 @@
+{"items":[{"id":"37i9dQZF1DXcBWIGoYBM5M","name":"Evening Drive","images":[{"url":"https://i.scdn.co/image/test-cover"}],"tracks":{"href":"https://api.spotify.com/v1/playlists/37i9dQZF1DXcBWIGoYBM5M/tracks","total":42}},{"id":"1A2B3C4D5E6F7G8H9I0J1K","name":"Gym","images":[],"tracks":{"total":1}}],"next":"https://api.spotify.com/v1/me/playlists?offset=50&limit=50","total":3}

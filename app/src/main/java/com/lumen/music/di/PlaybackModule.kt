@@ -12,6 +12,8 @@ import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.MixRepository
+import com.lumen.music.data.source.SourcePreferences
+import com.lumen.music.domain.usecase.TrackMatcher
 import com.lumen.music.playback.AudioOutputs
 import com.lumen.music.playback.CatalogStreamResolver
 import com.lumen.music.playback.LastQueueStore
@@ -24,6 +26,7 @@ import com.lumen.music.playback.PlayerController
 import com.lumen.music.playback.PlayerFactory
 import com.lumen.music.playback.SharedPrefsLastQueueStore
 import com.lumen.music.playback.SleepTimer
+import com.lumen.music.playback.SmartReplaceResolver
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -50,11 +53,31 @@ object PlaybackModule {
 
     @Provides
     @Singleton
+    fun provideSmartReplace(
+        database: LumenDatabase,
+        catalog: CatalogRepository,
+        matcher: TrackMatcher,
+        sourcePreferences: SourcePreferences,
+        events: PlaybackEvents,
+        clock: Clock,
+    ): SmartReplaceResolver =
+        SmartReplaceResolver(
+            aliases = database.trackAliasDao(),
+            catalog = catalog,
+            matcher = matcher,
+            enabled = { sourcePreferences.preferences.value.smartReplaceEnabled },
+            events = events,
+            clock = clock,
+        )
+
+    @Provides
+    @Singleton
     fun provideStreamResolver(
         catalog: CatalogRepository,
         preferences: UserPreferencesRepository,
         clock: Clock,
-    ): CatalogStreamResolver = CatalogStreamResolver(catalog, preferences, clock)
+        smartReplace: SmartReplaceResolver,
+    ): CatalogStreamResolver = CatalogStreamResolver(catalog, preferences, clock, smartReplace = smartReplace)
 
     @Provides
     @Singleton

@@ -46,7 +46,12 @@ class PlaybackErrorRecoveryTest {
         server.shutdown()
     }
 
-    private fun start() {
+    private val redirected = mutableSetOf<String>()
+
+    private fun start(
+        scope: kotlinx.coroutines.CoroutineScope? = null,
+        replace: (suspend (TrackKey) -> Boolean)? = null,
+    ) {
         server.dispatcher =
             object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse =
@@ -57,14 +62,14 @@ class PlaybackErrorRecoveryTest {
                     }
             }
         server.start()
-        val resolver = RecordingResolver { key -> server.url("/${key.rawId}").toString() }
+        val resolver = RecordingResolver { key -> server.url(if (key.rawId in redirected) "/good" else "/${key.rawId}").toString() }
         val network = PlaybackDataSources.network(OkHttpClient(), "Lumen/test")
         val factory = PlaybackDataSources.resolving(network, resolver)
         player =
             TestExoPlayerBuilder(ApplicationProvider.getApplicationContext())
                 .setMediaSourceFactory(PlayerFactory.mediaSourceFactory(factory))
                 .build()
-        player.addListener(PlaybackErrorRecovery(player, { invalidated += it }, events))
+        player.addListener(PlaybackErrorRecovery(player, { invalidated += it }, events, scope, replace))
     }
 
     private fun wav() = MockResponse().setHeader("Content-Type", "audio/wav").setBody(Buffer().write(audio))
@@ -109,6 +114,39 @@ class PlaybackErrorRecoveryTest {
             assertThat(failure.message).isEqualTo("Couldn't play this track")
             assertThat(invalidated).containsExactly(TrackKey.of(SourceId.AUDIUS, "broken"))
             assertThat(server.requestCount).isAtLeast(3)
+        }
+
+    @Test
+    fun given_brokenTrackWithSmartReplace_when_retryFails_then_playsTheReplacementWithoutSkipping() =
+        runTest(UnconfinedTestDispatcher()) {
+            val asked = mutableListOf<TrackKey>()
+            start(backgroundScope) { key ->
+                asked += key
+                redirected += key.rawId
+                true
+            }
+            val collected = mutableListOf<PlaybackEvent>()
+            backgroundScope.launch { events.events.toList(collected) }
+
+            play("broken", "good")
+            RobolectricUtil.runMainLooperUntil { player.playbackState == Player.STATE_READY && player.playerError == null }
+
+            assertThat(asked).containsExactly(TrackKey.of(SourceId.AUDIUS, "broken"))
+            assertThat(player.currentMediaItemIndex).isEqualTo(0)
+            assertThat(collected.filterIsInstance<PlaybackEvent.TrackFailed>()).isEmpty()
+        }
+
+    @Test
+    fun given_smartReplaceFindsNothing_when_retryFails_then_skipsAsBefore() =
+        runTest(UnconfinedTestDispatcher()) {
+            start(backgroundScope) { false }
+            val collected = mutableListOf<PlaybackEvent>()
+            backgroundScope.launch { events.events.toList(collected) }
+
+            play("broken", "good")
+            RobolectricUtil.runMainLooperUntil { collected.isNotEmpty() }
+
+            assertThat((collected.single() as PlaybackEvent.TrackFailed).skipped).isTrue()
         }
 
     @Test

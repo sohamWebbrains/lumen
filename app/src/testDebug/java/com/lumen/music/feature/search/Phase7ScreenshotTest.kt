@@ -11,6 +11,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.ui.overlay.OverlayHost
 import com.lumen.music.data.repository.GenreCatalog
+import com.lumen.music.data.repository.LiveSuggestions
 import com.lumen.music.data.repository.SearchRepository
 import com.lumen.music.data.source.MusicSourceRegistry
 import com.lumen.music.data.source.fixture.FixtureCatalog
@@ -109,6 +110,25 @@ class Phase7ScreenshotTest {
         composeRule.setContent { Shell { SearchContent(state, SearchPages(), SearchActions()) } }
 
         composeRule.onRoot().captureRoboImage(path("06-search-results"))
+    }
+
+    @Test
+    fun given_typing_when_liveSuggestionsArrive_then_matchesScreenshot() {
+        val state =
+            SearchUiState(
+                query = "midn",
+                active = true,
+                genres = genres.browseOrder,
+                suggestions =
+                    LiveSuggestions(
+                        history = listOf("Midnight Silicate"),
+                        remote = listOf("midnight", "midnight city", "midnight rain"),
+                    ),
+                suggestionsOpen = true,
+            )
+        composeRule.setContent { Shell { SearchContent(state, SearchPages(), SearchActions()) } }
+
+        composeRule.onRoot().captureRoboImage(path("46-search-suggestions"))
     }
 
     @Test

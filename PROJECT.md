@@ -51,6 +51,7 @@ A music-streaming Android app with the depth of a mainstream streaming service, 
 | D15 | Spotify | **Official Web API, import only** (public links with a client-credentials token; the user's own playlists with Authorization Code + PKCE) | Spotify tracks are matched to playable tracks from the other sources; Lumen never plays Spotify audio |
 | D16 | Last.fm | **Scrobbling and recommendations** through the official API (web auth, signed calls, offline queue) | Same features as BloomeeTunes; recommendations feed mixes, radio and Autoplay similar |
 | D17 | BloomeeTunes code | **Clean-room**: its source is used only to learn endpoint names and request shapes | BloomeeTunes is GPL-2.0; copying its code would make Lumen a derivative work |
+| D18 | YouTube audio | **NewPipeExtractor** v0.27.1 (GPL-3.0), behind Lumen's own `YouTubeExtractor` interface | Chosen at the start of Phase 11: it keeps up with YouTube's signature and `n`-parameter changes, which a home-made `/player` client would have to chase. Lumen stays a personal sideloaded app, so GPL-3.0 only matters if the APK is shared |
 
 ---
 
@@ -119,19 +120,21 @@ A music-streaming Android app with the depth of a mainstream streaming service, 
 - No API key. Clients must identify themselves with a `User-Agent` (Lumen sends `Lumen/<version> (Android; personal non-commercial music player)`). Identified clients get about 90 requests/minute per IP. Over the limit you get `429` with `Retry-After`.
 - Order used by `LyricsRepository`: the track's own source (Jamendo lyrics) → LRCLIB → none. From Phase 11: LRCLIB synced → LRCLIB search → the track's own source (Jamendo, JioSaavn or YouTube Music) → none, with a manual lyrics search and a per-track offset.
 
-### 3.4 Planned sources (Phase 11, not yet verified)
-> These come from BloomeeTunes v2.13.3 and the services' own docs. The Phase 11 spike must check each one against the live service, save scrubbed fixtures to `app/src/test/resources/api/{saavn,ytmusic,youtube,spotify,lastfm}`, and replace this note with verified facts.
+### 3.4 JioSaavn, YouTube Music, YouTube, Spotify and Last.fm (Phase 11)
+> JioSaavn and YouTube Music were checked against the live services on 2026-12-10 (scrubbed fixtures in `app/src/test/resources/api/{saavn,ytmusic}`, and `LiveApiSmokeTest` passed from this machine, outside India). Spotify and Last.fm could not be checked live because no developer keys are set; their fixtures in `api/{spotify,lastfm}` follow the official API docs.
 
-- **JioSaavn (unofficial):**
-  - `https://www.jiosaavn.com/api.php?_format=json&_marker=0&api_version=4&ctx=web6dot0&__call=<method>`, with no key.
-  - Methods: `webapi.getLaunchData` (home and charts), `search.getResults` / `getAlbumResults` / `getArtistResults` / `getPlaylistResults`, `autocomplete.get`, `content.getTopSearches`, `song.getDetails`, `content.getAlbumDetails`, `playlist.getDetails`, `webapi.get` (link tokens and artists), `search.artistOtherTopSongs`, `webradio.*` (radio), `reco.getreco` / `reco.getAlbumReco`, and `lyrics.getLyrics` (to confirm).
-  - Stream URLs come as a DES-encrypted `encrypted_media_url`. Decrypting it gives a `_96` URL, and the suffix is swapped for `_160` or `_320` by quality.
-  - Errors come back inside HTTP 200. The service may be blocked outside India.
-- **YouTube Music (unofficial):** the InnerTube API, `POST https://music.youtube.com/youtubei/v1/{search,browse,next,music/get_search_suggestions}` with the `WEB_REMIX` client context and saved `visitorData`. Browse ids: `FEmusic_home`, `FEmusic_charts`, `UC…` (artist), `MPREb_…` (album), `VL…` (playlist); radio is `next` with `RDAMVM<videoId>`.
-- **YouTube audio:** audio-only streams (Opus `251`, AAC `140`) through NewPipeExtractor or Lumen's own `/player` client (open question). URLs expire after about 6 hours and are throttled unless requested in ranges.
-- **Spotify Web API (official, import only):** `https://accounts.spotify.com/api/token`, `/v1/playlists/{id}/tracks` (pages of 100), `/v1/albums/{id}/tracks`, `/v1/tracks/{id}`, `/v1/me/playlists`. Needs the user's own Client ID; redirect URI `lumen://spotify-callback`.
-- **Last.fm API (official):** `auth.getToken` / `auth.getSession` (web auth), `track.updateNowPlaying`, `track.scrobble` (batches of up to 50), `track.getSimilar`, `artist.getSimilar`. Signed calls use an MD5 `api_sig`. Needs an API key and shared secret.
-- **LRCLIB additions:** `/api/search` for manual lyrics search and as a fallback when `/api/get` finds nothing.
+- **JioSaavn (unofficial, verified):**
+  - `GET https://www.jiosaavn.com/api.php?__call=<method>&_format=json&_marker=0&api_version=4&ctx=web6dot0`, with no key. `SaavnInterceptor` adds these, a browser `User-Agent` and the `L=<languages>` cookie (Hindi and English by default, set in Sources).
+  - Methods used: `search.getResults` / `getAlbumResults` / `getArtistResults` / `getPlaylistResults` (`q`, `p` from 1, `n`), `autocomplete.get`, `content.getTopSearches`, `content.getTrending`, `content.getCharts`, `webapi.getLaunchData` (home modules in `modules` order), `song.getDetails` (`pids`), `content.getAlbumDetails`, `playlist.getDetails`, `artist.getArtistPageDetails` (top songs, albums, singles, similar artists), `webapi.get` (link tokens), `webradio.createEntityStation` + `webradio.getSong` (radio, which needs `ctx=android`), and `lyrics.getLyrics` (plain text with `<br>`).
+  - Stream URLs: `more_info.encrypted_media_url` is DES/ECB (key `38346591`, PKCS5) over Base64. It decrypts to an `aac.saavncdn.com/..._96.mp4` URL; the suffix becomes `_160` or `_320` by quality (`320kbps: "false"` caps it at 160).
+  - Errors come inside HTTP 200 as `{"status":"failure"}` or an `error` object. A missing song returns `{"status":"failure","msg":"something went wrong"}`, and a missing album returns empty fields. Text is HTML-escaped, sometimes twice (`&amp;amp;`).
+  - Not region-blocked from this machine. A `403`/`451` or a region message turns the source off with a notice.
+- **YouTube Music (unofficial, verified):** `POST https://music.youtube.com/youtubei/v1/{search,browse,next,music/get_search_suggestions}?prettyPrint=false` with the `WEB_REMIX` client (`clientVersion 1.20261208.11.00`), `hl=en`, `gl=<country>` and the saved `visitorData` (stored from the first response). Search filters use `params` per tab. Browse ids: `FEmusic_home` (plus one continuation), `FEmusic_charts` (with `formData.selectedValues=[country]`), `UC…` artist, `MPREb_…` album, `VL…` playlist, `MPLYt_…` lyrics (from the `next` tabs). Radio is `next` with `playlistId=RDAMVM<videoId>`. Pages continue with `continuation` tokens kept per query. Results in one list item come in separate columns (title, then artist • album • duration, then plays), which the parser keeps apart.
+- **YouTube audio (verified):** **NewPipeExtractor v0.27.1** (GPL-3.0, from JitPack) resolves audio-only formats (`251` Opus about 160 kbps, `250`, `249`, `140` AAC 128 kbps). High takes the highest bitrate (Opus on a tie); Low and Normal take the lowest at 64 kbps or more. `googlevideo.com` URLs expire after about 6 hours, so a 403 resolves again; playback reads them in ranges of 10 MB or less (`ChunkedDataSource`) to avoid throttling.
+- **Spotify Web API (official, import only, from the docs):** `https://accounts.spotify.com/authorize` (PKCE S256, scopes `playlist-read-private playlist-read-collaborative`, redirect `lumen://spotify-callback`), `POST /api/token` (`authorization_code`, `refresh_token`, and `client_credentials` with Basic auth when a client secret is set), `GET /v1/me`, `/v1/me/playlists` (pages of 50), `/v1/playlists/{id}` and `/{id}/tracks` (pages of 100, following `next`, episodes skipped), `/v1/albums/{id}`, `/v1/tracks/{id}`. Up to 2,000 tracks per import.
+- **Last.fm API (official, from the docs):** web auth at `https://www.last.fm/api/auth/?api_key=&cb=lumen://lastfm-callback`, then `auth.getSession` (GET, signed). `track.updateNowPlaying` and `track.scrobble` (POST, signed, up to 50 per batch with `artist[i]`, `track[i]`, `timestamp[i]`). `artist.getSimilar` (unsigned) feeds the "Similar to" mix. `track.getSimilar` (unsigned) starts a radio for songs whose source has no radio of its own (Audius and Jamendo). `api_sig` = MD5 of the parameters sorted by name, joined as name+value, without `format` and `callback`, plus the shared secret. Errors `11`, `16` and `29` are retried; `9` (invalid session) disconnects.
+- **Scrobble rule:** a track longer than 30 s scrobbles after it has played for half its length or 4 minutes, whichever comes first; paused time doesn't count. Scrobbles queue in Room (`scrobble_queue`) and a WorkManager job sends them when online.
+- **LRCLIB additions (verified):** `/api/search?q=` (or `track_name` + `artist_name`) for the manual lyrics search and as a fallback, and `/api/get/{id}` for a chosen result.
 
 ### 3.5 Source rules
 - Every track carries its `source` and a `TrackKey` of `<source>:<rawId>` (`audius:ZRRBr6`, `jamendo:2069449`, `local:<uuid>`, `fixture:<slug>`). Keys route lookups to the right source.
@@ -295,16 +298,16 @@ The detailed screen-by-screen plan, with tasks, specs, tests and a Definition of
 
 - Modules: `:app`, `:benchmark` (startup Macrobenchmark), `:baselineprofile` (profile generator), `:detekt-rules` (custom detekt rules).
 - Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (applicationId `com.lumen.music.debug`, so it installs next to release)
-- Release APK: `app/build/outputs/apk/release/app-release.apk` (R8 + resource shrinking, about 3.0 MB with fonts, icons and brand assets; signed with the debug key for now)
+- Release APK: `app/build/outputs/apk/release/app-release.apk` (R8 + resource shrinking, about 5.7 MB since Phase 11, because NewPipeExtractor and its JavaScript engine are kept whole; signed with the debug key for now)
 - **Lumen Data** (debug builds only): a third launcher icon that loads trending tracks from each source separately and shows the Audius host, network state, Fixture mode and library counts. Its playback card plays the first Audius and first Jamendo trending track back to back ("Play Audius → Jamendo") and shows the player state, with play/pause and next. Everything is logged to Logcat under the tag `LumenData` (`adb logcat -s LumenData`).
 - **Live playback check** (opt-in, needs the internet): `./gradlew testDebugUnitTest --tests '*LivePlaybackSmokeTest' -Plumen.liveApi=true` plays a real Audius track and then a real Jamendo track through the app's data-source chain, and checks that replaying from the cache makes no network requests.
-- **Live API check** (opt-in, needs the internet): `./gradlew testDebugUnitTest --tests '*LiveApiSmokeTest' -Plumen.liveApi=true` calls the real Audius and Jamendo APIs through the app's network stack and checks that the stream URLs respond.
+- **Live API check** (opt-in, needs the internet): `./gradlew testDebugUnitTest --tests '*LiveApiSmokeTest' -Plumen.liveApi=true` calls the real Audius, Jamendo, JioSaavn and YouTube Music services through the app's network stack and checks that the stream URLs respond. Last.fm is not covered, because it needs a key.
 - Room schemas are exported to `app/schemas/` by the Room Gradle plugin. `SchemaTest` fails if the entities change without a new schema. Bump `LumenDatabase.VERSION` and add a migration test for every schema change from v2 on.
 - **Component Gallery** (debug builds only): a second launcher icon, "Lumen Gallery", shows every glass component and every M1–M14 effect. It has toggles for theme, reduce motion, dynamic color and Fixture mode, a glass intensity slider, and artwork palette chips.
 - Genre tile art (`res/drawable-nodpi/genre_*.webp`) is generated by `python3 tools/genre_art.py app/src/main/res/drawable-nodpi` (needs Pillow and NumPy).
 - Screenshot baselines live in `app/src/test/screenshots/` (`gallery/dark`, `gallery/light`, `gallery/sdk30`). After an intended visual change, re-record them with `recordRoborazziDebug`.
 - **JDK:** Temurin JDK 21.0.13.1 in `~/.local/jdk/jdk-21.0.13.1+2` (user-local, reinstalled on 2026-12-10 after the system Java was removed). The shell's `JAVA_HOME` still points to the old `/opt/jdk-21.0.13.1+2`, so run Gradle with `JAVA_HOME=$HOME/.local/jdk/jdk-21.0.13.1+2 ./gradlew …`, or update `~/.bashrc`. The foojay toolchain resolver downloads JDK 17 into `~/.gradle/jdks` for compilation. Unit tests run on Java 21 (needed by Robolectric SDK 36).
-- `BuildConfig` fields: `JAMENDO_CLIENT_ID`, `AUDIUS_APP_NAME` (from `local.properties`, or environment variables in CI), `FIXTURE_MODE_AVAILABLE` and `HTTP_BODY_LOGGING` (true in debug, false in release). Phase 11 adds `SPOTIFY_CLIENT_ID`, `LASTFM_API_KEY` and `LASTFM_SHARED_SECRET`, from the user's own Spotify and Last.fm developer accounts.
+- `BuildConfig` fields: `JAMENDO_CLIENT_ID`, `AUDIUS_APP_NAME` (from `local.properties`, or environment variables in CI), `FIXTURE_MODE_AVAILABLE` and `HTTP_BODY_LOGGING` (true in debug, false in release). Phase 11 adds `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `LASTFM_API_KEY` and `LASTFM_SHARED_SECRET`, from the user's own Spotify and Last.fm developer accounts; without them those features show "Not set up in this build". `SPOTIFY_CLIENT_SECRET` is optional (it only lets public links import without connecting an account). Anything in `BuildConfig` can be read out of the APK, so leave the secrets empty in any build that is shared.
 - Comments are banned in code: `./gradlew detekt` fails on any `//`, `/* */` or KDoc comment (`lumen:NoComments`).
 - Secrets go in `local.properties` (git-ignored) and are exposed through `BuildConfig`. Never commit them. It already holds `sdk.dir`, `JAMENDO_CLIENT_ID`, `JAMENDO_CLIENT_SECRET` and `AUDIUS_APP_NAME=Lumen`. The client secret is only for Jamendo OAuth (write actions), which the app doesn't use, so it is never compiled into the app.
 - Jamendo `client_id` verified against `GET /v3.0/tracks` on 2026-12-09 (status `success`).
@@ -327,7 +330,7 @@ The detailed screen-by-screen plan, with tasks, specs, tests and a Definition of
 - [ ] JioSaavn and YouTube Music are labelled in About as unofficial sources not affiliated with Lumen (Phase 11)
 - [ ] Lumen is never published to the Play Store or any app store while the unofficial sources are in it (D14)
 - [ ] No code copied from BloomeeTunes (D17)
-- [ ] If NewPipeExtractor is used, any shared APK meets GPL-3.0 (source made available)
+- [ ] NewPipeExtractor (GPL-3.0) is used for YouTube audio (D18): any APK shared with someone else must come with Lumen's source under GPL-3.0
 - [ ] Spotify and Last.fm keys and tokens are never committed, logged or written to Room
 
 ---
@@ -335,7 +338,8 @@ The detailed screen-by-screen plan, with tasks, specs, tests and a Definition of
 ## 10. Open Questions
 
 - Will user accounts or cloud sync ever be needed?
-- YouTube audio: NewPipeExtractor (GPL-3.0, sturdier) or Lumen's own `/player` client (no licence impact, breaks more often)? Decide at the start of Phase 11.
+- ~~YouTube audio: NewPipeExtractor or Lumen's own `/player` client?~~ Decided 2026-12-10: NewPipeExtractor (D18).
+- Spotify and Last.fm have not been tried against the live services yet: they need the user's own developer keys in `local.properties`.
 
 ---
 

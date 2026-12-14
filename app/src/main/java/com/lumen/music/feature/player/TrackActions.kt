@@ -1,13 +1,20 @@
 package com.lumen.music.feature.player
 
 import com.lumen.music.data.repository.LibraryRepository
+import com.lumen.music.data.repository.catching
 import com.lumen.music.di.ApplicationScope
 import com.lumen.music.domain.model.Track
+import com.lumen.music.domain.usecase.TrackRadio
+import com.lumen.music.playback.PlaybackContext
 import com.lumen.music.playback.PlayerController
+import com.lumen.music.playback.SmartReplaceResolver
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 interface TrackActions {
@@ -22,6 +29,15 @@ interface TrackActions {
     fun hide(track: Track)
 
     fun unhide(track: Track)
+
+    fun startRadio(
+        track: Track,
+        onResult: (Boolean) -> Unit,
+    ) = onResult(false)
+
+    fun hasAlias(track: Track): Flow<Boolean> = flowOf(false)
+
+    fun resetSource(track: Track) = Unit
 
     companion object {
         val Inert: TrackActions =
@@ -47,7 +63,30 @@ class TrackActionsHandler
         private val library: LibraryRepository,
         private val player: PlayerController,
         @ApplicationScope private val scope: CoroutineScope,
+        private val trackRadio: TrackRadio,
+        private val smartReplace: SmartReplaceResolver,
     ) : TrackActions {
+        override fun startRadio(
+            track: Track,
+            onResult: (Boolean) -> Unit,
+        ) {
+            scope.launch {
+                val radio = trackRadio.from(track)
+                withContext(Dispatchers.Main) {
+                    if (radio.isNotEmpty()) {
+                        player.play(listOf(track) + radio, 0, PlaybackContext(PlaybackContext.TYPE_RADIO, track.key.value, track.title))
+                    }
+                    onResult(radio.isNotEmpty())
+                }
+            }
+        }
+
+        override fun hasAlias(track: Track): Flow<Boolean> = smartReplace.observeAlias(track.key).map { it != null }
+
+        override fun resetSource(track: Track) {
+            scope.launch { smartReplace.reset(track.key) }
+        }
+
         override fun isLiked(track: Track): Flow<Boolean> = library.isLiked(track.key)
 
         override fun toggleLike(track: Track) {

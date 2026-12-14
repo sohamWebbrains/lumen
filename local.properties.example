@@ -1,0 +1,8 @@
+sdk.dir=/home/you/Android/Sdk
+JAMENDO_CLIENT_ID=your-jamendo-client-id
+JAMENDO_CLIENT_SECRET=your-jamendo-client-secret
+AUDIUS_APP_NAME=Lumen
+SPOTIFY_CLIENT_ID=your-spotify-app-client-id
+SPOTIFY_CLIENT_SECRET=
+LASTFM_API_KEY=your-lastfm-api-key
+LASTFM_SHARED_SECRET=your-lastfm-shared-secret

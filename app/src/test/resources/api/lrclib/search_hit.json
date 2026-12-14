@@ -1,0 +1,22 @@
+[
+  {
+    "id": 2002,
+    "trackName": "Apricot Receiver (Live)",
+    "artistName": "Somebody Else",
+    "albumName": "Live Tapes",
+    "duration": 260.0,
+    "instrumental": false,
+    "plainLyrics": "wrong one",
+    "syncedLyrics": "[00:01.00] wrong one"
+  },
+  {
+    "id": 2001,
+    "trackName": "Apricot Receiver",
+    "artistName": "Iona Veyl",
+    "albumName": "Afterglow Index",
+    "duration": 201.0,
+    "instrumental": false,
+    "plainLyrics": "Static on the window",
+    "syncedLyrics": "[00:06.21] Static on the window\n[00:11.89] Amber on the line"
+  }
+]

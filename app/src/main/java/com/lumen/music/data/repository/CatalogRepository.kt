@@ -6,8 +6,10 @@ import com.lumen.music.data.local.db.toDomain
 import com.lumen.music.data.local.db.toEntity
 import com.lumen.music.data.network.ConnectivityObserver
 import com.lumen.music.data.network.OfflineException
+import com.lumen.music.data.network.SourceDisabledException
 import com.lumen.music.data.source.MusicSource
 import com.lumen.music.data.source.MusicSourceRegistry
+import com.lumen.music.data.source.SourceHealth
 import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Artist
 import com.lumen.music.domain.model.ArtistRef
@@ -16,7 +18,9 @@ import com.lumen.music.domain.model.AudioQuality
 import com.lumen.music.domain.model.CatalogResult
 import com.lumen.music.domain.model.ContentKey
 import com.lumen.music.domain.model.Genre
+import com.lumen.music.domain.model.HomeShelf
 import com.lumen.music.domain.model.Playlist
+import com.lumen.music.domain.model.SourceFailure
 import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.Track
 import com.lumen.music.domain.model.TrackKey
@@ -33,6 +37,7 @@ class CatalogRepository(
     private val hiddenTrackDao: HiddenTrackDao,
     private val connectivity: ConnectivityObserver,
     private val clock: Clock,
+    private val health: SourceHealth? = null,
 ) {
     suspend fun trending(page: Int = 0): CatalogResult<Track> = mergeTracks { trending(page) }
 
@@ -115,9 +120,56 @@ class CatalogRepository(
         quality: AudioQuality,
     ): String? {
         val source = registry.forKey(key.value) ?: return null
+        if (!registry.isEnabled(source.id)) throw SourceDisabledException(source.id)
         val track = trackDao.get(key.value)?.toDomain() ?: placeholder(key)
-        return source.streamUri(track, quality)
+        return tracked(source) { source.streamUri(track, quality) }
     }
+
+    fun isEnabled(source: SourceId): Boolean = registry.isEnabled(source)
+
+    fun enabledSources(): List<SourceId> = registry.active().map { it.id }
+
+    suspend fun homeShelves(): CatalogResult<HomeShelf> = merge { it.homeFeed() }
+
+    suspend fun charts(
+        source: SourceId,
+        region: String,
+    ): List<Playlist> {
+        val target = registry.active().firstOrNull { it.id == source } ?: return emptyList()
+        if (!connectivity.isOnline.value) throw OfflineException()
+        return tracked(target) { target.charts(region) }
+    }
+
+    suspend fun radio(seed: Track): List<Track> {
+        if (!connectivity.isOnline.value) return emptyList()
+        val source = registry.forKey(seed.key.value)?.takeIf { registry.isEnabled(it.id) } ?: return emptyList()
+        val tracks = catching { tracked(source) { source.radio(seed) } }.getOrDefault(emptyList())
+        return dedupTracks(tracks).filterNot { it.key == seed.key }.filterHiddenList()
+    }
+
+    fun canImport(url: String): Boolean = registry.importerFor(url) != null
+
+    suspend fun importPlaylist(url: String): Playlist? {
+        if (!connectivity.isOnline.value) throw OfflineException()
+        val source = registry.importerFor(url) ?: return null
+        return tracked(source) { source.importPlaylist(url) }?.also { remember(it.tracks) }
+    }
+
+    suspend fun searchTracks(
+        query: String,
+        sources: List<SourceId>,
+    ): List<Track> {
+        if (!connectivity.isOnline.value) return emptyList()
+        val targets = registry.active().filter { it.id in sources }
+        return coroutineScope {
+            targets
+                .map { source ->
+                    async { catching { tracked(source) { source.search(query, 0) } }.getOrDefault(emptyList()) }
+                }.awaitAll()
+        }.flatten()
+    }
+
+    suspend fun withoutHidden(tracks: List<Track>): List<Track> = tracks.filterHiddenList()
 
     suspend fun remember(tracks: List<Track>) {
         if (tracks.isEmpty()) return
@@ -135,11 +187,26 @@ class CatalogRepository(
         val sources = registry.active()
         val outcomes =
             coroutineScope {
-                sources.map { source -> async { source.id to catching { block(source) } } }.awaitAll()
+                sources.map { source -> async { source.id to catching { tracked(source) { block(source) } } } }.awaitAll()
             }
         val failed = outcomes.filter { it.second.isFailure }.map { it.first }.toSet()
+        val failures =
+            outcomes
+                .mapNotNull { (id, result) -> result.exceptionOrNull()?.let { id to (SourceHealth.classify(it) ?: SourceFailure.Network) } }
+                .toMap()
         val items = outcomes.flatMap { it.second.getOrDefault(emptyList()) }
-        return CatalogResult(items = items, failedSources = failed)
+        return CatalogResult(items = items, failedSources = failed, failures = failures)
+    }
+
+    private suspend fun <T> tracked(
+        source: MusicSource,
+        block: suspend () -> T,
+    ): T {
+        val outcome = catching { block() }
+        outcome
+            .onSuccess { health?.reportSuccess(source.id) }
+            .onFailure { health?.reportFailure(source.id, it) }
+        return outcome.getOrThrow()
     }
 
     private suspend fun <T> single(
@@ -148,7 +215,7 @@ class CatalogRepository(
     ): T? {
         if (!connectivity.isOnline.value) throw OfflineException()
         val source = registry.forKey(key) ?: return null
-        return source.block(ContentKey.rawIdOf(key))
+        return tracked(source) { source.block(ContentKey.rawIdOf(key)) }
     }
 
     private suspend fun <T> singleList(
@@ -157,7 +224,7 @@ class CatalogRepository(
     ): CatalogResult<T> {
         if (!connectivity.isOnline.value) return CatalogResult.offline()
         val source = registry.forKey(key) ?: return CatalogResult(emptyList())
-        val outcome = catching { source.block(ContentKey.rawIdOf(key)) }
+        val outcome = catching { tracked(source) { source.block(ContentKey.rawIdOf(key)) } }
         return CatalogResult(
             items = outcome.getOrDefault(emptyList()),
             failedSources = if (outcome.isFailure) setOf(ContentKey.sourceOf(key) ?: SourceId.LOCAL) else emptySet(),
@@ -167,6 +234,11 @@ class CatalogRepository(
     private suspend fun CatalogResult<Track>.filterHidden(): CatalogResult<Track> {
         val hidden = hiddenTrackDao.keys().toSet()
         return if (hidden.isEmpty()) this else copy(items = items.filterNot { it.key.value in hidden })
+    }
+
+    private suspend fun List<Track>.filterHiddenList(): List<Track> {
+        val hidden = hiddenTrackDao.keys().toSet()
+        return if (hidden.isEmpty()) this else filterNot { it.key.value in hidden }
     }
 
     private fun placeholder(key: TrackKey): Track =

@@ -7,8 +7,10 @@ import com.lumen.music.data.local.CoverFiles
 import com.lumen.music.data.local.DeveloperSettings
 import com.lumen.music.data.local.PlaylistCoverStore
 import com.lumen.music.data.local.db.LumenDatabase
+import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.network.ConnectivityObserver
 import com.lumen.music.data.repository.CatalogRepository
+import com.lumen.music.data.repository.ChartsRepository
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryItemsRepository
 import com.lumen.music.data.repository.LibraryRepository
@@ -18,19 +20,31 @@ import com.lumen.music.data.repository.SavedCollectionRepository
 import com.lumen.music.data.repository.SearchRepository
 import com.lumen.music.data.source.MusicSource
 import com.lumen.music.data.source.MusicSourceRegistry
+import com.lumen.music.data.source.SourceHealth
+import com.lumen.music.data.source.SourcePreferences
 import com.lumen.music.data.source.audius.AudiusApi
 import com.lumen.music.data.source.audius.AudiusHostProvider
 import com.lumen.music.data.source.audius.AudiusMusicSource
 import com.lumen.music.data.source.jamendo.JamendoApi
 import com.lumen.music.data.source.jamendo.JamendoMusicSource
 import com.lumen.music.data.source.lrclib.LrclibLyricsProvider
+import com.lumen.music.data.source.saavn.SaavnApi
+import com.lumen.music.data.source.saavn.SaavnMusicSource
+import com.lumen.music.data.source.youtube.YouTubeExtractor
+import com.lumen.music.data.source.youtube.YouTubeStreamResolver
+import com.lumen.music.data.source.ytmusic.InnerTubeClient
+import com.lumen.music.data.source.ytmusic.YtMusicMusicSource
+import com.lumen.music.domain.model.SourceId
+import com.lumen.music.domain.usecase.TrackMatcher
 import dagger.BindsOptionalOf
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import java.time.Clock
 import java.util.Optional
 import javax.inject.Singleton
@@ -45,6 +59,7 @@ interface OptionalSourceModule {
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("TooManyFunctions")
 object DataModule {
     @Provides
     @Singleton
@@ -69,16 +84,53 @@ object DataModule {
 
     @Provides
     @Singleton
+    fun provideSourcePreferences(
+        preferences: UserPreferencesRepository,
+        @ApplicationScope scope: CoroutineScope,
+    ): SourcePreferences = SourcePreferences(preferences, scope, runBlocking { preferences.current() })
+
+    @Provides
+    @Singleton
+    fun provideSourceHealth(clock: Clock): SourceHealth = SourceHealth(clock)
+
+    @Provides
+    @Singleton
+    fun provideSaavnSource(api: SaavnApi): SaavnMusicSource = SaavnMusicSource(api)
+
+    @Provides
+    @Singleton
+    fun provideYouTubeStreamResolver(extractor: YouTubeExtractor): YouTubeStreamResolver = YouTubeStreamResolver(extractor)
+
+    @Provides
+    @Singleton
+    fun provideYtMusicSource(
+        client: InnerTubeClient,
+        streams: YouTubeStreamResolver,
+        sourcePreferences: SourcePreferences,
+    ): YtMusicMusicSource =
+        YtMusicMusicSource(
+            client = client,
+            streams = streams,
+            includeMusicVideos = { sourcePreferences.includeMusicVideos },
+            country = { sourcePreferences.ytCountry() },
+        )
+
+    @Provides
+    @Singleton
     fun provideRegistry(
         audius: AudiusMusicSource,
         jamendo: JamendoMusicSource,
+        saavn: SaavnMusicSource,
+        ytMusic: YtMusicMusicSource,
         @FixtureSource fixture: Optional<MusicSource>,
         developerSettings: DeveloperSettings,
+        sourcePreferences: SourcePreferences,
     ): MusicSourceRegistry =
         MusicSourceRegistry(
-            remoteSources = listOf(audius, jamendo),
+            remoteSources = listOf(audius, jamendo, saavn, ytMusic),
             fixtureSource = fixture.orElse(null)?.takeIf { BuildConfig.FIXTURE_MODE_AVAILABLE },
             fixtureMode = developerSettings.fixtureMode,
+            config = sourcePreferences.config,
         )
 
     @Provides
@@ -88,7 +140,28 @@ object DataModule {
         database: LumenDatabase,
         connectivity: ConnectivityObserver,
         clock: Clock,
-    ): CatalogRepository = CatalogRepository(registry, database.trackDao(), database.hiddenTrackDao(), connectivity, clock)
+        health: SourceHealth,
+    ): CatalogRepository = CatalogRepository(registry, database.trackDao(), database.hiddenTrackDao(), connectivity, clock, health)
+
+    @Provides
+    @Singleton
+    fun provideChartsRepository(
+        catalog: CatalogRepository,
+        database: LumenDatabase,
+        clock: Clock,
+        sourcePreferences: SourcePreferences,
+    ): ChartsRepository = ChartsRepository(catalog, database.chartCacheDao(), clock) { sourcePreferences.ytCountry() }
+
+    @Provides
+    @Singleton
+    fun provideTrackMatcher(
+        catalog: CatalogRepository,
+        sourcePreferences: SourcePreferences,
+    ): TrackMatcher =
+        TrackMatcher(
+            search = catalog::searchTracks,
+            sources = { sourcePreferences.config.value.order(SourceId.Remote) { it } },
+        )
 
     @Provides
     @Singleton
@@ -97,7 +170,9 @@ object DataModule {
         database: LumenDatabase,
         connectivity: ConnectivityObserver,
         clock: Clock,
-    ): SearchRepository = SearchRepository(registry, database.searchHistoryDao(), connectivity, clock)
+        sourcePreferences: SourcePreferences,
+    ): SearchRepository =
+        SearchRepository(registry, database.searchHistoryDao(), connectivity, clock) { sourcePreferences.defaultSearchSource }
 
     @Provides
     @Singleton
@@ -127,7 +202,8 @@ object DataModule {
         registry: MusicSourceRegistry,
         lrclib: LrclibLyricsProvider,
         connectivity: ConnectivityObserver,
-    ): LyricsRepository = LyricsRepository(registry, lrclib, connectivity)
+        database: LumenDatabase,
+    ): LyricsRepository = LyricsRepository(registry, lrclib, connectivity, database.lyricsOverrideDao())
 
     @Provides
     @Singleton
@@ -161,4 +237,19 @@ object DataModule {
 
     @Provides
     fun provideDownloadMetaDao(database: LumenDatabase) = database.downloadMetaDao()
+
+    @Provides
+    fun provideScrobbleDao(database: LumenDatabase) = database.scrobbleDao()
+
+    @Provides
+    fun provideTrackAliasDao(database: LumenDatabase) = database.trackAliasDao()
+
+    @Provides
+    fun provideLyricsOverrideDao(database: LumenDatabase) = database.lyricsOverrideDao()
+
+    @Provides
+    fun provideChartCacheDao(database: LumenDatabase) = database.chartCacheDao()
+
+    @Provides
+    fun provideImportJobDao(database: LumenDatabase) = database.importJobDao()
 }

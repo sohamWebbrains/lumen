@@ -18,4 +18,6 @@ object SearchTags {
     const val OFFLINE = "search_offline"
     const val ERROR = "search_error"
     const val RESULTS = "search_results"
+    const val SUGGESTIONS = "search_suggestions"
+    const val LIVE_SUGGESTION = "search_live_suggestion_"
 }

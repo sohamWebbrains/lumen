@@ -18,6 +18,7 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.lumen.music.MainActivity
+import com.lumen.music.data.account.lastfm.ScrobbleTracker
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
@@ -58,6 +59,10 @@ class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var resolver: CatalogStreamResolver
 
+    @Inject lateinit var smartReplace: SmartReplaceResolver
+
+    @Inject lateinit var scrobbler: ScrobbleTracker
+
     @Inject lateinit var clock: Clock
 
     @Inject lateinit var sleepTimer: SleepTimer
@@ -80,7 +85,15 @@ class PlaybackService : MediaLibraryService() {
         super.onCreate()
         tracker = PlaybackHistoryTracker(clock)
         player = playerFactory.create()
-        player.addListener(PlaybackErrorRecovery(player, { resolver.invalidate(it) }, events))
+        player.addListener(
+            PlaybackErrorRecovery(
+                player = player,
+                invalidate = { resolver.invalidate(it) },
+                events = events,
+                scope = scope,
+                replace = { key -> smartReplace.replace(key) != null },
+            ),
+        )
         player.addListener(sessionListener)
         session =
             MediaLibrarySession
@@ -107,6 +120,8 @@ class PlaybackService : MediaLibraryService() {
         audioOutputs.detach(routeTarget)
         saveQueue()
         recordFinished(tracker.finish())
+        scrobbler.onPlayingChanged(false)
+        appScope.launch { scrobbler.finish() }
         session?.release()
         session = null
         player.release()
@@ -128,15 +143,21 @@ class PlaybackService : MediaLibraryService() {
                 )
                 currentKey.value = mediaItem?.mediaId
                 saveQueue()
+                val next = MediaItemFactory.track(mediaItem)
+                val playing = player.isPlaying || player.playWhenReady
+                scope.launch { scrobbler.onTrackChanged(next, playing) }
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                scrobbler.onPlayingChanged(isPlaying)
+                if (!isPlaying) scope.launch { scrobbler.checkpoint() }
                 tracker.onPlayingChanged(isPlaying)
                 if (!isPlaying) saveQueue()
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED) {
+                    scope.launch { scrobbler.finish() }
                     tracker.onReachedEnd()
                     recordFinished(tracker.finish())
                 }

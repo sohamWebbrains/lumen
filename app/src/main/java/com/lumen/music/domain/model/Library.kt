@@ -51,6 +51,7 @@ data class CatalogResult<T>(
     val items: List<T>,
     val failedSources: Set<SourceId> = emptySet(),
     val offline: Boolean = false,
+    val failures: Map<SourceId, SourceFailure> = emptyMap(),
 ) {
     val isComplete: Boolean get() = failedSources.isEmpty() && !offline
 

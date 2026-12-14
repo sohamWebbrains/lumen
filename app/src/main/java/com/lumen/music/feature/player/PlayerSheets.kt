@@ -80,6 +80,7 @@ private class OptionContext(
     val icons: ToastIcons,
     val showAlbum: Boolean,
     val showArtist: Boolean,
+    val aliased: Boolean = false,
 )
 
 @Stable
@@ -93,7 +94,43 @@ class PlayerSheets(
     private val onOpen: (ContentTarget) -> Unit = {},
     private val playlists: PlaylistActions = PlaylistActions.Inert,
     private val scope: CoroutineScope = MainScope(),
+    private val lyrics: LyricsTools = LyricsTools.Inert,
 ) {
+    fun lyricsOptions(
+        track: Track,
+        synced: Boolean,
+    ) {
+        overlays.showSheet { sheet ->
+            LyricsOptionsSheet(
+                track = track,
+                tools = lyrics,
+                synced = synced,
+                onSearch = {
+                    sheet.dismiss()
+                    lyricsSearch(track)
+                },
+                onMore = {
+                    sheet.dismiss()
+                    trackOptions(track)
+                },
+            )
+        }
+    }
+
+    fun lyricsSearch(track: Track) {
+        overlays.showSheet { sheet ->
+            LyricsSearchSheet(
+                track = track,
+                tools = lyrics,
+                onChosen = { candidate ->
+                    sheet.dismiss()
+                    lyrics.choose(track, candidate.id)
+                    overlays.showToast(text(R.string.lyrics_chosen))
+                },
+            )
+        }
+    }
+
     fun trackOptions(
         track: Track,
         showAlbum: Boolean = true,
@@ -103,10 +140,12 @@ class PlayerSheets(
             val icons = rememberToastIcons()
             val likedFlow = remember(track.key) { actions.isLiked(track) }
             val liked by likedFlow.collectAsState(initial = false)
+            val aliasFlow = remember(track.key) { actions.hasAlias(track) }
+            val aliased by aliasFlow.collectAsState(initial = false)
             TrackOptionsSheet(
                 track = track,
                 liked = liked,
-                handlers = optionHandlers(OptionContext(track, liked, icons, showAlbum, showArtist), scope::dismiss),
+                handlers = optionHandlers(OptionContext(track, liked, icons, showAlbum, showArtist, aliased), scope::dismiss),
             )
         }
     }
@@ -148,6 +187,21 @@ class PlayerSheets(
             onDownload = act { overlays.showToast(text(R.string.detail_download_later), option.icons.download) },
             onCredits = act { credits(track) },
             onSleepTimer = act { sleepTimer() },
+            onStartRadio =
+                act {
+                    actions.startRadio(track) { started ->
+                        overlays.showToast(text(if (started) R.string.track_options_radio_started else R.string.track_options_radio_failed))
+                    }
+                },
+            onResetSource =
+                if (option.aliased) {
+                    act {
+                        actions.resetSource(track)
+                        overlays.showToast(text(R.string.track_options_source_reset))
+                    }
+                } else {
+                    null
+                },
             onHide =
                 act {
                     actions.hide(track)

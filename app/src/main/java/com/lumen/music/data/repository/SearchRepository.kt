@@ -11,6 +11,7 @@ import com.lumen.music.data.source.MusicSourceRegistry
 import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Artist
 import com.lumen.music.domain.model.Playlist
+import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.Track
 import com.lumen.music.domain.search.SearchRanking
 import com.lumen.music.domain.search.TopSearchResults
@@ -30,12 +31,27 @@ enum class SearchTab {
     Playlists,
 }
 
+data class LiveSuggestions(
+    val history: List<String> = emptyList(),
+    val remote: List<String> = emptyList(),
+) {
+    val isEmpty: Boolean get() = history.isEmpty() && remote.isEmpty()
+}
+
+@Suppress("TooManyFunctions")
 class SearchRepository(
     private val registry: MusicSourceRegistry,
     private val historyDao: SearchHistoryDao,
     private val connectivity: ConnectivityObserver,
     private val clock: Clock,
+    private val scope: () -> SourceId? = { null },
 ) {
+    private fun searchSources(): List<MusicSource> {
+        val active = registry.active()
+        val only = scope() ?: return active
+        return active.filter { it.id == only }.ifEmpty { active }
+    }
+
     fun songs(query: String): Flow<PagingData<Track>> = pager(query, { it.key.value }) { page -> search(query, page) }
 
     fun artists(query: String): Flow<PagingData<Artist>> = pager(query, { it.key }) { page -> searchArtists(query, page) }
@@ -49,7 +65,7 @@ class SearchRepository(
         fetch: suspend MusicSource.(page: Int) -> List<T>,
     ): InterleavedPagingSource<T> =
         InterleavedPagingSource(
-            sources = registry.active(),
+            sources = searchSources(),
             isOnline = { connectivity.isOnline.value },
             identity = identity,
             fetch = fetch,
@@ -59,7 +75,7 @@ class SearchRepository(
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return TopSearchResults(trimmed)
         if (!connectivity.isOnline.value) return TopSearchResults(trimmed, offline = true)
-        val sources = registry.active()
+        val sources = searchSources()
         val outcomes = coroutineScope { sources.map { source -> async { source.id to source.firstPages(trimmed) } }.awaitAll() }
         val answered = outcomes.filter { (_, pages) -> !pages.allFailed }.map { it.second }
         val failed = outcomes.filter { (_, pages) -> pages.anyFailed }.map { it.first }.toSet()
@@ -72,6 +88,34 @@ class SearchRepository(
                 playlists = InterleavedPagingSource.interleave(answered.map { it.playlists }).distinctBy { it.key },
             )
         return ranked.copy(failedSources = failed, allFailed = answered.isEmpty() && sources.isNotEmpty())
+    }
+
+    suspend fun suggestions(
+        query: String,
+        history: List<String>,
+    ): LiveSuggestions {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return LiveSuggestions()
+        val needle = TextNormalizer.normalize(trimmed)
+        val past =
+            history
+                .filter { TextNormalizer.normalize(it).let { past -> past != needle && past.contains(needle) } }
+                .take(HISTORY_SUGGESTIONS)
+        if (!connectivity.isOnline.value) return LiveSuggestions(past)
+        val lists =
+            coroutineScope {
+                searchSources()
+                    .map { source ->
+                        async { catching { source.searchSuggestions(trimmed) }.getOrDefault(emptyList()) }
+                    }.awaitAll()
+            }
+        val seen = (past + trimmed).map(TextNormalizer::normalize).toMutableSet()
+        val remote =
+            InterleavedPagingSource
+                .interleave(lists)
+                .filter { it.isNotBlank() && seen.add(TextNormalizer.normalize(it)) }
+                .take(REMOTE_SUGGESTIONS)
+        return LiveSuggestions(past, remote)
     }
 
     fun recentQueries(limit: Int = HISTORY_LIMIT): Flow<List<String>> =
@@ -103,6 +147,8 @@ class SearchRepository(
     }
 
     companion object {
+        const val HISTORY_SUGGESTIONS = 3
+        const val REMOTE_SUGGESTIONS = 6
         const val HISTORY_LIMIT = 8
         const val MIN_QUERY = 2
         const val HISTORY_KEEP = 50

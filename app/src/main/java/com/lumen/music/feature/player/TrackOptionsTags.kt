@@ -15,6 +15,8 @@ object TrackOptionsTags {
     const val CREDITS = "track_options_credits"
     const val SLEEP_TIMER = "track_options_sleep_timer"
     const val HIDE = "track_options_hide"
+    const val START_RADIO = "track_options_start_radio"
+    const val RESET_SOURCE = "track_options_reset_source"
 }
 
 @Immutable
@@ -30,4 +32,6 @@ data class TrackOptionHandlers(
     val onCredits: () -> Unit = {},
     val onSleepTimer: () -> Unit = {},
     val onHide: () -> Unit = {},
+    val onStartRadio: () -> Unit = {},
+    val onResetSource: (() -> Unit)? = null,
 )

@@ -1,5 +1,6 @@
 package com.lumen.music.datainspector
 
+import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,7 @@ import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.source.MusicSource
 import com.lumen.music.data.source.MusicSourceRegistry
+import com.lumen.music.data.source.SourceHealth
 import com.lumen.music.data.source.audius.AudiusHostProvider
 import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.Track
@@ -33,6 +35,15 @@ data class SourceSection(
     val error: String? = null,
 )
 
+data class SourceProbe(
+    val source: SourceId,
+    val ok: Boolean,
+    val millis: Long,
+    val results: Int,
+    val enabled: Boolean,
+    val message: String?,
+)
+
 data class DataInspectorState(
     val loading: Boolean = true,
     val online: Boolean = false,
@@ -44,6 +55,8 @@ data class DataInspectorState(
     val recentCount: Int = 0,
     val followCount: Int = 0,
     val lastPlaybackEvent: String? = null,
+    val probing: Boolean = false,
+    val probes: List<SourceProbe> = emptyList(),
 ) {
     val backToBackTracks: List<Track>
         get() =
@@ -60,6 +73,7 @@ class DataInspectorViewModel
         private val registry: MusicSourceRegistry,
         private val hostProvider: AudiusHostProvider,
         private val connectivity: ConnectivityObserver,
+        private val health: SourceHealth,
         library: LibraryRepository,
         history: HistoryRepository,
         private val player: PlayerController,
@@ -74,6 +88,7 @@ class DataInspectorViewModel
                     val message =
                         when (event) {
                             is PlaybackEvent.TrackFailed -> "${event.message}: ${event.title}" + if (event.skipped) " (skipped)" else ""
+                            is PlaybackEvent.PlayedInstead -> "${event.message}: ${event.title}"
                         }
                     Log.w(TAG, message)
                     mutableState.update { it.copy(lastPlaybackEvent = message) }
@@ -121,6 +136,37 @@ class DataInspectorViewModel
             }
         }
 
+        fun probeSources() {
+            viewModelScope.launch {
+                mutableState.update { it.copy(probing = true) }
+                val probes = registry.all().map { source -> async { probe(source) } }.awaitAll()
+                probes.forEach {
+                    Log.i(
+                        TAG,
+                        "Probe ${it.source.displayName}: ok=${it.ok} ${it.millis}ms results=${it.results} ${it.message.orEmpty()}",
+                    )
+                }
+                mutableState.update { it.copy(probing = false, probes = probes) }
+            }
+        }
+
+        @Suppress("TooGenericExceptionCaught")
+        private suspend fun probe(source: MusicSource): SourceProbe {
+            val started = SystemClock.elapsedRealtime()
+            val enabled = registry.isEnabled(source.id)
+            return try {
+                val results = source.search(PROBE_QUERY, 0).size
+                health.reportSuccess(source.id)
+                SourceProbe(source.id, true, SystemClock.elapsedRealtime() - started, results, enabled, null)
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (error: Exception) {
+                val failure = health.reportFailure(source.id, error)
+                val message = listOfNotNull(failure?.name, error.message ?: error::class.java.simpleName).joinToString(": ")
+                SourceProbe(source.id, false, SystemClock.elapsedRealtime() - started, 0, enabled, message)
+            }
+        }
+
         fun playBackToBack() {
             val tracks = mutableState.value.backToBackTracks
             Log.i(TAG, "Back-to-back: ${tracks.joinToString { "${it.title} [${it.key}]" }}")
@@ -149,5 +195,6 @@ class DataInspectorViewModel
             const val TAG = "LumenData"
             const val TRACKS_PER_SOURCE = 10
             const val RECENT_LIMIT = 50
+            const val PROBE_QUERY = "love"
         }
     }

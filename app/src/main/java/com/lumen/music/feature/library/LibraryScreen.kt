@@ -72,10 +72,14 @@ import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.rememberHaptics
 import com.lumen.music.core.motion.staggeredBubbleIn
 import com.lumen.music.core.ui.overlay.LocalOverlayController
+import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.domain.model.LibraryFilter
 import com.lumen.music.domain.model.LibraryItem
 import com.lumen.music.domain.model.LibraryItemKind
 import com.lumen.music.domain.model.LibrarySort
+import com.lumen.music.feature.importer.ImportViewModel
+import com.lumen.music.feature.importer.showCreateChoice
+import com.lumen.music.feature.importer.showImport
 import com.lumen.music.feature.shell.LocalBottomChromePadding
 import com.lumen.music.feature.shell.LumenRootTags
 import com.lumen.music.navigation.ContentTarget
@@ -88,7 +92,9 @@ fun LibraryScreen(
     onProfile: () -> Unit,
     onFindMusic: () -> Unit,
     modifier: Modifier = Modifier,
+    onSourceSettings: () -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel(),
+    importViewModel: ImportViewModel? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays = LocalOverlayController.current
@@ -101,8 +107,24 @@ fun LibraryScreen(
             onSearch = viewModel::setSearching,
             onQuery = viewModel::setQuery,
             onCreate = {
-                overlays.showCreatePlaylist { name ->
-                    viewModel.createPlaylist(name) { key -> onOpen(ContentTarget.Playlist(key)) }
+                val createNew = {
+                    overlays.showCreatePlaylist { name ->
+                        viewModel.createPlaylist(name) { key -> onOpen(ContentTarget.Playlist(key)) }
+                    }
+                }
+                if (importViewModel == null) {
+                    createNew()
+                } else {
+                    overlays.showCreateChoice(
+                        onNew = { createNew() },
+                        onImport = {
+                            overlays.showImport(
+                                viewModel = importViewModel,
+                                onOpenPlaylist = { id -> onOpen(ContentTarget.Playlist(LibraryRepository.localKey(id))) },
+                                onSettings = onSourceSettings,
+                            )
+                        },
+                    )
                 }
             },
             onProfile = onProfile,

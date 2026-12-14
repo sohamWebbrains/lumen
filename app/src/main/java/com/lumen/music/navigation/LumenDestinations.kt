@@ -66,6 +66,9 @@ data class EditPlaylistRoute(
 @Serializable
 data object DownloadsRoute
 
+@Serializable
+data object SourcesSettingsRoute
+
 enum class TopLevelDestination(
     val route: Any,
     val routeClass: KClass<*>,
@@ -92,6 +95,7 @@ private val TabOwnedRoutes: Map<KClass<*>, TopLevelDestination> =
         GenreRoute::class to TopLevelDestination.Search,
         LikedRoute::class to TopLevelDestination.Library,
         DownloadsRoute::class to TopLevelDestination.Library,
+        SourcesSettingsRoute::class to TopLevelDestination.Library,
     )
 
 fun NavDestination?.topLevelDestination(): TopLevelDestination? {

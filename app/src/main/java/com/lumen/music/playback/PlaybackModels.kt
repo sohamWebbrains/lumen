@@ -34,6 +34,7 @@ data class PlaybackContext(
         const val TYPE_NEW_RELEASES = "new releases"
         const val TYPE_LIKED = "liked"
         const val TYPE_DEBUG = "debug"
+        const val TYPE_RADIO = "radio"
     }
 }
 
@@ -83,6 +84,13 @@ sealed interface PlaybackEvent {
         val skipped: Boolean,
     ) : PlaybackEvent {
         val message: String get() = "Couldn't play this track"
+    }
+
+    data class PlayedInstead(
+        val title: String,
+        val sourceName: String,
+    ) : PlaybackEvent {
+        val message: String get() = "Played from $sourceName instead"
     }
 }
 
