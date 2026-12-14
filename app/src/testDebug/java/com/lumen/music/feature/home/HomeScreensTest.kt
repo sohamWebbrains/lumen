@@ -104,6 +104,16 @@ class HomeScreensTest {
     }
 
     @Test
+    fun given_nothingUnread_when_shown_then_bellStillOpensWhatsNew() {
+        var opened = false
+        composeRule.setContent { LumenTheme { HomeContent(HomeFixtures.Ready, HomeActions(onWhatsNew = { opened = true })) } }
+
+        composeRule.onNodeWithTag(HomeTags.BELL).performClick()
+
+        assertThat(opened).isTrue()
+    }
+
+    @Test
     fun given_unreadUpdates_when_shown_then_bellOpensWhatsNew() {
         var opened = false
         composeRule.setContent {

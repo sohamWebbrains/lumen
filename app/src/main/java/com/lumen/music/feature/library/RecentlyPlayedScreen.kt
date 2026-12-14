@@ -180,7 +180,7 @@ fun RecentlyPlayedContent(
 }
 
 @Composable
-private fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
+fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
 @Composable
 private fun SectionHeader(

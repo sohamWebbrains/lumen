@@ -277,8 +277,26 @@ interface PlayEventDao {
         limit: Int,
     ): List<PlayedTrackRow>
 
-    @Query("SELECT COALESCE(SUM(listenedMs), 0) FROM play_events WHERE startedAt >= :since")
-    fun observeTotalListenedMs(since: Long): Flow<Long>
+    @Query("SELECT COALESCE(SUM(listenedMs), 0) FROM play_events WHERE startedAt >= :from AND startedAt < :until")
+    fun observeListenedMs(
+        from: Long,
+        until: Long,
+    ): Flow<Long>
+
+    @Query("SELECT MIN(startedAt) FROM play_events")
+    fun observeFirstPlayedAt(): Flow<Long?>
+
+    @Query(
+        """
+        SELECT e.trackKey, t.title, t.artistKey, t.artistName, t.genre, e.startedAt, e.listenedMs
+        FROM play_events e INNER JOIN tracks t ON t.trackKey = e.trackKey
+        WHERE e.startedAt >= :from AND e.startedAt < :until ORDER BY e.startedAt
+        """,
+    )
+    fun observePlays(
+        from: Long,
+        until: Long,
+    ): Flow<List<StatPlayRow>>
 
     @Query("SELECT COUNT(*) FROM play_events WHERE startedAt >= :since")
     suspend fun countSince(since: Long): Int
@@ -325,7 +343,7 @@ interface NotificationDao {
     @Insert
     suspend fun insert(entity: NotificationEntity): Long
 
-    @Query("SELECT * FROM notifications ORDER BY createdAt DESC")
+    @Query("SELECT * FROM notifications ORDER BY createdAt DESC, id DESC")
     fun observeAll(): Flow<List<NotificationEntity>>
 
     @Query("SELECT COUNT(*) FROM notifications WHERE read = 0")

@@ -78,8 +78,6 @@ class HistoryRepository(
     ): List<Track> =
         playEventDao.throwbackTracks(playedBefore.toEpochMilli(), notPlayedSince.toEpochMilli(), limit).map { it.track.toDomain() }
 
-    fun totalListenedMs(since: Instant): Flow<Long> = playEventDao.observeTotalListenedMs(since.toEpochMilli())
-
     suspend fun clear() = playEventDao.clear()
 
     companion object {

@@ -9,6 +9,8 @@ import com.lumen.music.data.local.PlaylistCoverStore
 import com.lumen.music.data.local.db.LumenDatabase
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.releases.NewReleasesChecker
+import com.lumen.music.data.repository.ArtistAvatars
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.ChartsRepository
 import com.lumen.music.data.repository.HistoryRepository
@@ -16,8 +18,10 @@ import com.lumen.music.data.repository.LibraryItemsRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.LyricsRepository
 import com.lumen.music.data.repository.MixRepository
+import com.lumen.music.data.repository.PlayStatsRepository
 import com.lumen.music.data.repository.SavedCollectionRepository
 import com.lumen.music.data.repository.SearchRepository
+import com.lumen.music.data.repository.UpdatesRepository
 import com.lumen.music.data.source.MusicSource
 import com.lumen.music.data.source.MusicSourceRegistry
 import com.lumen.music.data.source.SourceHealth
@@ -234,6 +238,39 @@ object DataModule {
 
     @Provides
     fun provideNotificationDao(database: LumenDatabase) = database.notificationDao()
+
+    @Provides
+    @Singleton
+    fun providePlayStatsRepository(database: LumenDatabase): PlayStatsRepository =
+        PlayStatsRepository(database.trackDao(), database.playEventDao())
+
+    @Provides
+    @Singleton
+    fun provideUpdatesRepository(database: LumenDatabase): UpdatesRepository = UpdatesRepository(database.notificationDao())
+
+    @Provides
+    @Singleton
+    fun provideNewReleasesChecker(
+        database: LumenDatabase,
+        catalog: CatalogRepository,
+        connectivity: ConnectivityObserver,
+        clock: Clock,
+    ): NewReleasesChecker =
+        NewReleasesChecker(
+            follows = database.followDao(),
+            saved = database.savedCollectionDao(),
+            releases = database.releaseDao(),
+            catalog = catalog,
+            connectivity = connectivity,
+            clock = clock,
+        )
+
+    @Provides
+    @Singleton
+    fun provideArtistAvatars(
+        catalog: CatalogRepository,
+        connectivity: ConnectivityObserver,
+    ): ArtistAvatars = ArtistAvatars(catalog, connectivity)
 
     @Provides
     fun provideScrobbleDao(database: LumenDatabase) = database.scrobbleDao()

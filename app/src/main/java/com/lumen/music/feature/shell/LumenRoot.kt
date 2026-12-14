@@ -46,9 +46,12 @@ import com.lumen.music.feature.player.PlayerSheets
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.ContentTarget
 import com.lumen.music.navigation.DownloadsRoute
+import com.lumen.music.navigation.LaunchRequest
 import com.lumen.music.navigation.LumenNavHost
 import com.lumen.music.navigation.TopLevelDestination
+import com.lumen.music.navigation.WhatsNewRoute
 import com.lumen.music.navigation.chromeMode
+import com.lumen.music.navigation.isOnboarding
 import com.lumen.music.navigation.navigateToTab
 import com.lumen.music.navigation.topLevelDestination
 import com.lumen.music.playback.PlaybackEvent
@@ -109,6 +112,10 @@ fun LumenApp(
         PlaybackEventToasts(playerViewModel.events, overlayController)
         SourceNoticeToasts(playerViewModel, overlayController)
         AccountEventToasts(playerViewModel, overlayController)
+        LaunchRequestEffect(startupViewModel, enabled = ready != null && destination?.isOnboarding() == false) {
+            playerExpanded = false
+            navController.navigate(WhatsNewRoute) { launchSingleTop = true }
+        }
         LumenShell(
             chromeMode = if (ready != null) destination.chromeMode() else ChromeMode.None,
             player = player,
@@ -199,6 +206,24 @@ fun LumenShell(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LaunchRequestEffect(
+    viewModel: AppStartupViewModel,
+    enabled: Boolean,
+    onWhatsNew: () -> Unit,
+) {
+    val request by viewModel.launchRequest.collectAsStateWithLifecycle()
+    val openWhatsNew by rememberUpdatedState(onWhatsNew)
+    LaunchedEffect(request, enabled) {
+        if (!enabled) return@LaunchedEffect
+        when (request) {
+            LaunchRequest.WhatsNew -> openWhatsNew()
+            null -> return@LaunchedEffect
+        }
+        viewModel.launchRequestHandled()
     }
 }
 

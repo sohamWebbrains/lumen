@@ -6,6 +6,8 @@ import com.lumen.music.data.local.prefs.UserPreferences
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.repository.catching
 import com.lumen.music.di.ApplicationScope
+import com.lumen.music.navigation.LaunchRequest
+import com.lumen.music.navigation.LaunchRequests
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +45,12 @@ class AppStartupViewModel
         preferencesRepository: UserPreferencesRepository,
         tasks: Set<@JvmSuppressWildcards StartupTask>,
         @ApplicationScope appScope: CoroutineScope,
+        private val launchRequests: LaunchRequests = LaunchRequests(),
     ) : ViewModel() {
+        val launchRequest: StateFlow<LaunchRequest?> = launchRequests.pending
+
+        fun launchRequestHandled() = launchRequests.consumed()
+
         private val mutableState = MutableStateFlow<StartupState>(StartupState.Loading)
 
         val state: StateFlow<StartupState> = mutableState.asStateFlow()

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.lumen.music.data.local.db.NotificationDao
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.repository.ArtistAvatars
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.ChartsRepository
 import com.lumen.music.data.repository.GenreCatalog
@@ -56,6 +57,7 @@ class HomeViewModel
         private val connectivity: ConnectivityObserver,
         private val player: PlayerController,
         private val clock: Clock,
+        private val avatars: ArtistAvatars,
     ) : ViewModel() {
         private val mutableState =
             MutableStateFlow(HomeUiState(greeting = greetingNow(), offline = !connectivity.isOnline.value))
@@ -63,7 +65,6 @@ class HomeViewModel
 
         private val mixes = MutableStateFlow<List<Mix>?>(null)
         private val resolvedShortcuts = HashMap<String, Shortcut>()
-        private val artistAvatars = HashMap<String, String?>()
 
         init {
             viewModelScope.launch {
@@ -310,20 +311,11 @@ class HomeViewModel
                     .distinctBy { it.artist.key }
                     .take(RECENT_ARTISTS)
             publishArtists(tracks)
-            if (!connectivity.isOnline.value) return
-            val missing = tracks.filter { it.artist.key !in artistAvatars }
-            if (missing.isEmpty()) return
-            coroutineScope {
-                missing
-                    .map { track ->
-                        async { track.artist.key to catching { catalog.artist(track.artist.key) }.getOrNull()?.avatar?.thumbnail }
-                    }.awaitAll()
-            }.forEach { (key, avatar) -> artistAvatars[key] = avatar }
-            publishArtists(tracks)
+            if (avatars.load(tracks.map { it.artist.key })) publishArtists(tracks)
         }
 
         private fun publishArtists(tracks: List<Track>) {
-            val artists = tracks.map { RecentArtist(it.artist.key, it.artist.name, artistAvatars[it.artist.key] ?: it.artwork.thumbnail) }
+            val artists = tracks.map { RecentArtist(it.artist.key, it.artist.name, avatars.cached(it.artist.key) ?: it.artwork.thumbnail) }
             mutableState.update { it.copy(recentArtists = SectionState.Ready(artists)) }
         }
 

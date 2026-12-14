@@ -53,6 +53,15 @@ fun ShareSheet(
     targets: List<ShareTarget>,
     onShare: (ShareTarget, ImageBitmap?) -> Unit,
     modifier: Modifier = Modifier,
+) = CardShareSheet(stringResource(R.string.share_title), targets, onShare, modifier) { cardModifier -> ShareCard(track, cardModifier) }
+
+@Composable
+fun CardShareSheet(
+    title: String,
+    targets: List<ShareTarget>,
+    onShare: (ShareTarget, ImageBitmap?) -> Unit,
+    modifier: Modifier = Modifier,
+    card: @Composable (Modifier) -> Unit,
 ) {
     val colors = LumenTheme.colors
     val scope = rememberCoroutineScope()
@@ -65,14 +74,13 @@ fun ShareSheet(
             .testTag(ShareTags.SHEET),
     ) {
         Text(
-            stringResource(R.string.share_title),
+            title,
             style = LumenTheme.typography.bigTitle.copy(fontSize = TITLE_SIZE.sp),
             color = colors.textPrimary,
             modifier = Modifier.padding(top = TITLE_TOP).semantics { heading() },
         )
         Spacer(Modifier.height(CARD_TOP))
-        ShareCard(
-            track,
+        card(
             Modifier
                 .align(Alignment.CenterHorizontally)
                 .widthIn(max = CARD_MAX_WIDTH)

@@ -156,19 +156,20 @@ private fun HomeHeader(
         Row(verticalAlignment = Alignment.CenterVertically) {
             LumenWordmark()
             Spacer(Modifier.weight(1f))
-            if (state.hasUnread) {
-                Box {
-                    GlassIconButton(
-                        icon = LumenIcons.Notifications,
-                        contentDescription = stringResource(R.string.cd_notifications_unread),
-                        onClick = actions.onWhatsNew,
-                        size = AVATAR_SIZE,
-                        modifier = Modifier.testTag(HomeTags.BELL),
-                    )
-                    UnreadDot(Modifier.align(Alignment.TopEnd))
-                }
-                Spacer(Modifier.width(MARK_GAP))
+            Box {
+                GlassIconButton(
+                    icon = LumenIcons.Notifications,
+                    contentDescription =
+                        stringResource(
+                            if (state.hasUnread) R.string.cd_notifications_unread else R.string.cd_notifications,
+                        ),
+                    onClick = actions.onWhatsNew,
+                    size = AVATAR_SIZE,
+                    modifier = Modifier.testTag(HomeTags.BELL),
+                )
+                if (state.hasUnread) UnreadDot(Modifier.align(Alignment.TopEnd))
             }
+            Spacer(Modifier.width(MARK_GAP))
             Box(
                 Modifier
                     .bubblyClickable(onClick = actions.onProfile, depth = BubbleDepth.Subtle)

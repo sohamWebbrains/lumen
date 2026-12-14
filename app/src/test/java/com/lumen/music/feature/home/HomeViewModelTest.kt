@@ -11,6 +11,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.lumen.music.data.local.prefs.UserPreferences
+import com.lumen.music.data.repository.ArtistAvatars
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.ChartsRepository
 import com.lumen.music.data.repository.GenreCatalog
@@ -113,6 +114,7 @@ class HomeViewModelTest {
             connectivity = connectivity,
             player = PlayerController({ player }, mainLooperScope, PlaybackEvents()),
             clock = clock,
+            avatars = ArtistAvatars(catalog, connectivity),
         )
 
     private suspend fun HomeViewModel.awaitState(predicate: (HomeUiState) -> Boolean): HomeUiState =

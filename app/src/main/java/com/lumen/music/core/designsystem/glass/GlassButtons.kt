@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumen.music.core.designsystem.theme.GlassTone
@@ -64,6 +65,7 @@ fun BubbleButton(
     height: Dp = LumenTheme.dimens.buttonHeight,
     tone: GlassTone = GlassTone.Accent,
     leadingIconModifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val colors = LumenTheme.colors
     val contentColor = if (tone == GlassTone.Accent) colors.onAccent else colors.textPrimary
@@ -90,14 +92,24 @@ fun BubbleButton(
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = BUTTON_PADDING),
+            modifier = Modifier.padding(horizontal = if (compact) COMPACT_PADDING else BUTTON_PADDING),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leadingIcon != null) {
-                Icon(leadingIcon, contentDescription = null, tint = contentColor, modifier = leadingIconModifier.size(ICON_SIZE))
+                Icon(
+                    leadingIcon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = leadingIconModifier.size(if (compact) COMPACT_ICON else ICON_SIZE),
+                )
                 Spacer(Modifier.width(ICON_GAP))
             }
-            Text(text = text, style = LumenTheme.typography.button, color = contentColor)
+            val typography = LumenTheme.typography
+            Text(
+                text = text,
+                style = if (compact) typography.caption.copy(fontWeight = FontWeight.Medium) else typography.button,
+                color = contentColor,
+            )
         }
     }
 }
@@ -108,4 +120,6 @@ private const val HIGHLIGHT_STOP = 0.5f
 private const val SHADE_BOTTOM = 0.10f
 private val BUTTON_PADDING = 24.dp
 private val ICON_SIZE = 20.dp
+private val COMPACT_PADDING = 16.dp
+private val COMPACT_ICON = 16.dp
 private val ICON_GAP = 8.dp

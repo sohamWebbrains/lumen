@@ -32,23 +32,39 @@ enum class ShareTarget(
     More(null),
 }
 
+data class ShareContent(
+    val id: String,
+    val title: String,
+    val message: String,
+    val link: String? = null,
+    val offersLink: Boolean = true,
+)
+
+fun Track.shareContent(text: (Int) -> String): ShareContent =
+    ShareContent(
+        id = key.rawId,
+        title = title,
+        message = text(R.string.share_message).format(title, artist.name),
+        link = shareUrl,
+    )
+
 interface ShareActions {
-    fun available(track: Track): List<ShareTarget>
+    fun available(content: ShareContent): List<ShareTarget>
 
     fun share(
         target: ShareTarget,
-        track: Track,
+        content: ShareContent,
         card: ImageBitmap?,
     ): ShareResult
 
     companion object {
         val Inert: ShareActions =
             object : ShareActions {
-                override fun available(track: Track): List<ShareTarget> = ShareTarget.entries
+                override fun available(content: ShareContent): List<ShareTarget> = ShareTarget.entries
 
                 override fun share(
                     target: ShareTarget,
-                    track: Track,
+                    content: ShareContent,
                     card: ImageBitmap?,
                 ): ShareResult = ShareResult.Done
             }
@@ -68,9 +84,10 @@ class TrackSharer
     constructor(
         @ApplicationContext private val context: Context,
     ) : ShareActions {
-        override fun available(track: Track): List<ShareTarget> =
+        override fun available(content: ShareContent): List<ShareTarget> =
             ShareTarget.entries.filter { target ->
                 when (target) {
+                    ShareTarget.CopyLink -> content.offersLink
                     ShareTarget.SaveImage -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                     ShareTarget.Instagram, ShareTarget.WhatsApp -> isInstalled(target.packageName!!)
                     else -> true
@@ -79,14 +96,14 @@ class TrackSharer
 
         override fun share(
             target: ShareTarget,
-            track: Track,
+            content: ShareContent,
             card: ImageBitmap?,
         ): ShareResult =
             try {
                 when (target) {
-                    ShareTarget.CopyLink -> copyLink(track)
-                    ShareTarget.SaveImage -> card?.let { saveToPictures(it, track) } ?: ShareResult.Failed
-                    ShareTarget.Instagram, ShareTarget.WhatsApp, ShareTarget.More -> send(target, track, card)
+                    ShareTarget.CopyLink -> copyLink(content)
+                    ShareTarget.SaveImage -> card?.let { saveToPictures(it, content) } ?: ShareResult.Failed
+                    ShareTarget.Instagram, ShareTarget.WhatsApp, ShareTarget.More -> send(target, content, card)
                 }
             } catch (error: ActivityNotFoundException) {
                 failed(error)
@@ -105,11 +122,11 @@ class TrackSharer
 
         fun writeCard(
             card: ImageBitmap,
-            track: Track,
+            content: ShareContent,
         ): File {
             val directory = File(context.cacheDir, SHARE_DIRECTORY).apply { mkdirs() }
             directory.listFiles()?.forEach { it.delete() }
-            val file = File(directory, "lumen-${track.key.rawId.filter { it.isLetterOrDigit() }.ifEmpty { "track" }}.png")
+            val file = File(directory, "lumen-${content.id.filter { it.isLetterOrDigit() }.ifEmpty { "track" }}.png")
             file.outputStream().use { stream -> card.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, stream) }
             return file
         }
@@ -117,44 +134,41 @@ class TrackSharer
         fun uriFor(file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.share", file)
 
         fun shareIntent(
-            track: Track,
+            content: ShareContent,
             image: Uri?,
             packageName: String?,
         ): Intent {
-            val text = shareText(track)
+            val text = shareText(content)
             return Intent(Intent.ACTION_SEND).apply {
                 if (image != null) {
                     type = PNG
                     putExtra(Intent.EXTRA_STREAM, image)
-                    clipData = ClipData.newRawUri(track.title, image)
+                    clipData = ClipData.newRawUri(content.title, image)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 } else {
                     type = TEXT
                 }
                 putExtra(Intent.EXTRA_TEXT, text)
-                putExtra(Intent.EXTRA_TITLE, track.title)
+                putExtra(Intent.EXTRA_TITLE, content.title)
                 packageName?.let { setPackage(it) }
             }
         }
 
-        private fun shareText(track: Track): String {
-            val line = context.getString(R.string.share_message, track.title, track.artist.name)
-            return track.shareUrl?.let { "$line\n$it" } ?: line
-        }
+        private fun shareText(content: ShareContent): String = content.link?.let { "${content.message}\n$it" } ?: content.message
 
-        private fun copyLink(track: Track): ShareResult {
-            val url = track.shareUrl ?: return ShareResult.NoLink
-            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(track.title, url))
+        private fun copyLink(content: ShareContent): ShareResult {
+            val url = content.link ?: return ShareResult.NoLink
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(content.title, url))
             return ShareResult.LinkCopied
         }
 
         private fun send(
             target: ShareTarget,
-            track: Track,
+            content: ShareContent,
             card: ImageBitmap?,
         ): ShareResult {
-            val uri = card?.let { uriFor(writeCard(it, track)) }
-            val intent = shareIntent(track, uri, target.packageName)
+            val uri = card?.let { uriFor(writeCard(it, content)) }
+            val intent = shareIntent(content, uri, target.packageName)
             val launch =
                 if (target == ShareTarget.More) {
                     Intent.createChooser(intent, context.getString(R.string.share_title))
@@ -167,12 +181,12 @@ class TrackSharer
 
         private fun saveToPictures(
             card: ImageBitmap,
-            track: Track,
+            content: ShareContent,
         ): ShareResult {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return ShareResult.Failed
             val values =
                 ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, "Lumen - ${track.title}.png")
+                    put(MediaStore.Images.Media.DISPLAY_NAME, "Lumen - ${content.title}.png")
                     put(MediaStore.Images.Media.MIME_TYPE, PNG)
                     put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Lumen")
                 }

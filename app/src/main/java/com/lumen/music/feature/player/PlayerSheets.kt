@@ -1,14 +1,16 @@
 package com.lumen.music.feature.player
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.ui.overlay.OverlayController
@@ -280,11 +282,22 @@ class PlayerSheets(
         }
     }
 
-    fun share(track: Track) {
+    fun share(track: Track) = shareCard(R.string.share_title, track.shareContent(text)) { modifier -> ShareCard(track, modifier) }
+
+    fun shareCard(
+        @StringRes title: Int,
+        content: ShareContent,
+        card: @Composable (Modifier) -> Unit,
+    ) {
         overlays.showSheet {
             val icons = rememberToastIcons()
-            val targets = remember(track.key) { sharing.available(track) }
-            ShareSheet(track = track, targets = targets, onShare = { target, card -> handleShare(target, track, card, icons) })
+            val targets = remember(content.id) { sharing.available(content) }
+            CardShareSheet(
+                title = stringResource(title),
+                targets = targets,
+                onShare = { target, image -> overlays.showShareResult(sharing.share(target, content, image), icons, text) },
+                card = card,
+            )
         }
     }
 
@@ -323,20 +336,19 @@ class PlayerSheets(
     fun credits(track: Track) = overlays.showCredits(track)
 
     fun open(target: ContentTarget) = onOpen(target)
+}
 
-    private fun handleShare(
-        target: ShareTarget,
-        track: Track,
-        card: ImageBitmap?,
-        icons: ToastIcons,
-    ) {
-        when (sharing.share(target, track, card)) {
-            ShareResult.LinkCopied -> overlays.showToast(text(R.string.share_link_copied), icons.link)
-            ShareResult.ImageSaved -> overlays.showToast(text(R.string.share_image_saved), icons.image)
-            ShareResult.NoLink -> overlays.showToast(text(R.string.share_no_link), icons.error)
-            ShareResult.Failed -> overlays.showToast(text(R.string.share_failed), icons.error)
-            ShareResult.Done -> overlays.dismiss()
-        }
+private fun OverlayController.showShareResult(
+    result: ShareResult,
+    icons: ToastIcons,
+    text: (Int) -> String,
+) {
+    when (result) {
+        ShareResult.LinkCopied -> showToast(text(R.string.share_link_copied), icons.link)
+        ShareResult.ImageSaved -> showToast(text(R.string.share_image_saved), icons.image)
+        ShareResult.NoLink -> showToast(text(R.string.share_no_link), icons.error)
+        ShareResult.Failed -> showToast(text(R.string.share_failed), icons.error)
+        ShareResult.Done -> dismiss()
     }
 }
 

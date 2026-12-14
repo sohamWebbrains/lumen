@@ -60,6 +60,14 @@ data object RecentlyPlayedRoute
 data object WhatsNewRoute
 
 @Serializable
+data class YearInMusicRoute(
+    val year: Int,
+)
+
+@Serializable
+data object SettingsRoute
+
+@Serializable
 data class EditPlaylistRoute(
     val key: String,
 )
@@ -92,7 +100,7 @@ enum class ChromeMode {
 
 private val OnboardingRoutes: List<KClass<*>> = listOf(OnboardingGenresRoute::class, OnboardingArtistsRoute::class)
 
-private val NoChromeRoutes: List<KClass<*>> = listOf(EditPlaylistRoute::class)
+private val NoChromeRoutes: List<KClass<*>> = listOf(EditPlaylistRoute::class, YearInMusicRoute::class)
 
 private val TabOwnedRoutes: Map<KClass<*>, TopLevelDestination> =
     mapOf(
@@ -100,6 +108,8 @@ private val TabOwnedRoutes: Map<KClass<*>, TopLevelDestination> =
         LikedRoute::class to TopLevelDestination.Library,
         DownloadsRoute::class to TopLevelDestination.Library,
         SourcesSettingsRoute::class to TopLevelDestination.Library,
+        WhatsNewRoute::class to TopLevelDestination.Home,
+        SettingsRoute::class to TopLevelDestination.Profile,
     )
 
 fun NavDestination?.topLevelDestination(): TopLevelDestination? {
@@ -113,10 +123,12 @@ fun NavDestination?.isTabRoot(): Boolean {
     return TopLevelDestination.entries.any { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }
 }
 
+fun NavDestination.isOnboarding(): Boolean = OnboardingRoutes.any { route -> hierarchy.any { it.hasRoute(route) } }
+
 fun NavDestination?.chromeMode(): ChromeMode {
     val destination = this ?: return ChromeMode.None
     return when {
-        OnboardingRoutes.any { route -> destination.hierarchy.any { it.hasRoute(route) } } -> ChromeMode.None
+        destination.isOnboarding() -> ChromeMode.None
         NoChromeRoutes.any { route -> destination.hierarchy.any { it.hasRoute(route) } } -> ChromeMode.None
         destination.topLevelDestination() != null -> ChromeMode.Full
         else -> ChromeMode.MiniPlayerOnly

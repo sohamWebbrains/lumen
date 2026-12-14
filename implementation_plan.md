@@ -31,7 +31,7 @@
 | 10 | Library & playlists | 08, 09, 17, 18, 19, 20, 35b | ☑ 2026-12-10 (library, Liked Songs, add/create/edit playlist and history with tests and parity done; the photo picker, keyboard and drag feel await the user's check on the phone) |
 | 11 | More sources: JioSaavn, YouTube Music, YouTube, Spotify import, Last.fm | Sources screen, Import sheet (no reference images) | ☑ 2026-12-14 (JioSaavn and YouTube Music verified live; Spotify and Last.fm built and tested against doc fixtures but await the user's own keys; playback on the phone awaits the user's check) |
 | 12 | Offline, downloads, storage | 21, 33, 35a | ☑ 2026-12-14 (download engine, all three screens, tests and parity done; real downloads from all four sources verified live; airplane-mode playback and the `adb shell du` comparison on the phone await the user's check) |
-| 13 | Profile, stats, What's new | 22, 24, 30 | ☐ |
+| 13 | Profile, stats, What's new | 22, 24, 30 | ☑ 2026-12-14 (stats, all three screens, the release check, tests and parity done; tilt parallax, the photo picker, sharing to real apps, the system notification and a check against real artists await the user's check on the phone) |
 | 14 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 | ☐ |
 | 15 | Polish, performance, QA, release APK | All | ☐ |
 
@@ -1562,9 +1562,27 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 - Screenshots and parity: 22, 24, 30.
 
 ### DoD
-- [ ] Stats match manually counted test data
-- [ ] Following an artist and running the worker produces a What's new entry
-- [ ] Parity check passed for 22, 24, 30
+- [x] Stats match manually counted test data
+- [x] Following an artist and running the worker produces a What's new entry (in tests with a fake source; see the first-check rule in the Outcome)
+- [x] Parity check passed for 22, 24, 30 (side-by-side with the references; remaining gaps are listed in the Outcome)
+
+### Outcome (2026-12-14)
+- **Stats rules:** artists, songs and genres rank by time listened, then by plays. The same song or artist on two sources counts once. Days, hours and years follow the phone's time zone, and a play belongs to the day it started. JioSaavn and YouTube Music songs have no genre, so they don't count towards the top genre.
+- **Profile period:** the stat cards show this year. A small label above them (not in the reference) switches between This year, Last 30 days and All time.
+- **Year in Music banner:** shows in December, or 30 days after the first play, if the year has at least a minute of listening. In January it stays on last year if that year has any listening.
+- **Year in Music pages:** five, or four when no genre is known. The story also pauses while the share sheet is open and while TalkBack is on, and it ends on a full last page. Share is on every page, as in the reference.
+- **Share card:** `TrackSharer` and the share sheet now take any card, not just a song. The year card has no link, so Copy link is hidden there.
+- **Settings:** the gear opens a placeholder until Phase 14.
+- **What's new groups:** "Today" and "Earlier", as in the reference image, not the "New"/"Earlier" wording in 13.4. "Mark all read" and the empty state are extras.
+- **First check of an artist:** only the newest release is announced, and only if it has an exact date in the last 30 days. Everything else is remembered as already known, so following an artist doesn't fill the list with their back catalogue.
+- **Later checks:** anything unknown is announced, up to 3 per artist, except releases dated more than 90 days ago. YouTube Music and some JioSaavn dates give only a year, so those are announced if the year is current enough. If any call for an artist fails, that artist is skipped until the next check.
+- **Playlist updates:** saved remote playlists are checked too ("3 tracks added by …"). Only the tracks a source returns with the playlist are compared.
+- **System notification:** posted only by the background check, never by pull-to-refresh. Tapping it opens What's new.
+- **Home bell:** always visible now, with a dot only when something is unread. Before, the bell was hidden when everything was read, so What's new couldn't be reached. Four Home baselines were re-recorded for this.
+- **Room v7** (AutoMigration 6→7): `notifications.itemCount`, `release_watches`, `known_releases`. The newest 100 updates are kept.
+- **Shared fixes:** the Lumen wordmark is now dark in the light theme (it was white on white), and sheets move up with the keyboard.
+- **Parity gaps:** the orb and backdrop are Lumen's own art, flatter than the rendered glass in the references; text is Poppins, not Lato; 22 has the extra period label; 24 has 5 progress segments instead of 6.
+- **Not tested here:** there was no device, emulator or live run, so tilt, the photo picker, the share targets, the system notification and release checks against the real sources are only covered by tests with fakes.
 
 ---
 

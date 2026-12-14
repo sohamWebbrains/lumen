@@ -147,6 +147,30 @@ data class NotificationEntity(
     val targetRoute: String?,
     val createdAt: Long,
     val read: Boolean,
+    @ColumnInfo(defaultValue = "0") val itemCount: Int = 0,
+)
+
+@Entity(tableName = "release_watches")
+data class ReleaseWatchEntity(
+    @PrimaryKey val ownerKey: String,
+    val checkedAt: Long,
+)
+
+@Entity(
+    tableName = "known_releases",
+    primaryKeys = ["ownerKey", "itemKey"],
+    foreignKeys = [
+        ForeignKey(
+            entity = ReleaseWatchEntity::class,
+            parentColumns = ["ownerKey"],
+            childColumns = ["ownerKey"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class KnownReleaseEntity(
+    val ownerKey: String,
+    val itemKey: String,
 )
 
 @Entity(tableName = "mix_cache", primaryKeys = ["mixId", "date"])

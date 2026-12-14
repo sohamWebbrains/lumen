@@ -10,6 +10,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.lumen.music.core.ui.permission.NotificationPermissionPrompt
 import com.lumen.music.data.account.AccountLinker
 import com.lumen.music.feature.shell.LumenApp
+import com.lumen.music.navigation.LaunchRequests
 import com.lumen.music.playback.PlayerController
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -22,6 +23,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var accountLinker: AccountLinker
 
+    @Inject
+    lateinit var launchRequests: LaunchRequests
+
     private val notificationPrompt = NotificationPermissionPrompt(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,7 +36,10 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         notificationPrompt.requestWhenPlaybackStarts(playerController.state)
-        if (savedInstanceState == null) accountLinker.handle(intent?.data)
+        if (savedInstanceState == null) {
+            accountLinker.handle(intent?.data)
+            launchRequests.handle(intent)
+        }
         setContent {
             LumenApp()
         }
@@ -42,5 +49,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         accountLinker.handle(intent.data)
+        launchRequests.handle(intent)
     }
 }

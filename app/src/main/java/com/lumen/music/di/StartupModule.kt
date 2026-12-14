@@ -1,6 +1,8 @@
 package com.lumen.music.di
 
+import android.content.Context
 import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.releases.NewReleasesWorker
 import com.lumen.music.data.source.MusicSourceRegistry
 import com.lumen.music.data.source.SourceGuard
 import com.lumen.music.data.source.SourceHealth
@@ -14,6 +16,7 @@ import com.lumen.music.playback.PlayerController
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import kotlinx.coroutines.CoroutineScope
@@ -56,4 +59,10 @@ object StartupModule {
     @Provides
     @IntoSet
     fun provideQueueRestore(restorer: LastQueueRestorer): StartupTask = StartupTask { restorer.restore() }
+
+    @Provides
+    @IntoSet
+    fun provideNewReleasesSchedule(
+        @ApplicationContext context: Context,
+    ): StartupTask = StartupTask { NewReleasesWorker.schedule(context) }
 }

@@ -7,9 +7,11 @@ import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.MixRepository
 import com.lumen.music.data.repository.PlayContext
+import com.lumen.music.data.repository.PlayStatsRepository
 import com.lumen.music.data.repository.SearchRepository
 import com.lumen.music.data.source.MusicSourceRegistry
 import com.lumen.music.domain.model.SourceId
+import com.lumen.music.domain.stats.StatsWindow
 import com.lumen.music.testutil.FakeConnectivity
 import com.lumen.music.testutil.MutableClock
 import com.lumen.music.testutil.inMemoryDatabase
@@ -167,7 +169,9 @@ class LumenDatabaseTest {
             assertThat(topArtists.first().artistName).isEqualTo("Iona Veyl")
             assertThat(topArtists.first().plays).isEqualTo(3)
             assertThat(topGenres.map { it.genre to it.plays }.first()).isEqualTo("Lo-fi" to 3)
-            assertThat(history.totalListenedMs(since).first()).isEqualTo(660_000)
+            assertThat(
+                PlayStatsRepository(db.trackDao(), db.playEventDao()).listenedMs(StatsWindow(since.toEpochMilli(), Long.MAX_VALUE)).first(),
+            ).isEqualTo(660_000)
             assertThat(history.recentlyPlayed(10).first().map { it.track.key }).containsExactly(c.key, b.key, d.key, a.key).inOrder()
             assertThat(history.recentContexts(10).first().map { it.key }).containsExactly("jamendo:al", "local:p1").inOrder()
         }

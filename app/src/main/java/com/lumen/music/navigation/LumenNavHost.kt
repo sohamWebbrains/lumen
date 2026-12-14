@@ -32,13 +32,14 @@ import com.lumen.music.feature.library.RecentlyPlayedScreen
 import com.lumen.music.feature.mix.MadeForYouScreen
 import com.lumen.music.feature.onboarding.OnboardingArtistsScreen
 import com.lumen.music.feature.onboarding.OnboardingGenresScreen
+import com.lumen.music.feature.profile.ProfileScreen
 import com.lumen.music.feature.search.SearchScreen
 import com.lumen.music.feature.settings.AudioQualityStorageScreen
 import com.lumen.music.feature.settings.SourcesSettingsScreen
-import com.lumen.music.feature.shell.ComingSoonScreen
-import com.lumen.music.feature.shell.LumenRootTags
 import com.lumen.music.feature.shell.PendingScreen
 import com.lumen.music.feature.shell.StartDestination
+import com.lumen.music.feature.whatsnew.WhatsNewScreen
+import com.lumen.music.feature.year.YearInMusicScreen
 
 @Composable
 fun LumenNavHost(
@@ -116,7 +117,10 @@ fun LumenNavHost(
             AudioQualityStorageScreen(onBack = { navController.popBackStack() })
         }
         composable<WhatsNewRoute> {
-            PendingScreen(LumenIcons.Notifications, stringResource(R.string.cd_notifications), onBack = { navController.popBackStack() })
+            WhatsNewScreen(
+                onBack = { navController.popBackStack() },
+                onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
+            )
         }
         composable<SearchRoute> {
             SearchScreen(
@@ -148,7 +152,19 @@ fun LumenNavHost(
             SourcesSettingsScreen(onBack = { navController.popBackStack() })
         }
         composable<ProfileRoute> {
-            ComingSoonScreen(LumenIcons.Person, R.string.nav_profile, R.string.interim_coming_profile, LumenRootTags.PROFILE)
+            ProfileScreen(
+                onSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
+                onYearInMusic = { year -> navController.navigate(YearInMusicRoute(year)) { launchSingleTop = true } },
+                onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
+                onLibrary = { navController.navigateToTab(TopLevelDestination.Library) },
+                onRecentlyPlayed = { navController.navigate(RecentlyPlayedRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<YearInMusicRoute> {
+            YearInMusicScreen(onClose = { navController.popBackStack() })
+        }
+        composable<SettingsRoute> {
+            PendingScreen(LumenIcons.Settings, stringResource(R.string.settings_title), onBack = { navController.popBackStack() })
         }
     }
 }

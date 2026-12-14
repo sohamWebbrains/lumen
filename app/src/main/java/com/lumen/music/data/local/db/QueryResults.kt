@@ -56,3 +56,13 @@ data class HistoryRow(
     val contextType: String?,
     val contextKey: String?,
 )
+
+data class StatPlayRow(
+    val trackKey: String,
+    val title: String,
+    val artistKey: String,
+    val artistName: String,
+    val genre: String?,
+    val startedAt: Long,
+    val listenedMs: Long,
+)

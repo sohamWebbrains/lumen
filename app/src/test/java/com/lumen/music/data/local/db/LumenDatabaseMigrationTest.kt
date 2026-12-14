@@ -139,6 +139,33 @@ class LumenDatabaseMigrationTest {
         migrated.close()
     }
 
+    @Test
+    fun given_versionSixNotifications_when_migratedToSeven_then_rowsKeptAndReleaseTablesUsable() {
+        helper.createDatabase(NAME, 6).apply {
+            execSQL(
+                "INSERT INTO notifications (type, title, body, artKey, targetRoute, createdAt, read) " +
+                    "VALUES ('Album', 'Afterglow Index', 'Iona Veyl', NULL, 'album/audius:1', 9, 1)",
+            )
+            close()
+        }
+
+        val migrated = helper.runMigrationsAndValidate(NAME, 7, true)
+
+        migrated.query("SELECT title, read, itemCount FROM notifications").use { cursor ->
+            assertThat(cursor.moveToFirst()).isTrue()
+            assertThat(cursor.getString(0)).isEqualTo("Afterglow Index")
+            assertThat(cursor.getInt(1)).isEqualTo(1)
+            assertThat(cursor.getInt(2)).isEqualTo(0)
+        }
+        migrated.execSQL("INSERT INTO release_watches (ownerKey, checkedAt) VALUES ('artist/audius:a', 5)")
+        migrated.execSQL("INSERT INTO known_releases (ownerKey, itemKey) VALUES ('artist/audius:a', 'album/audius:1')")
+        migrated.query("SELECT COUNT(*) FROM known_releases").use { cursor ->
+            cursor.moveToFirst()
+            assertThat(cursor.getInt(0)).isEqualTo(1)
+        }
+        migrated.close()
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

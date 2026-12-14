@@ -25,6 +25,7 @@ class TrackSharerTest {
     private val track =
         testTrack(SourceId.AUDIUS, "apricot-1", title = "Apricot Receiver", artist = "Iona Veyl")
             .copy(shareUrl = "https://example.org/track/apricot")
+            .shareContent(app::getString)
     private val card = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888).asImageBitmap()
 
     @Test
@@ -73,7 +74,7 @@ class TrackSharerTest {
 
     @Test
     fun given_noLink_when_copyLink_then_reportsNoLink() {
-        assertThat(sharer.share(ShareTarget.CopyLink, track.copy(shareUrl = null), null)).isEqualTo(ShareResult.NoLink)
+        assertThat(sharer.share(ShareTarget.CopyLink, track.copy(link = null), null)).isEqualTo(ShareResult.NoLink)
     }
 
     @Test

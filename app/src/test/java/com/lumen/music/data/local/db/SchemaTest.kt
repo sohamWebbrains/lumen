@@ -56,6 +56,8 @@ class SchemaTest {
             "download_collections",
             "download_collection_tracks",
             "notifications",
+            "release_watches",
+            "known_releases",
             "mix_cache",
             "saved_collections",
             "scrobble_queue",
