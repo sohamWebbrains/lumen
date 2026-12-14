@@ -3,6 +3,7 @@ package com.lumen.music.feature.detail
 import com.lumen.music.data.network.OfflineException
 import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Artist
+import com.lumen.music.domain.model.DownloadSummary
 import com.lumen.music.domain.model.Mix
 import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.Track
@@ -54,6 +55,7 @@ data class PlaylistDetail(
 data class PlaylistDetailUiState(
     val load: DetailLoad<PlaylistDetail> = DetailLoad.Loading,
     val saved: Boolean = false,
+    val download: DownloadSummary = DownloadSummary.None,
 )
 
 data class AlbumDetail(
@@ -67,6 +69,7 @@ data class AlbumDetail(
 data class AlbumDetailUiState(
     val load: DetailLoad<AlbumDetail> = DetailLoad.Loading,
     val saved: Boolean = false,
+    val download: DownloadSummary = DownloadSummary.None,
 )
 
 enum class DiscographyTab {

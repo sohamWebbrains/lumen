@@ -113,6 +113,32 @@ class LumenDatabaseMigrationTest {
         migrated.close()
     }
 
+    @Test
+    fun given_versionFiveDownloads_when_migratedToSix_then_rowsKeptUnpinnedAndCollectionsUsable() {
+        helper.createDatabase(NAME, 5).apply {
+            execSQL("INSERT INTO download_meta (trackKey, requestedAt, quality) VALUES ('audius:a', 7, 'High')")
+            close()
+        }
+
+        val migrated = helper.runMigrationsAndValidate(NAME, 6, true)
+
+        migrated.query("SELECT trackKey, pinned FROM download_meta").use { cursor ->
+            assertThat(cursor.moveToFirst()).isTrue()
+            assertThat(cursor.getString(0)).isEqualTo("audius:a")
+            assertThat(cursor.getInt(1)).isEqualTo(0)
+        }
+        migrated.execSQL(
+            "INSERT INTO download_collections (`key`, kind, title, subtitle, artworkUrl, source, requestedAt) " +
+                "VALUES ('audius:p', 'Playlist', 'P', NULL, NULL, 'AUDIUS', 8)",
+        )
+        migrated.execSQL("INSERT INTO download_collection_tracks (collectionKey, trackKey, position) VALUES ('audius:p', 'audius:a', 0)")
+        migrated.query("SELECT COUNT(*) FROM download_collection_tracks").use { cursor ->
+            cursor.moveToFirst()
+            assertThat(cursor.getInt(0)).isEqualTo(1)
+        }
+        migrated.close()
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

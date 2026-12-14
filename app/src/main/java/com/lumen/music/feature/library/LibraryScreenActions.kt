@@ -27,6 +27,7 @@ data class LikedActions(
     val onPlayFrom: (Int) -> Unit = {},
     val onTrackOptions: (Track) -> Unit = {},
     val onMore: () -> Unit = {},
+    val onDownload: (Boolean) -> Unit = {},
 )
 
 data class HistoryActions(

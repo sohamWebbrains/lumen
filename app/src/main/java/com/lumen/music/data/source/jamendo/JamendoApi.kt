@@ -21,6 +21,7 @@ interface JamendoApi {
         @Query("imagesize") imageSize: Int? = IMAGE_SIZE,
         @Query("limit") limit: Int,
         @Query("offset") offset: Int = 0,
+        @Query("audiodlformat") downloadFormat: String? = null,
     ): JamendoEnvelope<JamendoTrackDto>
 
     @GET("artists/")

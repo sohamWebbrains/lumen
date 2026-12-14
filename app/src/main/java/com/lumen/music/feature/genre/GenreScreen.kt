@@ -62,6 +62,7 @@ import com.lumen.music.core.designsystem.component.ArtworkImage
 import com.lumen.music.core.designsystem.component.CircleAvatar
 import com.lumen.music.core.designsystem.component.EmptyState
 import com.lumen.music.core.designsystem.component.EyebrowText
+import com.lumen.music.core.designsystem.component.OfflineState
 import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.glass.GlassCard
 import com.lumen.music.core.designsystem.glass.GlassIconButton
@@ -79,7 +80,6 @@ import com.lumen.music.data.repository.SearchTab
 import com.lumen.music.domain.model.Genre
 import com.lumen.music.domain.model.Playlist
 import com.lumen.music.domain.model.Track
-import com.lumen.music.feature.home.OfflineBanner
 import com.lumen.music.feature.home.SectionRetry
 import com.lumen.music.feature.home.SectionState
 import com.lumen.music.feature.player.LocalPlayerSheets
@@ -169,15 +169,16 @@ fun GenreContent(
                     Modifier.padding(horizontal = HERO_SIDE),
                 )
             }
-            if (state.offline) {
-                item(key = "offline") { OfflineBanner(pad.padding(top = SECTION_TOP)) }
-            }
             if (state.isEmpty) {
                 item(key = "empty") {
+                    if (state.offline) {
+                        OfflineState(Modifier.padding(top = SECTION_TOP))
+                        return@item
+                    }
                     EmptyState(
                         icon = LumenIcons.MusicNote,
                         title = stringResource(R.string.genre_empty_title),
-                        body = stringResource(if (state.offline) R.string.genre_offline_body else R.string.genre_empty_body),
+                        body = stringResource(R.string.genre_empty_body),
                         modifier = Modifier.padding(top = SECTION_TOP),
                     )
                 }

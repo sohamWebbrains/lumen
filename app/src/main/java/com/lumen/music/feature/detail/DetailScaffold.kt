@@ -52,6 +52,7 @@ import com.lumen.music.core.designsystem.backdrop.ArtworkPalette
 import com.lumen.music.core.designsystem.backdrop.rememberArtworkPalette
 import com.lumen.music.core.designsystem.component.EmptyState
 import com.lumen.music.core.designsystem.component.EyebrowText
+import com.lumen.music.core.designsystem.component.OfflineState
 import com.lumen.music.core.designsystem.glass.BubbleButton
 import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.glass.GlassSurface
@@ -222,12 +223,16 @@ fun DetailStatus(
             }
 
             is DetailLoad.Failed -> {
-                StatusMessage(
-                    icon = if (load.offline) LumenIcons.WifiOff else LumenIcons.CloudOff,
-                    title = stringResource(if (load.offline) R.string.detail_offline_title else R.string.detail_failed_title),
-                    body = stringResource(if (load.offline) R.string.detail_offline_body else R.string.detail_failed_body),
-                    onRetry = onRetry,
-                )
+                if (load.offline) {
+                    OfflineState(Modifier.align(Alignment.Center))
+                } else {
+                    StatusMessage(
+                        icon = LumenIcons.CloudOff,
+                        title = stringResource(R.string.detail_failed_title),
+                        body = stringResource(R.string.detail_failed_body),
+                        onRetry = onRetry,
+                    )
+                }
             }
 
             DetailLoad.NotFound -> {

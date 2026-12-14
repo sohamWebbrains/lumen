@@ -21,6 +21,7 @@ import com.lumen.music.domain.model.Mix
 import com.lumen.music.feature.detail.AlbumDetailScreen
 import com.lumen.music.feature.detail.ArtistScreen
 import com.lumen.music.feature.detail.PlaylistDetailScreen
+import com.lumen.music.feature.downloads.DownloadsScreen
 import com.lumen.music.feature.genre.GenreScreen
 import com.lumen.music.feature.home.HomeScreen
 import com.lumen.music.feature.importer.ImportViewModel
@@ -32,6 +33,7 @@ import com.lumen.music.feature.mix.MadeForYouScreen
 import com.lumen.music.feature.onboarding.OnboardingArtistsScreen
 import com.lumen.music.feature.onboarding.OnboardingGenresScreen
 import com.lumen.music.feature.search.SearchScreen
+import com.lumen.music.feature.settings.AudioQualityStorageScreen
 import com.lumen.music.feature.settings.SourcesSettingsScreen
 import com.lumen.music.feature.shell.ComingSoonScreen
 import com.lumen.music.feature.shell.LumenRootTags
@@ -104,7 +106,14 @@ fun LumenNavHost(
             EditPlaylistScreen(onDone = { navController.popBackStack() })
         }
         composable<DownloadsRoute> {
-            PendingScreen(LumenIcons.Download, stringResource(R.string.downloads_title), onBack = { navController.popBackStack() })
+            DownloadsScreen(
+                onBack = { navController.popBackStack() },
+                onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
+                onStorageSettings = { navController.navigate(AudioQualityStorageRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<AudioQualityStorageRoute> {
+            AudioQualityStorageScreen(onBack = { navController.popBackStack() })
         }
         composable<WhatsNewRoute> {
             PendingScreen(LumenIcons.Notifications, stringResource(R.string.cd_notifications), onBack = { navController.popBackStack() })

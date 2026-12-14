@@ -27,6 +27,8 @@ import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.domain.model.Track
+import com.lumen.music.feature.downloads.DownloadTap
+import com.lumen.music.feature.downloads.rememberDownloadPrompts
 import com.lumen.music.feature.library.showConfirm
 import com.lumen.music.feature.mix.rememberMixArt
 import com.lumen.music.feature.player.LocalPlayerSheets
@@ -45,7 +47,8 @@ fun PlaylistDetailScreen(
     val context = LocalContext.current
     val sheets = LocalPlayerSheets.current
     val addedAll = stringResource(R.string.detail_added_all)
-    val downloadLater = stringResource(R.string.detail_download_later)
+    val removeDownloadLabel = stringResource(R.string.downloads_remove)
+    val prompts = rememberDownloadPrompts()
     val savedText = stringResource(R.string.detail_saved)
     val removedText = stringResource(R.string.detail_removed)
     val chooser = stringResource(R.string.detail_share_chooser)
@@ -68,10 +71,18 @@ fun PlaylistDetailScreen(
     val editIcon = LumenIcons.Edit
     val deleteIcon = LumenIcons.Delete
     val shareIcon = LumenIcons.Share
-    val downloadIcon = LumenIcons.Download
+    val removeDownloadIcon = LumenIcons.DownloadDone
     val detail = state.load.content
     val placeholder = playlistPlaceholder(detail, viewModel.key)
     val share = { detail?.shareUrl?.let { context.shareLink(detail.title, it, chooser) } ?: Unit }
+    val removeDownload = { prompts.confirmRemove(detail?.title.orEmpty()) { viewModel.downloads.remove() } }
+    val downloadTap =
+        DownloadTap(
+            start = { viewModel.downloads.start(prompts.started) },
+            pause = viewModel.downloads::pause,
+            resume = viewModel.downloads::resume,
+            remove = removeDownload,
+        )
     val actions =
         PlaylistDetailActions(
             onBack = onBack,
@@ -83,7 +94,7 @@ fun PlaylistDetailScreen(
                 overlays.showToast(if (state.saved) removedText else savedText, null)
                 viewModel.toggleSaved()
             },
-            onDownload = { overlays.showToast(downloadLater, downloadIcon) },
+            onDownload = { downloadTap.on(state.download) },
             onShare = share,
             onMore = {
                 detail?.let { current ->
@@ -96,6 +107,13 @@ fun PlaylistDetailScreen(
                                     overlays.showToast(addedAll, null)
                                 },
                             )
+                            if (state.download.exists) {
+                                add(
+                                    CollectionOption(removeDownloadIcon, removeDownloadLabel, DetailTags.OPTION_REMOVE_DOWNLOAD) {
+                                        removeDownload()
+                                    },
+                                )
+                            }
                             if (current.shareUrl != null) add(CollectionOption(shareIcon, shareLabel, DetailTags.OPTION_SHARE) { share() })
                             if (current.origin == PlaylistOrigin.Local) {
                                 add(CollectionOption(editIcon, editLabel, DetailTags.OPTION_EDIT) { onEdit(current.key) })
@@ -162,7 +180,13 @@ fun PlaylistDetailContent(
             item(key = "meta") { PlaylistMeta(detail) }
             item(key = "actions") {
                 DetailActionRow(
-                    state = ActionRowState(saved = state.saved, canSave = detail.canSave, canShare = detail.shareUrl != null),
+                    state =
+                        ActionRowState(
+                            saved = state.saved,
+                            canSave = detail.canSave,
+                            canShare = detail.shareUrl != null,
+                            download = state.download,
+                        ),
                     callbacks =
                         ActionRowCallbacks(
                             onToggleSaved = actions.onToggleSaved,

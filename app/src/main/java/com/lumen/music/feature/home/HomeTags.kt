@@ -62,7 +62,6 @@ object HomeTags {
     const val FRESH_TILE = "home_fresh_tile"
     const val NEW_FOR_YOU = "home_new_for_you"
     const val ARTIST = "home_artist"
-    const val OFFLINE_BANNER = "home_offline_banner"
     const val SECTION_RETRY = "home_section_retry"
     const val AVATAR = "home_avatar"
     const val BELL = "home_bell"

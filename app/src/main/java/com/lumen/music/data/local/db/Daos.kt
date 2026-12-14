@@ -321,21 +321,6 @@ interface HiddenTrackDao {
 }
 
 @Dao
-interface DownloadMetaDao {
-    @Upsert
-    suspend fun upsert(entity: DownloadMetaEntity)
-
-    @Query("DELETE FROM download_meta WHERE trackKey = :key")
-    suspend fun delete(key: String)
-
-    @Query("SELECT * FROM download_meta ORDER BY requestedAt DESC")
-    fun observeAll(): Flow<List<DownloadMetaEntity>>
-
-    @Query("SELECT * FROM download_meta WHERE trackKey = :key")
-    suspend fun get(key: String): DownloadMetaEntity?
-}
-
-@Dao
 interface NotificationDao {
     @Insert
     suspend fun insert(entity: NotificationEntity): Long

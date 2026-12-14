@@ -41,12 +41,14 @@ class RecordingResolver(
     private val urlFor: (TrackKey) -> String,
 ) : StreamResolver {
     val calls: MutableList<Pair<TrackKey, Boolean>> = CopyOnWriteArrayList()
+    val requests: MutableList<StreamRequest> = CopyOnWriteArrayList()
 
     override suspend fun resolve(
-        key: TrackKey,
+        request: StreamRequest,
         forceRefresh: Boolean,
     ): String {
-        calls += key to forceRefresh
-        return urlFor(key)
+        calls += request.key to forceRefresh
+        requests += request
+        return urlFor(request.key)
     }
 }

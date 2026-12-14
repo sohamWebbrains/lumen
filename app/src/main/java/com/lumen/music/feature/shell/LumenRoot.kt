@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -29,6 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.backdrop.LumenBackdrop
 import com.lumen.music.core.designsystem.backdrop.rememberArtworkPalette
+import com.lumen.music.core.designsystem.component.LocalOpenDownloads
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LocalHazeState
 import com.lumen.music.core.designsystem.theme.LumenTheme
@@ -42,6 +45,7 @@ import com.lumen.music.feature.player.PlayerPage
 import com.lumen.music.feature.player.PlayerSheets
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.ContentTarget
+import com.lumen.music.navigation.DownloadsRoute
 import com.lumen.music.navigation.LumenNavHost
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.navigation.chromeMode
@@ -62,6 +66,7 @@ fun LumenApp(
     val preferences by startupViewModel.preferences.collectAsStateWithLifecycle()
     val player by playerViewModel.state.collectAsStateWithLifecycle()
     val extras by nowPlayingViewModel.extras.collectAsStateWithLifecycle()
+    val offline by playerViewModel.offline.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var bloomDone by rememberSaveable { mutableStateOf(false) }
     var playerExpanded by rememberSaveable { mutableStateOf(false) }
@@ -117,6 +122,11 @@ fun LumenApp(
             overlayController = overlayController,
             extras = extras,
             sheets = sheets,
+            offline = offline,
+            onOpenDownloads = {
+                playerExpanded = false
+                navController.navigate(DownloadsRoute) { launchSingleTop = true }
+            },
         ) {
             if (ready != null) LumenNavHost(navController, ready.destination)
         }
@@ -139,12 +149,16 @@ fun LumenShell(
     extras: NowPlayingExtras = NowPlayingExtras(),
     sheets: PlayerSheets? = null,
     initialPlayerPage: PlayerPage = PlayerPage.NowPlaying,
+    offline: Boolean = false,
+    onOpenDownloads: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val bottomPadding = rememberBottomChromePadding(chromeMode, player.current != null)
+    val bannerVisible = offline && chromeMode != ChromeMode.None
+    val bannerInset by connectivityBannerInset(bannerVisible)
     val playerSheets = sheets ?: remember(overlayController) { PlayerSheets(overlayController) }
     OverlayHost(modifier.testTag(LumenRootTags.ROOT), controller = overlayController) {
-        CompositionLocalProvider(LocalPlayerSheets provides playerSheets) {
+        CompositionLocalProvider(LocalPlayerSheets provides playerSheets, LocalOpenDownloads provides onOpenDownloads) {
             Box(Modifier.fillMaxSize()) {
                 LumenBackdrop()
                 val hazeState = LocalHazeState.current
@@ -154,9 +168,11 @@ fun LumenShell(
                         Modifier
                             .fillMaxSize()
                             .then(source)
+                            .padding(top = bannerInset.coerceAtLeast(0.dp))
                             .testTag(LumenRootTags.CONTENT),
                     ) { content() }
                 }
+                ConnectivityBanner(bannerVisible, Modifier.align(Alignment.TopCenter))
                 BottomChrome(
                     mode = chromeMode,
                     player = player,

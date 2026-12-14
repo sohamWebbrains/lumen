@@ -178,18 +178,18 @@ class PlaybackLibraryTest {
             prefs.update { it.copy(streamQuality = AudioQuality.Low) }
             val resolver = CatalogStreamResolver(catalog, prefs, clock, ttl = Duration.ofMinutes(5))
 
-            val first = resolver.resolve(b.key, forceRefresh = false)
-            resolver.resolve(b.key, forceRefresh = false)
-            resolver.resolve(b.key, forceRefresh = true)
+            val first = resolver.resolve(StreamRequest(b.key), forceRefresh = false)
+            resolver.resolve(StreamRequest(b.key), forceRefresh = false)
+            resolver.resolve(StreamRequest(b.key), forceRefresh = true)
             resolver.invalidate(b.key)
-            resolver.resolve(b.key, forceRefresh = false)
+            resolver.resolve(StreamRequest(b.key), forceRefresh = false)
             clock.advanceMillis(Duration.ofMinutes(6).toMillis())
-            resolver.resolve(b.key, forceRefresh = false)
+            resolver.resolve(StreamRequest(b.key), forceRefresh = false)
 
             assertThat(first).isEqualTo("https://stream/b?q=Low")
             assertThat(jamendo.calls.count { it.startsWith("stream:") }).isEqualTo(4)
             assertThrows(StreamUnavailableException::class.java) {
-                kotlinx.coroutines.runBlocking { resolver.resolve(TrackKey("spotify:x"), forceRefresh = false) }
+                kotlinx.coroutines.runBlocking { resolver.resolve(StreamRequest(TrackKey("spotify:x")), forceRefresh = false) }
             }
         }
 }

@@ -5,10 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.repository.DownloadRepository
 import com.lumen.music.data.repository.LibraryItemsRepository
 import com.lumen.music.data.repository.SavedCollectionRepository
 import com.lumen.music.domain.model.CollectionKind
 import com.lumen.music.domain.model.ContentKey
+import com.lumen.music.domain.model.DownloadCollection
+import com.lumen.music.domain.model.DownloadKind
 import com.lumen.music.domain.model.SavedCollection
 import com.lumen.music.domain.model.Track
 import com.lumen.music.navigation.PlaylistRoute
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -36,11 +40,18 @@ class PlaylistDetailViewModel
         private val connectivity: ConnectivityObserver,
         private val player: PlayerController,
         private val libraryItems: LibraryItemsRepository,
+        downloadRepository: DownloadRepository,
     ) : ViewModel() {
-        val key: String = savedStateHandle.toRoute<PlaylistRoute>().key
+        private val route = savedStateHandle.toRoute<PlaylistRoute>()
+        val key: String = route.key
         private val mutableState = MutableStateFlow(PlaylistDetailUiState())
         val state: StateFlow<PlaylistDetailUiState> = mutableState.asStateFlow()
         private var loadJob: Job? = null
+        val downloads =
+            CollectionDownloads(downloadRepository, viewModelScope, key) {
+                mutableState.value.load.content
+                    ?.let { DownloadableCollection(it.toDownload(), it.tracks) }
+            }
         private val currentTracks: List<Track>
             get() =
                 mutableState.value.load.content
@@ -50,6 +61,11 @@ class PlaylistDetailViewModel
         init {
             load()
             viewModelScope.launch { collections.isSaved(key).collect { saved -> mutableState.update { it.copy(saved = saved) } } }
+            viewModelScope.launch {
+                downloads
+                    .summary(state.map { currentTracks })
+                    .collect { summary -> mutableState.update { it.copy(download = summary) } }
+            }
             viewModelScope.launch {
                 connectivity.isOnline
                     .drop(1)
@@ -63,7 +79,10 @@ class PlaylistDetailViewModel
         private fun load() {
             loadJob?.cancel()
             mutableState.update { it.copy(load = DetailLoad.Loading) }
-            loadJob = viewModelScope.launch { loader.load(key).collect { load -> mutableState.update { it.copy(load = load) } } }
+            loadJob =
+                viewModelScope.launch {
+                    loader.load(key, route.downloaded).collect { load -> mutableState.update { it.copy(load = load) } }
+                }
         }
 
         fun play() = start(0, shuffle = false)
@@ -118,6 +137,16 @@ class PlaylistDetailViewModel
             }
         }
     }
+
+private fun PlaylistDetail.toDownload(): DownloadCollection =
+    DownloadCollection(
+        key = key,
+        kind = if (origin == PlaylistOrigin.Mix) DownloadKind.Mix else DownloadKind.Playlist,
+        title = title,
+        subtitle = owner,
+        artworkUrl = artwork,
+        source = source,
+    )
 
 fun PlaylistDetail.playbackContext(): PlaybackContext =
     PlaybackContext(

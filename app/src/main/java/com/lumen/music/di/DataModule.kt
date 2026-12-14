@@ -236,9 +236,6 @@ object DataModule {
     fun provideNotificationDao(database: LumenDatabase) = database.notificationDao()
 
     @Provides
-    fun provideDownloadMetaDao(database: LumenDatabase) = database.downloadMetaDao()
-
-    @Provides
     fun provideScrobbleDao(database: LumenDatabase) = database.scrobbleDao()
 
     @Provides

@@ -28,9 +28,11 @@ import com.lumen.music.playback.PlaybackEvents
 import com.lumen.music.playback.PlayerController
 import com.lumen.music.testutil.FakeConnectivity
 import com.lumen.music.testutil.FakeCoverFiles
+import com.lumen.music.testutil.FakeDownloadEngine
 import com.lumen.music.testutil.FakeMusicSource
 import com.lumen.music.testutil.MutableClock
 import com.lumen.music.testutil.inMemoryDatabase
+import com.lumen.music.testutil.testDownloads
 import com.lumen.music.testutil.testPreferences
 import com.lumen.music.testutil.testTrack
 import kotlinx.coroutines.CoroutineScope
@@ -79,7 +81,9 @@ class DetailHarness(
             clock,
         )
     val player = PlayerController({ exoPlayer }, mainLooperScope, PlaybackEvents())
-    val playlistLoader = PlaylistDetailLoader(catalog, library, mixes)
+    val downloadEngine = FakeDownloadEngine()
+    val downloads = testDownloads(db, downloadEngine, clock)
+    val playlistLoader = PlaylistDetailLoader(catalog, library, mixes, downloads)
 
     fun route(key: String) = SavedStateHandle(mapOf("key" to key))
 

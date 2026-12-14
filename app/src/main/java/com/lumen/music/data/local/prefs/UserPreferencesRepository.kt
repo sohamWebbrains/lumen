@@ -67,6 +67,7 @@ class UserPreferencesRepository(
             monoAudio = prefs.or(Keys.MONO_AUDIO, defaults.monoAudio),
             streamQuality = enumOr(prefs[Keys.STREAM_QUALITY], defaults.streamQuality),
             downloadQuality = enumOr(prefs[Keys.DOWNLOAD_QUALITY], defaults.downloadQuality),
+            downloadWifiOnly = prefs.or(Keys.DOWNLOAD_WIFI_ONLY, defaults.downloadWifiOnly),
             cacheLimitMb = prefs.or(Keys.CACHE_LIMIT_MB, defaults.cacheLimitMb),
             eqEnabled = prefs.or(Keys.EQ_ENABLED, defaults.eqEnabled),
             eqPreset = enumOr(prefs[Keys.EQ_PRESET], defaults.eqPreset),
@@ -112,6 +113,7 @@ class UserPreferencesRepository(
         prefs[Keys.MONO_AUDIO] = value.monoAudio
         prefs[Keys.STREAM_QUALITY] = value.streamQuality.name
         prefs[Keys.DOWNLOAD_QUALITY] = value.downloadQuality.name
+        prefs[Keys.DOWNLOAD_WIFI_ONLY] = value.downloadWifiOnly
         prefs[Keys.CACHE_LIMIT_MB] = value.cacheLimitMb
         prefs[Keys.EQ_ENABLED] = value.eqEnabled
         prefs[Keys.EQ_PRESET] = value.eqPreset.name
@@ -174,6 +176,7 @@ class UserPreferencesRepository(
         val MONO_AUDIO = booleanPreferencesKey("monoAudio")
         val STREAM_QUALITY = stringPreferencesKey("streamQuality")
         val DOWNLOAD_QUALITY = stringPreferencesKey("downloadQuality")
+        val DOWNLOAD_WIFI_ONLY = booleanPreferencesKey("downloadWifiOnly")
         val CACHE_LIMIT_MB = intPreferencesKey("cacheLimitMb")
         val EQ_ENABLED = booleanPreferencesKey("eqEnabled")
         val EQ_PRESET = stringPreferencesKey("eqPreset")

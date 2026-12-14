@@ -4,10 +4,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.lumen.music.core.designsystem.component.OfflineTags
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.data.source.fixture.FixtureCatalog
 import com.lumen.music.feature.mix.MadeForYouContent
@@ -42,6 +45,7 @@ class Phase6ScreenshotTest {
     @Composable
     private fun Shell(
         mode: ChromeMode = ChromeMode.Full,
+        offline: Boolean = false,
         content: @Composable () -> Unit,
     ) {
         LumenTheme {
@@ -55,6 +59,7 @@ class Phase6ScreenshotTest {
                 onPlayerExpandedChange = {},
                 showSplash = false,
                 onSplashBloomFinished = {},
+                offline = offline,
             ) { Box(Modifier.fillMaxSize()) { content() } }
         }
     }
@@ -85,7 +90,9 @@ class Phase6ScreenshotTest {
                 fresh = SectionState.Ready(emptyList()),
                 recentArtists = SectionState.Ready(HomeFixtures.RecentArtists),
             )
-        composeRule.setContent { Shell { HomeContent(offline, HomeActions()) } }
+        composeRule.setContent { Shell(offline = true) { HomeContent(offline, HomeActions()) } }
+        composeRule.mainClock.advanceTimeBy(BANNER_MS)
+        composeRule.onNodeWithTag(OfflineTags.BANNER).assertIsDisplayed()
 
         composeRule.onRoot().captureRoboImage(path("04-home-offline"))
     }
@@ -100,4 +107,8 @@ class Phase6ScreenshotTest {
     }
 
     private fun path(name: String) = "src/test/screenshots/screens/$name.png"
+
+    private companion object {
+        const val BANNER_MS = 1_500L
+    }
 }

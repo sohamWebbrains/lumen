@@ -53,6 +53,8 @@ class SchemaTest {
             "search_history",
             "hidden_tracks",
             "download_meta",
+            "download_collections",
+            "download_collection_tracks",
             "notifications",
             "mix_cache",
             "saved_collections",

@@ -173,7 +173,7 @@ class SpotifyClient(
                 ExternalPlaylistSummary(
                     id = id,
                     title = item.str("name").orEmpty(),
-                    trackCount = (item.long("tracks", "total") ?: item.long("items", "total") ?: 0L).toInt(),
+                    trackCount = (item.long("items", "total") ?: item.long("tracks", "total") ?: 0L).toInt(),
                     artworkUrl = item.str("images", 0, "url"),
                     url = "https://open.spotify.com/playlist/$id",
                 )
@@ -190,7 +190,7 @@ class SpotifyClient(
                 apiUrl
                     .newBuilder()
                     .addPathSegments("v1/playlists/$id")
-                    .addQueryParameter("fields", "name,description,images(url),tracks.total")
+                    .addQueryParameter("fields", "name,description,images(url)")
                     .build(),
                 token,
             )
@@ -198,13 +198,15 @@ class SpotifyClient(
         var next: HttpUrl? =
             apiUrl
                 .newBuilder()
-                .addPathSegments("v1/playlists/$id/tracks")
+                .addPathSegments("v1/playlists/$id/items")
                 .addQueryParameter("limit", PAGE_LIMIT.toString())
-                .addQueryParameter("fields", "items(track(name,duration_ms,type,artists(name),album(name))),next")
+                .addQueryParameter("fields", "items(item($TRACK_FIELDS),track($TRACK_FIELDS)),next")
                 .build()
         while (next != null && tracks.size < MAX_TRACKS) {
             val page = get(next, token)
-            page.objects("items").mapNotNullTo(tracks) { item -> item.obj("track")?.takeIf { it.str("type") != "episode" }?.let(::target) }
+            page.objects("items").mapNotNullTo(tracks) { entry ->
+                (entry.obj("item") ?: entry.obj("track"))?.takeIf { it.str("type") != "episode" }?.let(::target)
+            }
             next = page.str("next")?.toHttpUrl()?.let(::rebase)
         }
         return ExternalPlaylist(
@@ -308,6 +310,9 @@ class SpotifyClient(
                 .build()
         val text =
             http.newCall(request).await().use { response ->
+                if (response.code == TOO_MANY_REQUESTS || response.code >= SERVER_ERROR) {
+                    throw SpotifyApiException(response.code, response.message)
+                }
                 if (!response.isSuccessful) return null
                 response.body.string()
             }
@@ -353,5 +358,8 @@ class SpotifyClient(
         private const val MS_PER_SECOND = 1000L
         private const val UNAUTHORIZED = 401
         private const val NOT_FOUND = 404
+        private const val TOO_MANY_REQUESTS = 429
+        private const val SERVER_ERROR = 500
+        private const val TRACK_FIELDS = "name,duration_ms,type,artists(name),album(name)"
     }
 }

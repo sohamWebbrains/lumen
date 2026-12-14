@@ -30,7 +30,7 @@
 | 9 | Player experience | 13, 14, 15, 16, 26, 27, 28 | ☑ 2026-12-10 (all seven screens, tests and parity done; the gesture feel at 120 Hz, Bluetooth switching and sharing to real apps await the user's check on the phone) |
 | 10 | Library & playlists | 08, 09, 17, 18, 19, 20, 35b | ☑ 2026-12-10 (library, Liked Songs, add/create/edit playlist and history with tests and parity done; the photo picker, keyboard and drag feel await the user's check on the phone) |
 | 11 | More sources: JioSaavn, YouTube Music, YouTube, Spotify import, Last.fm | Sources screen, Import sheet (no reference images) | ☑ 2026-12-14 (JioSaavn and YouTube Music verified live; Spotify and Last.fm built and tested against doc fixtures but await the user's own keys; playback on the phone awaits the user's check) |
-| 12 | Offline, downloads, storage | 21, 33, 35a | ☐ |
+| 12 | Offline, downloads, storage | 21, 33, 35a | ☑ 2026-12-14 (download engine, all three screens, tests and parity done; real downloads from all four sources verified live; airplane-mode playback and the `adb shell du` comparison on the phone await the user's check) |
 | 13 | Profile, stats, What's new | 22, 24, 30 | ☐ |
 | 14 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 | ☐ |
 | 15 | Polish, performance, QA, release APK | All | ☐ |
@@ -1507,9 +1507,25 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 - Screenshots and parity: 21, 33, 35a.
 
 ### DoD
-- [ ] A downloaded playlist plays fully in airplane mode
-- [ ] Storage numbers match `adb shell du` within ±5%
-- [ ] Parity check passed for 21, 33, 35a
+- [ ] A downloaded playlist plays fully in airplane mode (passes in a Robolectric test that shuts the server down and plays every song to the end; the real airplane-mode check awaits the user's phone)
+- [ ] Storage numbers match `adb shell du` within ±5% (passes against the files on disk in tests; the `adb shell du` check awaits the user's phone)
+- [x] Parity check passed for 21, 33, 35a (side-by-side with the references; remaining gaps are listed in the Outcome)
+
+### Outcome (2026-12-14)
+- **Engine:** `LumenDownloadService` + Media3 `DownloadManager`, two downloads at a time, Wi-Fi only by default. Unfinished downloads resume when the network returns, after a restart of the app, and through `PlatformScheduler` after a reboot.
+- **Separate cache:** 12.1 says both "sharing the `SimpleCache` with playback" and "a separate `downloadCache`"; the separate cache was built, in `filesDir/downloads`. The player reads it first, then the stream cache, then the network.
+- **Cache keys:** downloads are stored under the plain `TrackKey`. Streams are stored under the key plus the quality, so changing the streaming quality no longer replays the old quality from the cache.
+- **Links that expire mid-download** (YouTube, Jamendo) are resolved again and the download continues where it stopped. If the new file has a different length, the partial file is deleted and the song starts over.
+- **Download quality per source:** see `PROJECT.md` §3.5.
+- **What can be downloaded:** single songs (Track options), playlists, albums and Liked Songs. Liked Songs and the user's own playlists follow later changes. A remote playlist that gained songs offers Download again. A song used in two places keeps its file until the last use is removed.
+- **Offline pages:** a downloaded playlist or album opens from its saved copy when there is no network.
+- **Room v6** (AutoMigration 5→6): `download_meta.pinned`, `download_collections`, `download_collection_tracks`.
+- **Banner:** the per-screen offline banners were replaced by one global banner. It waits 700 ms, so a short drop doesn't flash it.
+- **35a text:** "Your saved music is ready to play.", as in the reference image, not the wording in 12.4.
+- **Extras:** a "Download over Wi-Fi only" switch on 33, and a button on 21 that opens 33 until Settings (31) exists in Phase 14.
+- **Airplane-mode test:** done in Robolectric instead of as an instrumented test, because no device or emulator was available.
+- **Parity gaps:** 21 has the extra settings button; 33 has the extra notes, Wi-Fi switch and limit chips; the 35a cloud is drawn in code and is flatter than the rendered glass in the reference.
+- **Not done (not in the spec):** a downloaded mark on track rows, and a Downloads folder in Android Auto.
 
 ---
 

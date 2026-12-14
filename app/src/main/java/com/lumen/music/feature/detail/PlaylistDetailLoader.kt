@@ -1,6 +1,7 @@
 package com.lumen.music.feature.detail
 
 import com.lumen.music.data.repository.CatalogRepository
+import com.lumen.music.data.repository.DownloadRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.catching
 import com.lumen.music.domain.model.ContentKey
@@ -9,6 +10,7 @@ import com.lumen.music.domain.model.Playlist
 import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.usecase.BuildMixesUseCase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -19,13 +21,42 @@ class PlaylistDetailLoader
         private val catalog: CatalogRepository,
         private val library: LibraryRepository,
         private val mixes: BuildMixesUseCase,
+        private val downloads: DownloadRepository,
     ) {
-        fun load(key: String): Flow<DetailLoad<PlaylistDetail>> =
+        fun load(
+            key: String,
+            preferDownloaded: Boolean = false,
+        ): Flow<DetailLoad<PlaylistDetail>> =
+            if (preferDownloaded) {
+                flow { downloaded(key)?.let { emit(it) } ?: emitAll(current(key)) }
+            } else {
+                current(key)
+            }
+
+        private fun current(key: String): Flow<DetailLoad<PlaylistDetail>> =
             when (originOf(key)) {
                 PlaylistOrigin.Local -> local(key)
                 PlaylistOrigin.Mix -> mix(key)
                 PlaylistOrigin.Remote -> remote(key)
             }
+
+        private suspend fun downloaded(key: String): DetailLoad.Ready<PlaylistDetail>? {
+            val collection = downloads.collection(key) ?: return null
+            val tracks = downloads.collectionTracks(key)
+            return DetailLoad.Ready(
+                PlaylistDetail(
+                    key = key,
+                    origin = originOf(key),
+                    title = collection.title,
+                    owner = collection.subtitle,
+                    ownerAvatar = null,
+                    artwork = collection.artworkUrl,
+                    source = collection.source,
+                    tracks = tracks,
+                    trackCount = tracks.size,
+                ),
+            )
+        }
 
         private fun local(key: String): Flow<DetailLoad<PlaylistDetail>> =
             library.playlist(ContentKey.rawIdOf(key)).map { playlist ->
@@ -51,7 +82,7 @@ class PlaylistDetailLoader
                             playlist?.let { DetailLoad.Ready(it.toDetail(PlaylistOrigin.Remote)) }
                                 ?: DetailLoad.NotFound
                         },
-                        onFailure = ::failureOf,
+                        onFailure = { error -> downloaded(key) ?: failureOf(error) },
                     )
                 emit(load)
                 load.content?.let { catalog.remember(it.tracks) }

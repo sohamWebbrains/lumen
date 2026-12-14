@@ -118,11 +118,21 @@ class CatalogRepository(
     suspend fun streamUri(
         key: TrackKey,
         quality: AudioQuality,
+    ): String? = audioUri(key) { track -> streamUri(track, quality) }
+
+    suspend fun downloadUri(
+        key: TrackKey,
+        quality: AudioQuality,
+    ): String? = audioUri(key) { track -> downloadUri(track, quality) }
+
+    private suspend fun audioUri(
+        key: TrackKey,
+        block: suspend MusicSource.(Track) -> String?,
     ): String? {
         val source = registry.forKey(key.value) ?: return null
         if (!registry.isEnabled(source.id)) throw SourceDisabledException(source.id)
         val track = trackDao.get(key.value)?.toDomain() ?: placeholder(key)
-        return tracked(source) { source.streamUri(track, quality) }
+        return tracked(source) { source.block(track) }
     }
 
     fun isEnabled(source: SourceId): Boolean = registry.isEnabled(source)

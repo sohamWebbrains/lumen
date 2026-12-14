@@ -34,7 +34,10 @@ class SmartReplaceResolver(
     fun observeAlias(key: TrackKey): Flow<TrackKey?> =
         aliases.observe(key.value).map { it?.let { alias -> TrackKey(alias.replacementKey) } }
 
-    suspend fun replace(key: TrackKey): Track? =
+    suspend fun replace(
+        key: TrackKey,
+        announce: Boolean = true,
+    ): Track? =
         lock.withLock {
             if (!enabled()) return@withLock null
             aliasFor(key)?.let { existing -> return@withLock catalog.track(existing) }
@@ -42,7 +45,7 @@ class SmartReplaceResolver(
             val match = matcher.match(MatchTarget.of(original), exclude = setOfNotNull(original.source)) ?: return@withLock null
             aliases.upsert(TrackAliasEntity(key.value, match.track.key.value, match.score, clock.millis()))
             catalog.remember(listOf(match.track))
-            events.emit(PlaybackEvent.PlayedInstead(original.title, match.track.source.displayName))
+            if (announce) events.emit(PlaybackEvent.PlayedInstead(original.title, match.track.source.displayName))
             match.track
         }
 

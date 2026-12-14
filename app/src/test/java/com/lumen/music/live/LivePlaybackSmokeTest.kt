@@ -119,8 +119,8 @@ class LivePlaybackSmokeTest {
             }
         val byKey = queue.associateBy { it.key }
         val resolver =
-            StreamResolver { key, _ ->
-                val track = byKey.getValue(key)
+            StreamResolver { request, _ ->
+                val track = byKey.getValue(request.key)
                 requireNotNull(sources.getValue(track.source).streamUri(track, AudioQuality.Normal))
             }
         val mediaCache =

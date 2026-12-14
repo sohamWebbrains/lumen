@@ -85,6 +85,11 @@ interface MusicSource {
         quality: AudioQuality,
     ): String?
 
+    suspend fun downloadUri(
+        track: Track,
+        quality: AudioQuality,
+    ): String? = streamUri(track, quality)
+
     suspend fun homeFeed(): List<HomeShelf> = emptyList()
 
     suspend fun charts(region: String): List<Playlist> = emptyList()

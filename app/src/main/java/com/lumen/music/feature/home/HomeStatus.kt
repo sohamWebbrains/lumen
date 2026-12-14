@@ -53,26 +53,6 @@ import com.lumen.music.feature.mix.subtitle
 import com.lumen.music.feature.mix.title
 
 @Composable
-fun OfflineBanner(modifier: Modifier = Modifier) {
-    val colors = LumenTheme.colors
-    GlassSurface(
-        modifier = modifier.testTag(HomeTags.OFFLINE_BANNER),
-        shape = LumenTheme.shapes.pill,
-        tone = GlassTone.Thin,
-        shadow = false,
-    ) {
-        Row(
-            Modifier.padding(horizontal = BANNER_PADDING, vertical = BANNER_VERTICAL),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(BANNER_GAP),
-        ) {
-            Icon(LumenIcons.WifiOff, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(BANNER_ICON))
-            Text(stringResource(R.string.home_offline_banner), style = LumenTheme.typography.caption, color = colors.textSecondary)
-        }
-    }
-}
-
-@Composable
 fun SectionRetry(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
@@ -106,7 +86,6 @@ fun SectionRetry(
 }
 
 private val BANNER_PADDING = 14.dp
-private val BANNER_VERTICAL = 8.dp
 private val RETRY_VERTICAL = 12.dp
 private val BANNER_GAP = 8.dp
 private val BANNER_ICON = 16.dp

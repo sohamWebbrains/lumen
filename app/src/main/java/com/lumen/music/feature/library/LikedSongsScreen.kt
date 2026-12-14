@@ -59,6 +59,8 @@ import com.lumen.music.feature.detail.DetailTags
 import com.lumen.music.feature.detail.collapsingTitle
 import com.lumen.music.feature.detail.rememberCollapsingTitle
 import com.lumen.music.feature.detail.showCollectionOptions
+import com.lumen.music.feature.downloads.downloadStatusText
+import com.lumen.music.feature.downloads.rememberDownloadPrompts
 import com.lumen.music.feature.player.LocalPlayerSheets
 
 @Composable
@@ -75,6 +77,7 @@ fun LikedSongsScreen(
     val queueLabel = stringResource(R.string.collection_options_add_to_queue)
     val addedAll = stringResource(R.string.detail_added_all)
     val queueIcon = LumenIcons.PlaylistAdd
+    val prompts = rememberDownloadPrompts()
     val placeholder = rememberArtworkPlaceholder(LikedSongsViewModel.CONTEXT_KEY, null)
     LikedSongsContent(
         state = state,
@@ -85,6 +88,9 @@ fun LikedSongsScreen(
                 onShuffle = viewModel::shuffle,
                 onPlayFrom = viewModel::playFrom,
                 onTrackOptions = { track -> sheets?.trackOptions(track) },
+                onDownload = { enabled ->
+                    if (enabled) viewModel.download(title, prompts.started) else prompts.confirmRemove(title) { viewModel.removeDownload() }
+                },
                 onMore = {
                     overlays.showCollectionOptions(
                         CollectionHeader(title, subtitle, null, placeholder),
@@ -151,7 +157,7 @@ fun LikedSongsContent(
                 }
             }
             item(key = "actions") { HeroActions(state.tracks.isNotEmpty(), actions) }
-            item(key = "download") { DownloadRow() }
+            item(key = "download") { DownloadRow(state, actions.onDownload) }
             item(key = "songs_header") {
                 Text(
                     stringResource(R.string.liked_songs_header),
@@ -210,7 +216,10 @@ private fun HeroActions(
 }
 
 @Composable
-private fun DownloadRow() {
+private fun DownloadRow(
+    state: LikedUiState,
+    onDownload: (Boolean) -> Unit,
+) {
     val colors = LumenTheme.colors
     GlassSurface(
         modifier =
@@ -232,13 +241,22 @@ private fun DownloadRow() {
                     style = LumenTheme.typography.rowTitle.copy(fontSize = DOWNLOAD_TEXT.sp, fontWeight = FontWeight.SemiBold),
                     color = colors.textPrimary,
                 )
-                Text(
-                    stringResource(R.string.liked_download_soon),
-                    style = LumenTheme.typography.caption,
-                    color = colors.textTertiary,
-                )
+                if (state.downloading && state.download.exists) {
+                    Text(
+                        downloadStatusText(state.download, state.wifiOnly),
+                        style = LumenTheme.typography.caption,
+                        color = colors.textTertiary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-            GlassSwitch(checked = false, onCheckedChange = {}, enabled = false, modifier = Modifier.testTag(LibraryTags.LIKED_DOWNLOAD))
+            GlassSwitch(
+                checked = state.downloading,
+                onCheckedChange = onDownload,
+                enabled = state.loaded,
+                modifier = Modifier.testTag(LibraryTags.LIKED_DOWNLOAD),
+            )
         }
     }
 }

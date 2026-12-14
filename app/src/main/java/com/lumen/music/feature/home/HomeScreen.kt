@@ -43,6 +43,7 @@ import com.lumen.music.core.designsystem.component.CircleAvatar
 import com.lumen.music.core.designsystem.component.EmptyState
 import com.lumen.music.core.designsystem.component.GlassSectionHeader
 import com.lumen.music.core.designsystem.component.LumenWordmark
+import com.lumen.music.core.designsystem.component.OfflineState
 import com.lumen.music.core.designsystem.glass.GlassChip
 import com.lumen.music.core.designsystem.glass.GlassChipSize
 import com.lumen.music.core.designsystem.glass.GlassIconButton
@@ -110,11 +111,6 @@ fun HomeContent(
             ) {
                 item(key = "header") { HomeHeader(state, actions) }
                 item(key = "filters") { FilterRow(state.filter, actions.onFilter) }
-                if (state.offline) {
-                    item(key = "offline") {
-                        OfflineBanner(Modifier.padding(horizontal = dimens.screenPadding).padding(bottom = SECTION_GAP))
-                    }
-                }
                 state.visibleSections.forEachIndexed { index, section ->
                     item(key = section.name, contentType = section) {
                         Box(Modifier.staggeredBubbleIn(index, bubbleIn, section.name)) {
@@ -136,8 +132,12 @@ fun HomeContent(
 private fun LazyListScope.emptyHint(state: HomeUiState) {
     if (state.visibleSections.isNotEmpty()) return
     item(key = "empty") {
+        if (state.offline) {
+            OfflineState(Modifier.fillMaxWidth().padding(top = EMPTY_TOP))
+            return@item
+        }
         EmptyState(
-            icon = if (state.offline) LumenIcons.WifiOff else LumenIcons.MusicNote,
+            icon = LumenIcons.MusicNote,
             title = stringResource(R.string.home_empty_title),
             body = stringResource(R.string.home_empty_body),
             modifier = Modifier.fillMaxWidth().padding(top = EMPTY_TOP),

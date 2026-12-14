@@ -94,11 +94,11 @@ class HomeScreensTest {
     }
 
     @Test
-    fun given_offline_when_shown_then_bannerVisibleAndFailedSectionsHidden() {
+    fun given_offline_when_shown_then_cachedSectionsStayAndFailedSectionsHide() {
         val state = HomeFixtures.Ready.copy(offline = true, trending = SectionState.Failed, fresh = SectionState.Ready(emptyList()))
         composeRule.setContent { LumenTheme { HomeContent(state, HomeActions()) } }
 
-        composeRule.onNodeWithTag(HomeTags.OFFLINE_BANNER).assertExists()
+        composeRule.onNodeWithText("Made for you").assertExists()
         composeRule.onNodeWithTag(HomeTags.SECTION_RETRY).assertDoesNotExist()
         composeRule.onNodeWithText("Fresh releases").assertDoesNotExist()
     }

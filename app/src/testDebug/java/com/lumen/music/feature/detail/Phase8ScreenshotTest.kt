@@ -51,6 +51,7 @@ class Phase8ScreenshotTest {
     private fun Shell(
         player: PlayerUiState = playing,
         expanded: Boolean = false,
+        offline: Boolean = false,
         content: @Composable () -> Unit,
     ) {
         LumenTheme {
@@ -65,6 +66,7 @@ class Phase8ScreenshotTest {
                     onPlayerExpandedChange = {},
                     showSplash = false,
                     onSplashBloomFinished = {},
+                    offline = offline,
                 ) { Box(Modifier.fillMaxSize()) { content() } }
             }
         }
@@ -141,7 +143,7 @@ class Phase8ScreenshotTest {
     @Test
     fun given_offline_when_playlistPage_then_offlineShows() {
         composeRule.setContent {
-            Shell(PlayerUiState()) {
+            Shell(PlayerUiState(), offline = true) {
                 PlaylistDetailContent(
                     PlaylistDetailUiState(DetailLoad.Failed(offline = true)),
                     PlaylistDetailActions(),
@@ -150,6 +152,7 @@ class Phase8ScreenshotTest {
             }
         }
 
+        composeRule.mainClock.advanceTimeBy(BANNER_MS)
         composeRule.onRoot().captureRoboImage(path("10-playlist-detail-offline"))
     }
 
@@ -210,6 +213,7 @@ class Phase8ScreenshotTest {
 
     private companion object {
         const val SHEET_SETTLE_MS = 1_500L
+        const val BANNER_MS = 1_500L
         const val AFTERGLOW_DURATION_MS = 8_040_000L
     }
 }

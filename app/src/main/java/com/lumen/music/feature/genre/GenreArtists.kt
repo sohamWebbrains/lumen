@@ -80,7 +80,6 @@ import com.lumen.music.data.repository.SearchTab
 import com.lumen.music.domain.model.Genre
 import com.lumen.music.domain.model.Playlist
 import com.lumen.music.domain.model.Track
-import com.lumen.music.feature.home.OfflineBanner
 import com.lumen.music.feature.home.SectionRetry
 import com.lumen.music.feature.home.SectionState
 import com.lumen.music.feature.search.SectionHeader

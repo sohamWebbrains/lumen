@@ -104,6 +104,37 @@ data class DownloadMetaEntity(
     @PrimaryKey val trackKey: String,
     val requestedAt: Long,
     val quality: String,
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
+)
+
+@Entity(tableName = "download_collections", indices = [Index("requestedAt")])
+data class DownloadCollectionEntity(
+    @PrimaryKey val key: String,
+    val kind: String,
+    val title: String,
+    val subtitle: String?,
+    val artworkUrl: String?,
+    val source: String,
+    val requestedAt: Long,
+)
+
+@Entity(
+    tableName = "download_collection_tracks",
+    primaryKeys = ["collectionKey", "trackKey"],
+    indices = [Index("trackKey")],
+    foreignKeys = [
+        ForeignKey(
+            entity = DownloadCollectionEntity::class,
+            parentColumns = ["key"],
+            childColumns = ["collectionKey"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class DownloadCollectionTrackEntity(
+    val collectionKey: String,
+    val trackKey: String,
+    val position: Int,
 )
 
 @Entity(tableName = "notifications", indices = [Index("createdAt")])

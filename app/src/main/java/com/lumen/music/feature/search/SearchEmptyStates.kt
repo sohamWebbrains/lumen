@@ -34,6 +34,7 @@ import com.lumen.music.R
 import com.lumen.music.core.designsystem.component.EmptyState
 import com.lumen.music.core.designsystem.component.EyebrowText
 import com.lumen.music.core.designsystem.component.GlassOrb
+import com.lumen.music.core.designsystem.component.OfflineState
 import com.lumen.music.core.designsystem.glass.GlassPill
 import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.icon.LumenIcons
@@ -122,12 +123,7 @@ fun SearchSuggestion.label(): String =
 
 @Composable
 internal fun OfflineResults() {
-    EmptyState(
-        icon = LumenIcons.WifiOff,
-        title = stringResource(R.string.search_offline_title),
-        body = stringResource(R.string.search_offline_body),
-        modifier = Modifier.fillMaxWidth().padding(top = STATE_TOP).testTag(SearchTags.OFFLINE),
-    )
+    OfflineState(Modifier.fillMaxWidth().padding(top = STATE_TOP).testTag(SearchTags.OFFLINE))
 }
 
 @Composable

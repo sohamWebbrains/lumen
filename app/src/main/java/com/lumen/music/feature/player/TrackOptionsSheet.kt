@@ -39,6 +39,7 @@ fun TrackOptionsSheet(
     liked: Boolean,
     handlers: TrackOptionHandlers,
     modifier: Modifier = Modifier,
+    downloaded: Boolean = false,
 ) {
     val colors = LumenTheme.colors
     Column(
@@ -109,7 +110,12 @@ fun TrackOptionsSheet(
             OptionRow(LumenIcons.Person, stringResource(R.string.track_options_go_to_artist), TrackOptionsTags.GO_TO_ARTIST, it)
         }
         OptionRow(LumenIcons.Share, stringResource(R.string.track_options_share), TrackOptionsTags.SHARE, handlers.onShare)
-        OptionRow(LumenIcons.Download, stringResource(R.string.track_options_download), TrackOptionsTags.DOWNLOAD, handlers.onDownload)
+        OptionRow(
+            if (downloaded) LumenIcons.DownloadDone else LumenIcons.Download,
+            stringResource(if (downloaded) R.string.downloads_remove else R.string.track_options_download),
+            TrackOptionsTags.DOWNLOAD,
+            handlers.onDownload,
+        )
         OptionRow(LumenIcons.Info, stringResource(R.string.track_options_credits), TrackOptionsTags.CREDITS, handlers.onCredits)
         OptionRow(LumenIcons.Timer, stringResource(R.string.track_options_sleep_timer), TrackOptionsTags.SLEEP_TIMER, handlers.onSleepTimer)
         handlers.onResetSource?.let {

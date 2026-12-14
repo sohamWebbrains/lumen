@@ -224,6 +224,24 @@ class JamendoContractTest {
         }
 
     @Test
+    fun given_veryHighQuality_when_downloadUri_then_asksForFlacAndUsesTheDownloadLink() =
+        runTest {
+            val uri = source.downloadUri(testTrack(SourceId.JAMENDO, "2069449"), AudioQuality.VeryHigh)
+
+            assertThat(lastTracksQuery("audiodlformat")).isEqualTo("flac")
+            assertThat(uri).contains("/download/track/2069449/")
+        }
+
+    @Test
+    fun given_highQuality_when_downloadUri_then_usesTheStreamFile() =
+        runTest {
+            val uri = source.downloadUri(testTrack(SourceId.JAMENDO, "2069449"), AudioQuality.High)
+
+            assertThat(uri).startsWith("https://prod-1.storage.jamendo.com/?trackid=2069449")
+            assertThat(lastTracksQuery("audiodlformat")).isNull()
+        }
+
+    @Test
     fun given_failedHeader_when_calling_then_throwsSourceApiException() {
         dispatcher.inline["/v3.0/tracks/"] = jsonResponse(ApiFixtures.read("jamendo/error_invalid_client.json"))
 

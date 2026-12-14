@@ -32,6 +32,7 @@ data object MadeForYouRoute
 @Serializable
 data class PlaylistRoute(
     val key: String,
+    val downloaded: Boolean = false,
 )
 
 @Serializable
@@ -68,6 +69,9 @@ data object DownloadsRoute
 
 @Serializable
 data object SourcesSettingsRoute
+
+@Serializable
+data object AudioQualityStorageRoute
 
 enum class TopLevelDestination(
     val route: Any,

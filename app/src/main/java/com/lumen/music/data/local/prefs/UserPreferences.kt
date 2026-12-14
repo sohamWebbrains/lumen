@@ -34,6 +34,7 @@ data class UserPreferences(
     val monoAudio: Boolean = false,
     val streamQuality: AudioQuality = AudioQuality.High,
     val downloadQuality: AudioQuality = AudioQuality.High,
+    val downloadWifiOnly: Boolean = true,
     val cacheLimitMb: Int = DEFAULT_CACHE_LIMIT_MB,
     val eqEnabled: Boolean = false,
     val eqPreset: EqPreset = EqPreset.Flat,
@@ -63,6 +64,7 @@ data class UserPreferences(
         const val MAX_CROSSFADE_SECONDS = 12
         const val DEFAULT_CACHE_LIMIT_MB = 1024
         const val EQ_BAND_COUNT = 5
+        val CacheLimitsMb: List<Int> = listOf(512, 1024, 2048, 4096)
         val FlatBands: List<Float> = List(EQ_BAND_COUNT) { 0f }
         val DefaultSaavnLanguages: Set<String> = setOf("hindi", "english")
         val SaavnLanguages: List<String> =

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.database.DatabaseProvider
 import androidx.media3.datasource.DataSource
 import com.lumen.music.R
 import com.lumen.music.data.local.db.LumenDatabase
@@ -16,6 +17,7 @@ import com.lumen.music.data.source.SourcePreferences
 import com.lumen.music.domain.usecase.TrackMatcher
 import com.lumen.music.playback.AudioOutputs
 import com.lumen.music.playback.CatalogStreamResolver
+import com.lumen.music.playback.DownloadCache
 import com.lumen.music.playback.LastQueueStore
 import com.lumen.music.playback.LibraryBrowseTree
 import com.lumen.music.playback.MediaControllerConnector
@@ -37,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
+import java.io.File
 import java.time.Clock
 import javax.inject.Singleton
 
@@ -49,7 +52,9 @@ object PlaybackModule {
     fun providePlaybackCache(
         @ApplicationContext context: Context,
         preferences: UserPreferencesRepository,
-    ): PlaybackCache = PlaybackCache(context) { runBlocking { preferences.current().cacheLimitMb } * PlaybackCache.BYTES_PER_MB }
+        database: DatabaseProvider,
+    ): PlaybackCache =
+        PlaybackCache(File(context.cacheDir, PlaybackCache.DIRECTORY), database) { runBlocking { preferences.current().cacheLimitMb } }
 
     @Provides
     @Singleton
@@ -83,14 +88,21 @@ object PlaybackModule {
     @Singleton
     fun provideMediaDataSourceFactory(
         cache: PlaybackCache,
+        downloads: DownloadCache,
         @BaseHttpClient base: OkHttpClient,
         resolver: CatalogStreamResolver,
+        preferences: UserPreferencesRepository,
     ): DataSource.Factory =
-        PlaybackDataSources.chain(
-            cache = cache.cache,
-            callFactory = base.newBuilder().cache(null).build(),
-            userAgent = NetworkModule.userAgent,
-            resolver = resolver,
+        PlaybackDataSources.offlineFirst(
+            downloads = downloads,
+            streaming =
+                PlaybackDataSources.chain(
+                    cache = cache.cache,
+                    callFactory = base.newBuilder().cache(null).build(),
+                    userAgent = NetworkModule.userAgent,
+                    resolver = resolver,
+                ),
+            quality = { runBlocking { preferences.current().streamQuality } },
         )
 
     @Provides

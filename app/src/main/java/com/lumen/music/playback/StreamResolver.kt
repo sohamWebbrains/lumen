@@ -10,9 +10,15 @@ import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 
+data class StreamRequest(
+    val key: TrackKey,
+    val quality: AudioQuality? = null,
+    val download: Boolean = false,
+)
+
 fun interface StreamResolver {
     suspend fun resolve(
-        key: TrackKey,
+        request: StreamRequest,
         forceRefresh: Boolean,
     ): String
 }
@@ -33,46 +39,53 @@ class CatalogStreamResolver(
         val resolvedAtMs: Long,
     )
 
-    private val entries = mutableMapOf<String, Entry>()
+    private val entries = mutableMapOf<StreamRequest, Entry>()
 
     @Suppress("ThrowsCount")
     override suspend fun resolve(
-        key: TrackKey,
+        request: StreamRequest,
         forceRefresh: Boolean,
     ): String {
+        val key = request.key
         val now = clock.millis()
         if (!forceRefresh) {
-            synchronized(entries) { entries[key.value] }
+            synchronized(entries) { entries[request] }
                 ?.takeIf { now - it.resolvedAtMs < ttl.toMillis() }
                 ?.let { return it.url }
         }
-        val quality = preferences.current().streamQuality
+        val quality = request.quality ?: preferences.current().streamQuality
         val alias = smartReplace?.aliasFor(key)
         val direct =
             try {
-                catalog.streamUri(alias ?: key, quality)
+                uriOf(alias ?: key, quality, request.download)
             } catch (blocked: SourceDisabledException) {
-                replaced(key, alias, quality) ?: throw blocked
+                replaced(request, alias, quality) ?: throw blocked
             } catch (blocked: RegionBlockedException) {
-                replaced(key, alias, quality) ?: throw blocked
+                replaced(request, alias, quality) ?: throw blocked
             }
-        val url = direct ?: replaced(key, alias, quality) ?: throw StreamUnavailableException(key)
-        synchronized(entries) { entries[key.value] = Entry(url, now) }
+        val url = direct ?: replaced(request, alias, quality) ?: throw StreamUnavailableException(key)
+        synchronized(entries) { entries[request] = Entry(url, now) }
         return url
     }
 
     private suspend fun replaced(
-        key: TrackKey,
+        request: StreamRequest,
         alias: TrackKey?,
         quality: AudioQuality,
     ): String? {
         if (alias != null) return null
-        val replacement = smartReplace?.replace(key) ?: return null
-        return catalog.streamUri(replacement.key, quality)
+        val replacement = smartReplace?.replace(request.key, announce = !request.download) ?: return null
+        return uriOf(replacement.key, quality, request.download)
     }
 
+    private suspend fun uriOf(
+        key: TrackKey,
+        quality: AudioQuality,
+        download: Boolean,
+    ): String? = if (download) catalog.downloadUri(key, quality) else catalog.streamUri(key, quality)
+
     fun invalidate(key: TrackKey) {
-        synchronized(entries) { entries.remove(key.value) }
+        synchronized(entries) { entries.keys.removeAll { it.key == key } }
     }
 
     companion object {

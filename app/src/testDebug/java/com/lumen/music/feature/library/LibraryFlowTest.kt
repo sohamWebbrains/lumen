@@ -71,6 +71,7 @@ class LibraryFlowTest {
             harness.connectivity,
             harness.player,
             harness.libraryItems,
+            harness.downloads,
         )
 
     @Test

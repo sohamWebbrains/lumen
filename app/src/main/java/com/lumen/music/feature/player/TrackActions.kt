@@ -1,8 +1,10 @@
 package com.lumen.music.feature.player
 
+import com.lumen.music.data.repository.DownloadRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.catching
 import com.lumen.music.di.ApplicationScope
+import com.lumen.music.domain.model.DownloadSummary
 import com.lumen.music.domain.model.Track
 import com.lumen.music.domain.usecase.TrackRadio
 import com.lumen.music.playback.PlaybackContext
@@ -39,6 +41,15 @@ interface TrackActions {
 
     fun resetSource(track: Track) = Unit
 
+    fun downloadOf(track: Track): Flow<DownloadSummary> = flowOf(DownloadSummary.None)
+
+    fun download(
+        track: Track,
+        onStarted: (Boolean) -> Unit,
+    ) = Unit
+
+    fun removeDownload(track: Track) = Unit
+
     companion object {
         val Inert: TrackActions =
             object : TrackActions {
@@ -65,7 +76,24 @@ class TrackActionsHandler
         @ApplicationScope private val scope: CoroutineScope,
         private val trackRadio: TrackRadio,
         private val smartReplace: SmartReplaceResolver,
+        private val downloads: DownloadRepository,
     ) : TrackActions {
+        override fun downloadOf(track: Track): Flow<DownloadSummary> = downloads.songSummary(track.key)
+
+        override fun download(
+            track: Track,
+            onStarted: (Boolean) -> Unit,
+        ) {
+            scope.launch {
+                downloads.downloadTrack(track)
+                withContext(Dispatchers.Main) { onStarted(downloads.waitingForNetwork) }
+            }
+        }
+
+        override fun removeDownload(track: Track) {
+            scope.launch { downloads.removeTrack(track.key) }
+        }
+
         override fun startRadio(
             track: Track,
             onResult: (Boolean) -> Unit,

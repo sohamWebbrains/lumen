@@ -56,7 +56,14 @@ class AlbumAndArtistViewModelTest {
     }
 
     private fun album(key: String = amberFold.key) =
-        AlbumDetailViewModel(harness.route(key), harness.catalog, harness.collections, harness.connectivity, harness.player)
+        AlbumDetailViewModel(
+            harness.route(key),
+            harness.catalog,
+            harness.collections,
+            harness.connectivity,
+            harness.player,
+            harness.downloads,
+        )
 
     private fun artist(key: String = iona) =
         ArtistViewModel(harness.route(key), harness.catalog, harness.library, harness.connectivity, harness.player)

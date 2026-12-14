@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalResources
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.ui.overlay.OverlayController
+import com.lumen.music.domain.model.DownloadSummary
 import com.lumen.music.domain.model.Track
 import com.lumen.music.feature.library.AddToPlaylistSheet
 import com.lumen.music.feature.library.PickResult
@@ -81,7 +82,24 @@ private class OptionContext(
     val showAlbum: Boolean,
     val showArtist: Boolean,
     val aliased: Boolean = false,
+    val downloaded: Boolean = false,
 )
+
+private fun OptionContext.toggleDownload(
+    actions: TrackActions,
+    overlays: OverlayController,
+    text: (Int) -> String,
+) {
+    if (downloaded) {
+        actions.removeDownload(track)
+        overlays.showToast(text(R.string.downloads_removed), icons.download)
+        return
+    }
+    actions.download(track) { waiting ->
+        val message = if (waiting) R.string.downloads_started_waiting else R.string.downloads_started
+        overlays.showToast(text(message), icons.download)
+    }
+}
 
 @Stable
 class PlayerSheets(
@@ -142,10 +160,14 @@ class PlayerSheets(
             val liked by likedFlow.collectAsState(initial = false)
             val aliasFlow = remember(track.key) { actions.hasAlias(track) }
             val aliased by aliasFlow.collectAsState(initial = false)
+            val downloadFlow = remember(track.key) { actions.downloadOf(track) }
+            val download by downloadFlow.collectAsState(initial = DownloadSummary.None)
+            val option = OptionContext(track, liked, icons, showAlbum, showArtist, aliased, download.exists)
             TrackOptionsSheet(
                 track = track,
                 liked = liked,
-                handlers = optionHandlers(OptionContext(track, liked, icons, showAlbum, showArtist, aliased), scope::dismiss),
+                downloaded = download.exists,
+                handlers = optionHandlers(option, scope::dismiss),
             )
         }
     }
@@ -184,7 +206,7 @@ class PlayerSheets(
                     .takeIf { option.showArtist && it.isNotBlank() }
                     ?.let { artistKey -> act { onOpen(ContentTarget.Artist(artistKey)) } },
             onShare = act { share(track) },
-            onDownload = act { overlays.showToast(text(R.string.detail_download_later), option.icons.download) },
+            onDownload = act { option.toggleDownload(actions, overlays, text) },
             onCredits = act { credits(track) },
             onSleepTimer = act { sleepTimer() },
             onStartRadio =

@@ -58,7 +58,7 @@ class SpotifyClientTest {
                                 "spotify/playlist.json"
                             }
 
-                            "/v1/playlists/37i9dQZF1DXcBWIGoYBM5M/tracks" -> {
+                            "/v1/playlists/37i9dQZF1DXcBWIGoYBM5M/items" -> {
                                 pageFixture(offset, "spotify/playlist_tracks_1.json", "spotify/playlist_tracks_2.json")
                             }
 
@@ -170,6 +170,24 @@ class SpotifyClientTest {
             assertThat(forms.single()).contains("grant_type=refresh_token")
             assertThat(credentials.spotify()?.refreshToken).isEqualTo("keep-me")
         }
+
+    @Test
+    fun given_spotifyServerError_when_refreshing_then_staysConnected() {
+        credentials.saveSpotify(SpotifyToken("old", "keep-me", clock.millis() - 1, "Test Listener"))
+        tokenResponse = jsonResponse("{}", code = 503)
+
+        assertThrows(SpotifyApiException::class.java) { runBlocking { client().token() } }
+        assertThat(credentials.spotify()?.refreshToken).isEqualTo("keep-me")
+    }
+
+    @Test
+    fun given_revokedRefreshToken_when_refreshing_then_disconnects() {
+        credentials.saveSpotify(SpotifyToken("old", "revoked", clock.millis() - 1, "Test Listener"))
+        tokenResponse = jsonResponse("""{"error":"invalid_grant"}""", code = 400)
+
+        assertThrows(SpotifyNotConnectedException::class.java) { runBlocking { client().token() } }
+        assertThat(credentials.spotify()).isNull()
+    }
 
     @Test
     fun given_noUserButSecret_when_token_then_usesClientCredentialsWithBasicAuth() =

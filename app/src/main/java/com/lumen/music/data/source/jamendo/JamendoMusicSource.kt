@@ -256,6 +256,25 @@ class JamendoMusicSource(
             ?.audio
             ?.takeIf { it.isNotBlank() }
 
+    override suspend fun downloadUri(
+        track: Track,
+        quality: AudioQuality,
+    ): String? {
+        if (quality != AudioQuality.VeryHigh) return streamUri(track, quality)
+        val found =
+            api
+                .tracks(
+                    id = track.key.rawId,
+                    include = null,
+                    audioFormat = streamFormat(quality),
+                    limit = 1,
+                    downloadFormat = JamendoApi.FORMAT_FLAC,
+                ).checked()
+                .firstOrNull() ?: return null
+        val lossless = found.audioDownload?.takeIf { found.downloadAllowed && it.isNotBlank() }
+        return lossless ?: found.audio?.takeIf { it.isNotBlank() }
+    }
+
     private fun <T> JamendoEnvelope<T>.checked(): List<T> {
         if (!headers.status.equals(STATUS_SUCCESS, ignoreCase = true)) {
             throw SourceApiException(SourceId.JAMENDO, headers.code, headers.errorMessage.ifBlank { headers.status })

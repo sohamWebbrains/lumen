@@ -35,6 +35,7 @@ data class PlaybackContext(
         const val TYPE_LIKED = "liked"
         const val TYPE_DEBUG = "debug"
         const val TYPE_RADIO = "radio"
+        const val TYPE_DOWNLOADS = "downloads"
     }
 }
 

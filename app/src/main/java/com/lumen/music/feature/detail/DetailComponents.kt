@@ -61,8 +61,10 @@ import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.motion.LumenHaptic
 import com.lumen.music.core.motion.rememberHaptics
+import com.lumen.music.domain.model.DownloadSummary
 import com.lumen.music.domain.model.Track
 import com.lumen.music.domain.text.DurationFormat
+import com.lumen.music.feature.downloads.DownloadButton
 
 @Composable
 fun CoverHero(
@@ -162,6 +164,7 @@ data class ActionRowState(
     val canSave: Boolean,
     val canShare: Boolean,
     val canDownload: Boolean = true,
+    val download: DownloadSummary = DownloadSummary.None,
 )
 
 data class ActionRowCallbacks(
@@ -191,11 +194,11 @@ fun DetailActionRow(
             }, size = ACTION_SIZE, modifier = Modifier.testTag(DetailTags.SAVE))
         }
         if (state.canDownload) {
-            GlassIconButton(
-                LumenIcons.Download,
-                stringResource(R.string.cd_download),
+            DownloadButton(
+                state.download,
                 callbacks.onDownload,
                 size = ACTION_SIZE,
+                enabled = enabled,
                 modifier = Modifier.testTag(DetailTags.DOWNLOAD),
             )
         }
@@ -414,6 +417,7 @@ object DetailTags {
     const val OPTION_SHARE = "detail_option_share"
     const val OPTION_EDIT = "detail_option_edit"
     const val OPTION_DELETE = "detail_option_delete"
+    const val OPTION_REMOVE_DOWNLOAD = "detail_option_remove_download"
     const val OPTION_ARTIST = "detail_option_artist"
 }
 

@@ -99,6 +99,9 @@ object LumenIcons {
     val GraphicEq: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_graphic_eq)
 
+    val HardDrive: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_hard_drive)
+
     val Headphones: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_headphones)
 

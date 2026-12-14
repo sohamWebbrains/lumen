@@ -37,6 +37,8 @@ import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Track
+import com.lumen.music.feature.downloads.DownloadTap
+import com.lumen.music.feature.downloads.rememberDownloadPrompts
 import com.lumen.music.feature.player.LocalPlayerSheets
 import com.lumen.music.navigation.ContentTarget
 import java.time.LocalDate
@@ -54,7 +56,8 @@ fun AlbumDetailScreen(
     val context = LocalContext.current
     val sheets = LocalPlayerSheets.current
     val addedAll = stringResource(R.string.detail_added_all)
-    val downloadLater = stringResource(R.string.detail_download_later)
+    val removeDownloadLabel = stringResource(R.string.downloads_remove)
+    val prompts = rememberDownloadPrompts()
     val savedText = stringResource(R.string.detail_saved)
     val removedText = stringResource(R.string.detail_removed)
     val chooser = stringResource(R.string.detail_share_chooser)
@@ -64,10 +67,18 @@ fun AlbumDetailScreen(
     val queueIcon = LumenIcons.PlaylistAdd
     val shareIcon = LumenIcons.Share
     val artistIcon = LumenIcons.Person
-    val downloadIcon = LumenIcons.Download
+    val removeDownloadIcon = LumenIcons.DownloadDone
     val album = state.load.content?.album
     val placeholder = rememberArtworkPlaceholder(viewModel.key, album?.tracks?.firstOrNull()?.genre)
     val share = { album?.shareUrl?.let { context.shareLink(album.title, it, chooser) } ?: Unit }
+    val removeDownload = { prompts.confirmRemove(album?.title.orEmpty()) { viewModel.downloads.remove() } }
+    val downloadTap =
+        DownloadTap(
+            start = { viewModel.downloads.start(prompts.started) },
+            pause = viewModel.downloads::pause,
+            resume = viewModel.downloads::resume,
+            remove = removeDownload,
+        )
     val actions =
         AlbumDetailActions(
             onBack = onBack,
@@ -79,7 +90,7 @@ fun AlbumDetailScreen(
                 overlays.showToast(if (state.saved) removedText else savedText, null)
                 viewModel.toggleSaved()
             },
-            onDownload = { overlays.showToast(downloadLater, downloadIcon) },
+            onDownload = { downloadTap.on(state.download) },
             onShare = share,
             onMore = {
                 album?.let { current ->
@@ -92,6 +103,13 @@ fun AlbumDetailScreen(
                                     overlays.showToast(addedAll, null)
                                 },
                             )
+                            if (state.download.exists) {
+                                add(
+                                    CollectionOption(removeDownloadIcon, removeDownloadLabel, DetailTags.OPTION_REMOVE_DOWNLOAD) {
+                                        removeDownload()
+                                    },
+                                )
+                            }
                             if (current.shareUrl != null) add(CollectionOption(shareIcon, shareLabel, DetailTags.OPTION_SHARE) { share() })
                             add(
                                 CollectionOption(
@@ -154,7 +172,13 @@ fun AlbumDetailContent(
             }
             item(key = "actions") {
                 DetailActionRow(
-                    state = ActionRowState(saved = state.saved, canSave = true, canShare = album.shareUrl != null),
+                    state =
+                        ActionRowState(
+                            saved = state.saved,
+                            canSave = true,
+                            canShare = album.shareUrl != null,
+                            download = state.download,
+                        ),
                     callbacks =
                         ActionRowCallbacks(
                             onToggleSaved = actions.onToggleSaved,
