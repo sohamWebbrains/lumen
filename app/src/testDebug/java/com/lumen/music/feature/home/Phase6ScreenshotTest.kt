@@ -7,9 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.lumen.music.core.designsystem.component.OfflineTags
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.data.source.fixture.FixtureCatalog
@@ -20,6 +18,8 @@ import com.lumen.music.feature.shell.PlayerActions
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotTheme
+import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,7 +48,7 @@ class Phase6ScreenshotTest {
         offline: Boolean = false,
         content: @Composable () -> Unit,
     ) {
-        LumenTheme {
+        LumenTheme(themeMode = ScreenshotTheme.mode) {
             LumenShell(
                 chromeMode = mode,
                 player = player,
@@ -68,14 +68,14 @@ class Phase6ScreenshotTest {
     fun given_fixtureData_when_home_then_matchesScreenshot() {
         composeRule.setContent { Shell { HomeContent(HomeFixtures.Ready, HomeActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("04-home"))
+        composeRule.captureThemes("04-home")
     }
 
     @Test
     fun given_sectionsLoading_when_home_then_shimmersShow() {
         composeRule.setContent { Shell { HomeContent(HomeUiState(greeting = Greeting.Morning), HomeActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("04-home-loading"))
+        composeRule.captureThemes("04-home-loading")
     }
 
     @Test
@@ -94,7 +94,7 @@ class Phase6ScreenshotTest {
         composeRule.mainClock.advanceTimeBy(BANNER_MS)
         composeRule.onNodeWithTag(OfflineTags.BANNER).assertIsDisplayed()
 
-        composeRule.onRoot().captureRoboImage(path("04-home-offline"))
+        composeRule.captureThemes("04-home-offline")
     }
 
     @Test
@@ -103,10 +103,8 @@ class Phase6ScreenshotTest {
             Shell(ChromeMode.Full) { MadeForYouContent(MadeForYouUiState(SectionState.Ready(HomeFixtures.Mixes)), {}, {}, {}, {}) }
         }
 
-        composeRule.onRoot().captureRoboImage(path("23-made-for-you"))
+        composeRule.captureThemes("23-made-for-you")
     }
-
-    private fun path(name: String) = "src/test/screenshots/screens/$name.png"
 
     private companion object {
         const val BANNER_MS = 1_500L

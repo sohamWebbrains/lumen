@@ -10,11 +10,15 @@ import com.lumen.music.R
 import com.lumen.music.data.local.db.LumenDatabase
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.repository.CatalogRepository
+import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.MixRepository
 import com.lumen.music.data.source.SourcePreferences
+import com.lumen.music.domain.usecase.SimilarMusic
+import com.lumen.music.domain.usecase.SimilarMusicUseCase
 import com.lumen.music.domain.usecase.TrackMatcher
+import com.lumen.music.domain.usecase.TrackRadio
 import com.lumen.music.playback.AudioOutputs
 import com.lumen.music.playback.CatalogStreamResolver
 import com.lumen.music.playback.DownloadCache
@@ -111,6 +115,25 @@ object PlaybackModule {
         @ApplicationContext context: Context,
         dataSourceFactory: DataSource.Factory,
     ): PlayerFactory = PlayerFactory(context, dataSourceFactory)
+
+    @Provides
+    @Singleton
+    fun provideSimilarMusic(
+        radio: TrackRadio,
+        catalog: CatalogRepository,
+    ): SimilarMusic =
+        SimilarMusicUseCase(
+            radio = radio::from,
+            artistTracks = { catalog.artistTracks(it.artist.key).items },
+            genreTracks = { seed ->
+                GenreCatalog
+                    .matchGenre(seed.genre)
+                    ?.let { catalog.trendingByGenre(it).items.shuffled() }
+                    .orEmpty()
+            },
+            isEnabled = { catalog.isEnabled(it.source) },
+            withoutHidden = catalog::withoutHidden,
+        )
 
     @Provides
     @Singleton

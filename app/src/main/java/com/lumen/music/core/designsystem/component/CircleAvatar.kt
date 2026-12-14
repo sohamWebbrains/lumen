@@ -113,7 +113,7 @@ fun CircleAvatar(
             Box(
                 Modifier
                     .size(BADGE_SIZE)
-                    .background(colors.accentGradient, circle)
+                    .background(colors.accentFill, circle)
                     .border(BADGE_BORDER, Color.White.copy(alpha = BADGE_BORDER_ALPHA), circle),
                 contentAlignment = Alignment.Center,
             ) {

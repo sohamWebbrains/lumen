@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.ui.overlay.OverlayHost
 import com.lumen.music.data.repository.GenreCatalog
@@ -30,6 +28,8 @@ import com.lumen.music.playback.PlayerUiState
 import com.lumen.music.testutil.FakeConnectivity
 import com.lumen.music.testutil.FakeSearchHistoryDao
 import com.lumen.music.testutil.MutableClock
+import com.lumen.music.testutil.ScreenshotTheme
+import com.lumen.music.testutil.captureThemes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -61,7 +61,7 @@ class Phase7ScreenshotTest {
         player: PlayerUiState = playing,
         content: @Composable () -> Unit,
     ) {
-        LumenTheme {
+        LumenTheme(themeMode = ScreenshotTheme.mode) {
             OverlayHost {
                 LumenShell(
                     chromeMode = ChromeMode.Full,
@@ -93,7 +93,7 @@ class Phase7ScreenshotTest {
         val state = SearchUiState(recent = listOf("Midnight", "Iona Veyl", "Silt Atlas"), genres = genres.browseOrder)
         composeRule.setContent { Shell { SearchContent(state, SearchPages(), SearchActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("05-search-browse"))
+        composeRule.captureThemes("05-search-browse")
     }
 
     @Test
@@ -109,7 +109,7 @@ class Phase7ScreenshotTest {
             )
         composeRule.setContent { Shell { SearchContent(state, SearchPages(), SearchActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("06-search-results"))
+        composeRule.captureThemes("06-search-results")
     }
 
     @Test
@@ -128,7 +128,7 @@ class Phase7ScreenshotTest {
             )
         composeRule.setContent { Shell { SearchContent(state, SearchPages(), SearchActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("46-search-suggestions"))
+        composeRule.captureThemes("46-search-suggestions")
     }
 
     @Test
@@ -136,7 +136,7 @@ class Phase7ScreenshotTest {
         val state = SearchUiState(query = "midnight", active = true, submittedQuery = "midnight", top = TopState.Loading)
         composeRule.setContent { Shell { SearchContent(state, SearchPages(), SearchActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("06-search-results-loading"))
+        composeRule.captureThemes("06-search-results-loading")
     }
 
     @Test
@@ -156,14 +156,14 @@ class Phase7ScreenshotTest {
             )
         composeRule.setContent { Shell { GenreContent(state, GenreActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("07-lo-fi-nights"))
+        composeRule.captureThemes("07-lo-fi-nights")
     }
 
     @Test
     fun given_lofiLoading_when_genrePage_then_shimmersShow() {
         composeRule.setContent { Shell { GenreContent(GenreUiState(genres.byId("lofi")), GenreActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("07-lo-fi-nights-loading"))
+        composeRule.captureThemes("07-lo-fi-nights-loading")
     }
 
     @Test
@@ -183,7 +183,7 @@ class Phase7ScreenshotTest {
             )
         composeRule.setContent { Shell(PlayerUiState()) { SearchContent(state, SearchPages(), SearchActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("35c-no-results"))
+        composeRule.captureThemes("35c-no-results")
     }
 
     @Test
@@ -191,8 +191,6 @@ class Phase7ScreenshotTest {
         val state = SearchUiState(query = "midnight", active = true, submittedQuery = "midnight", top = TopState.Offline)
         composeRule.setContent { Shell(PlayerUiState()) { SearchContent(state, SearchPages(), SearchActions()) } }
 
-        composeRule.onRoot().captureRoboImage(path("35-search-offline"))
+        composeRule.captureThemes("35-search-offline")
     }
-
-    private fun path(name: String) = "src/test/screenshots/screens/$name.png"
 }

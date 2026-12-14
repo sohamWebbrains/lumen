@@ -21,13 +21,18 @@ fun LumenWordmark(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(R.drawable.lumen_orb), contentDescription = null, modifier = Modifier.size(MARK_SIZE))
         Spacer(Modifier.width(MARK_GAP))
-        Image(
-            painterResource(R.drawable.lumen_wordmark_white),
-            contentDescription = stringResource(R.string.app_name),
-            colorFilter = ColorFilter.tint(LumenTheme.colors.textPrimary),
-            modifier = Modifier.width(WORDMARK_WIDTH).aspectRatio(WORDMARK_ASPECT),
-        )
+        LumenLogotype(Modifier.width(WORDMARK_WIDTH))
     }
+}
+
+@Composable
+fun LumenLogotype(modifier: Modifier = Modifier) {
+    Image(
+        painterResource(R.drawable.lumen_wordmark_white),
+        contentDescription = stringResource(R.string.app_name),
+        colorFilter = ColorFilter.tint(LumenTheme.colors.textPrimary),
+        modifier = modifier.aspectRatio(WORDMARK_ASPECT),
+    )
 }
 
 private const val WORDMARK_ASPECT = 302f / 87f

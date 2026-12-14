@@ -8,9 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.designsystem.theme.ThemeMode
 import com.lumen.music.core.ui.overlay.OverlayController
@@ -27,6 +25,8 @@ import com.lumen.music.playback.PlayerUiState
 import com.lumen.music.playback.QueueEntry
 import com.lumen.music.playback.SleepOption
 import com.lumen.music.playback.SleepTimerState
+import com.lumen.music.testutil.ScreenshotTheme
+import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -83,7 +83,7 @@ class Phase9ScreenshotTest {
         page: PlayerPage = PlayerPage.NowPlaying,
         player: PlayerUiState = playing,
         nowPlaying: NowPlayingExtras = extras,
-        themeMode: ThemeMode = ThemeMode.Dark,
+        themeMode: ThemeMode = ScreenshotTheme.mode,
         open: (PlayerSheets) -> Unit = {},
     ) {
         val context = LocalContext.current
@@ -119,7 +119,7 @@ class Phase9ScreenshotTest {
 
     private fun capture(name: String) {
         composeRule.mainClock.advanceTimeBy(SETTLE_MS)
-        composeRule.onRoot().captureRoboImage("src/test/screenshots/screens/$name.png")
+        composeRule.captureThemes(name)
     }
 
     @Test
@@ -127,13 +127,6 @@ class Phase9ScreenshotTest {
         composeRule.setContent { Player() }
 
         capture("13-now-playing")
-    }
-
-    @Test
-    fun given_lightTheme_when_nowPlaying_then_matchesScreenshot() {
-        composeRule.setContent { Player(themeMode = ThemeMode.Light) }
-
-        capture("13-now-playing-light")
     }
 
     @Test

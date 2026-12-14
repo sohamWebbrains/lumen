@@ -1,19 +1,12 @@
 package com.lumen.music.data.local.prefs
 
 import com.lumen.music.core.designsystem.theme.ThemeMode
+import com.lumen.music.domain.audio.AudioEffectSettings
+import com.lumen.music.domain.audio.EqMath
+import com.lumen.music.domain.audio.EqPreset
 import com.lumen.music.domain.model.AudioQuality
 import com.lumen.music.domain.model.LibrarySort
 import com.lumen.music.domain.model.SourceId
-
-enum class EqPreset {
-    Flat,
-    BassBoost,
-    Vocal,
-    Electronic,
-    Acoustic,
-    Chill,
-    Custom,
-}
 
 data class UserPreferences(
     val onboardingDone: Boolean = false,
@@ -38,7 +31,7 @@ data class UserPreferences(
     val cacheLimitMb: Int = DEFAULT_CACHE_LIMIT_MB,
     val eqEnabled: Boolean = false,
     val eqPreset: EqPreset = EqPreset.Flat,
-    val eqBands: List<Float> = FlatBands,
+    val eqBands: List<Float> = EqMath.FlatBands,
     val bassDb: Float = 0f,
     val trebleDb: Float = 0f,
     val notifyNewReleases: Boolean = true,
@@ -57,15 +50,19 @@ data class UserPreferences(
     val orderedSources: List<SourceId>
         get() = (sourcePriority.filter { it in SourceId.Remote } + SourceId.Remote).distinct()
 
+    fun audioEffects(normalizeSupported: Boolean): AudioEffectSettings =
+        AudioEffectSettings(
+            gains = if (eqEnabled) EqMath.gains(eqBands, bassDb, trebleDb) else EqMath.FlatBands,
+            normalize = normalizeVolume && normalizeSupported,
+        )
+
     companion object {
         const val DEFAULT_GLASS_INTENSITY = 0.6f
         const val DEFAULT_CROSSFADE_SECONDS = 6
         const val MIN_CROSSFADE_SECONDS = 1
         const val MAX_CROSSFADE_SECONDS = 12
         const val DEFAULT_CACHE_LIMIT_MB = 1024
-        const val EQ_BAND_COUNT = 5
         val CacheLimitsMb: List<Int> = listOf(512, 1024, 2048, 4096)
-        val FlatBands: List<Float> = List(EQ_BAND_COUNT) { 0f }
         val DefaultSaavnLanguages: Set<String> = setOf("hindi", "english")
         val SaavnLanguages: List<String> =
             listOf("hindi", "english", "punjabi", "tamil", "telugu", "marathi", "gujarati", "bengali", "kannada", "malayalam", "bhojpuri")

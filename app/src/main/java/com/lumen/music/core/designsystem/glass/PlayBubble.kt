@@ -75,7 +75,7 @@ fun PlayBubble(
             val radius = this.size.minDimension / 2f
             drawCircle(
                 Brush.radialGradient(
-                    listOf(colors.accentGradientStart, colors.accentGradientEnd),
+                    listOf(colors.accentFillStart, colors.accentFillEnd),
                     center = Offset(this.size.width * GLOSS_X, this.size.height * GLOSS_Y),
                     radius = radius * 2f,
                 ),

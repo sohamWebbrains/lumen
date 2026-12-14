@@ -18,7 +18,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.lumen.music.core.designsystem.theme.GlassTone
@@ -41,7 +44,10 @@ fun GlassSwitch(
     val position by animateFloatAsState(if (checked) 1f else 0f, motion.bubble(), label = "switchPosition")
     val fill by animateFloatAsState(if (checked) 1f else 0f, motion.settle(), label = "switchFill")
     val thumbWidth by animateDpAsState(if (pressed) THUMB_PRESSED else THUMB, motion.bubble(), label = "switchThumb")
-    val fillBrush = accentFill(colors)
+    val fillBrush =
+        if (colors.isDark) accentFill(colors) else Brush.linearGradient(listOf(colors.accentGradientStart, colors.accentGradientEnd))
+    val thumbColor = if (colors.isDark) Color.White else lerp(colors.textTertiary, Color.White, fill.coerceIn(0f, 1f))
+    val restingOutline = colors.outline
     Box(
         modifier =
             modifier
@@ -68,6 +74,14 @@ fun GlassSwitch(
             )
         }
         Canvas(Modifier.matchParentSize()) {
+            val stroke = OUTLINE.toPx()
+            drawRoundRect(
+                color = restingOutline.copy(alpha = restingOutline.alpha * (1f - fill.coerceIn(0f, 1f))),
+                topLeft = Offset(stroke / 2f, stroke / 2f),
+                size = Size(size.width - stroke, size.height - stroke),
+                cornerRadius = CornerRadius((size.height - stroke) / 2f),
+                style = Stroke(stroke),
+            )
             val inset = THUMB_INSET.toPx()
             val thumbHeight = size.height - inset * 2f
             val width = thumbWidth.toPx()
@@ -80,7 +94,7 @@ fun GlassSwitch(
                 cornerRadius = CornerRadius(thumbHeight / 2f),
             )
             drawRoundRect(
-                color = Color.White,
+                color = thumbColor,
                 topLeft = Offset(left, inset),
                 size = Size(width, thumbHeight),
                 cornerRadius = CornerRadius(thumbHeight / 2f),
@@ -94,6 +108,7 @@ private val TRACK_HEIGHT = 32.dp
 private val THUMB = 26.dp
 private val THUMB_PRESSED = 32.dp
 private val THUMB_INSET = 3.dp
+private val OUTLINE = 1.dp
 private val SHADOW_OFFSET = 1.dp
 private const val SHADOW_ALPHA = 0.18f
 private const val DISABLED_ALPHA = 0.5f

@@ -260,4 +260,13 @@ object LumenIcons {
 
     val ViewList: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_view_list)
+
+    val LightMode: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_light_mode)
+
+    val Shield: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_shield)
+
+    val Description: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_description)
 }

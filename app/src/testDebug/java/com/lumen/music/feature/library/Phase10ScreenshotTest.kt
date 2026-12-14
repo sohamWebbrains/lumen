@@ -8,10 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.ui.overlay.OverlayController
 import com.lumen.music.data.source.fixture.FixtureCatalog
@@ -28,6 +26,8 @@ import com.lumen.music.feature.shell.PlayerActions
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotTheme
+import com.lumen.music.testutil.captureThemes
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
@@ -113,7 +113,7 @@ class Phase10ScreenshotTest {
     ) {
         val overlays = remember { OverlayController() }
         val sheets = remember { PlayerSheets(overlays, playlists = playlistActions) }
-        LumenTheme {
+        LumenTheme(themeMode = ScreenshotTheme.mode) {
             LumenShell(
                 chromeMode = chrome,
                 player = player,
@@ -133,7 +133,7 @@ class Phase10ScreenshotTest {
 
     private fun capture(name: String) {
         composeRule.mainClock.advanceTimeBy(SETTLE_MS)
-        composeRule.onRoot().captureRoboImage("src/test/screenshots/screens/$name.png")
+        composeRule.captureThemes(name)
     }
 
     @Test

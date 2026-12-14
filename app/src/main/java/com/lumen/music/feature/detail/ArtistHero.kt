@@ -43,6 +43,7 @@ import com.lumen.music.core.designsystem.component.MixArtSpec
 import com.lumen.music.core.designsystem.glass.GlassChip
 import com.lumen.music.core.designsystem.glass.PlayBubble
 import com.lumen.music.core.designsystem.icon.LumenIcons
+import com.lumen.music.core.designsystem.theme.DarkLumenColors
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.motion.LumenHaptic
@@ -65,6 +66,11 @@ fun ArtistHero(
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val heroHeight = statusTop + HERO_HEIGHT
     val heightPx = with(LocalDensity.current) { heroHeight.toPx() }
+    val dark = LumenTheme.colors.isDark
+    val fadeStart = if (dark) FADE_START else LIGHT_FADE_START
+    val scrim = if (dark) SCRIM else LIGHT_SCRIM
+    val scrimPeak = if (dark) SCRIM_PEAK else LIGHT_SCRIM_PEAK
+    val scrimStart = if (dark) SCRIM_START else LIGHT_SCRIM_START
     Box(Modifier.fillMaxWidth().height(heroHeight).testTag(DetailTags.COVER)) {
         ArtworkImage(
             artist.cover?.best ?: artist.avatar.best,
@@ -85,7 +91,7 @@ fun ArtistHero(
                     }.drawWithContent {
                         drawContent()
                         drawRect(
-                            Brush.verticalGradient(FADE_START to Color.Black, 1f to Color.Transparent),
+                            Brush.verticalGradient(fadeStart to Color.Black, 1f to Color.Transparent),
                             blendMode = BlendMode.DstIn,
                         )
                     },
@@ -99,8 +105,8 @@ fun ArtistHero(
                 .drawWithContent {
                     drawRect(
                         Brush.verticalGradient(
-                            SCRIM_START to Color.Transparent,
-                            SCRIM_PEAK to Color.Black.copy(alpha = SCRIM),
+                            scrimStart to Color.Transparent,
+                            scrimPeak to Color.Black.copy(alpha = scrim),
                             1f to Color.Transparent,
                         ),
                     )
@@ -120,14 +126,13 @@ private fun HeroText(
     onPlay: () -> Unit,
     modifier: Modifier,
 ) {
-    val colors = LumenTheme.colors
     val haptics = rememberHaptics()
     Column(modifier.fillMaxWidth().padding(horizontal = SIDE).padding(bottom = HERO_BOTTOM)) {
-        EyebrowText(stringResource(R.string.detail_eyebrow_artist))
+        EyebrowText(stringResource(R.string.detail_eyebrow_artist), color = DarkLumenColors.eyebrow)
         Text(
             artist.name,
             style = LumenTheme.typography.heroTitle.copy(fontSize = NAME_SIZE.sp, lineHeight = NAME_LINE.sp),
-            color = colors.textPrimary,
+            color = Color.White,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.collapsingTitle(titleState).semantics { heading() }.testTag(DetailTags.TITLE),
@@ -141,7 +146,7 @@ private fun HeroText(
                     CompactCount.format(followers),
                 ),
                 style = DetailText.meta.copy(fontSize = STAT_SIZE.sp),
-                color = colors.textPrimary.copy(alpha = STAT_ALPHA),
+                color = Color.White.copy(alpha = STAT_ALPHA),
                 modifier = Modifier.testTag(DetailTags.META),
             )
         }
@@ -177,6 +182,10 @@ private const val FADE_START = 0.62f
 private const val SCRIM_START = 0.4f
 private const val SCRIM = 0.22f
 private const val SCRIM_PEAK = 0.72f
+private const val LIGHT_FADE_START = 0.8f
+private const val LIGHT_SCRIM_START = 0.15f
+private const val LIGHT_SCRIM = 0.5f
+private const val LIGHT_SCRIM_PEAK = 0.7f
 private const val NAME_SIZE = 38
 private const val NAME_LINE = 44
 private const val STAT_ALPHA = 0.88f

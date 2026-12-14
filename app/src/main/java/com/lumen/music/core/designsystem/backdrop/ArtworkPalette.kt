@@ -19,6 +19,7 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
+import com.lumen.music.core.designsystem.theme.BrandColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -34,10 +35,10 @@ data class ArtworkPalette(
 
         val Violet =
             ArtworkPalette(
-                vibrant = Color(0xFF8B7CFF),
-                darkVibrant = Color(0xFF3B2A8F),
-                muted = Color(0xFF8E4FB5),
-                lightVibrant = Color(0xFF5EE6FF),
+                vibrant = BrandColors.Violet,
+                darkVibrant = BrandColors.DeepViolet,
+                muted = BrandColors.Orchid,
+                lightVibrant = BrandColors.Cyan,
             )
 
         fun fromSwatches(

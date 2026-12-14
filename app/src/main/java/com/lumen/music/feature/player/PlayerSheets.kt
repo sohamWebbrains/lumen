@@ -85,6 +85,7 @@ private class OptionContext(
     val showArtist: Boolean,
     val aliased: Boolean = false,
     val downloaded: Boolean = false,
+    val fromPlayer: Boolean = false,
 )
 
 private fun OptionContext.toggleDownload(
@@ -115,6 +116,7 @@ class PlayerSheets(
     private val playlists: PlaylistActions = PlaylistActions.Inert,
     private val scope: CoroutineScope = MainScope(),
     private val lyrics: LyricsTools = LyricsTools.Inert,
+    private val onEqualizer: () -> Unit = {},
 ) {
     fun lyricsOptions(
         track: Track,
@@ -155,6 +157,7 @@ class PlayerSheets(
         track: Track,
         showAlbum: Boolean = true,
         showArtist: Boolean = true,
+        fromPlayer: Boolean = false,
     ) {
         overlays.showSheet { scope ->
             val icons = rememberToastIcons()
@@ -164,7 +167,7 @@ class PlayerSheets(
             val aliased by aliasFlow.collectAsState(initial = false)
             val downloadFlow = remember(track.key) { actions.downloadOf(track) }
             val download by downloadFlow.collectAsState(initial = DownloadSummary.None)
-            val option = OptionContext(track, liked, icons, showAlbum, showArtist, aliased, download.exists)
+            val option = OptionContext(track, liked, icons, showAlbum, showArtist, aliased, download.exists, fromPlayer)
             TrackOptionsSheet(
                 track = track,
                 liked = liked,
@@ -211,6 +214,7 @@ class PlayerSheets(
             onDownload = act { option.toggleDownload(actions, overlays, text) },
             onCredits = act { credits(track) },
             onSleepTimer = act { sleepTimer() },
+            onEqualizer = if (option.fromPlayer) act(onEqualizer) else null,
             onStartRadio =
                 act {
                     actions.startRadio(track) { started ->

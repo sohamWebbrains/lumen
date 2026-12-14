@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.lumen.music.core.designsystem.backdrop.LumenBackdrop
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.data.repository.GenreCatalog
@@ -16,6 +14,8 @@ import com.lumen.music.feature.onboarding.OnboardingArtistsContent
 import com.lumen.music.feature.onboarding.OnboardingArtistsUiState
 import com.lumen.music.feature.onboarding.OnboardingGenresContent
 import com.lumen.music.feature.onboarding.OnboardingGenresUiState
+import com.lumen.music.testutil.ScreenshotTheme
+import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,7 +40,7 @@ class Phase5ScreenshotTest {
 
     @Composable
     private fun Screen(content: @Composable () -> Unit) {
-        LumenTheme {
+        LumenTheme(themeMode = ScreenshotTheme.mode) {
             Box(Modifier.fillMaxSize()) {
                 LumenBackdrop()
                 content()
@@ -54,21 +54,21 @@ class Phase5ScreenshotTest {
         composeRule.setContent { Screen { SplashOverlay(onBloomFinished = {}) } }
         composeRule.mainClock.advanceTimeBy(SPLASH_SETTLE_MILLIS)
 
-        composeRule.onRoot().captureRoboImage(path("01-splash"))
+        composeRule.captureThemes("01-splash")
     }
 
     @Test
     fun given_threeGenres_when_onboardingGenres_then_matchesScreenshot() {
         composeRule.setContent { Screen { OnboardingGenresContent(genresState, {}, {}, {}) } }
 
-        composeRule.onRoot().captureRoboImage(path("02-onboarding-genres"))
+        composeRule.captureThemes("02-onboarding-genres")
     }
 
     @Test
     fun given_threeArtists_when_onboardingArtists_then_matchesScreenshot() {
         composeRule.setContent { Screen { OnboardingArtistsContent(artistsState, {}, {}, {}, {}, {}) } }
 
-        composeRule.onRoot().captureRoboImage(path("03-onboarding-artists"))
+        composeRule.captureThemes("03-onboarding-artists")
     }
 
     @Test
@@ -76,7 +76,7 @@ class Phase5ScreenshotTest {
     fun given_smallScreen_when_onboardingGenres_then_noClipping() {
         composeRule.setContent { Screen { OnboardingGenresContent(genresState, {}, {}, {}) } }
 
-        composeRule.onRoot().captureRoboImage(path("02-onboarding-genres-small"))
+        composeRule.captureThemes("02-onboarding-genres-small")
     }
 
     @Test
@@ -84,10 +84,8 @@ class Phase5ScreenshotTest {
     fun given_smallScreen_when_onboardingArtists_then_noClipping() {
         composeRule.setContent { Screen { OnboardingArtistsContent(artistsState, {}, {}, {}, {}, {}) } }
 
-        composeRule.onRoot().captureRoboImage(path("03-onboarding-artists-small"))
+        composeRule.captureThemes("03-onboarding-artists-small")
     }
-
-    private fun path(name: String) = "src/test/screenshots/screens/$name.png"
 
     private companion object {
         const val SPLASH_SETTLE_MILLIS = 1_500L

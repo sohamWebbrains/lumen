@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -64,6 +65,9 @@ fun GenreTile(
 ) {
     val look = GenrePresentation.look(genre)
     val shape = LumenTheme.shapes.sm
+    val dark = LumenTheme.colors.isDark
+    val tintStart = if (dark) TINT_START else LIGHT_TINT_START
+    val tintEnd = if (dark) TINT_END else LIGHT_TINT_END
     GlassCard(
         modifier = modifier.height(TILE_HEIGHT).testTag(SearchTags.GENRE_TILE + genre.id),
         onClick = onClick,
@@ -78,7 +82,7 @@ fun GenreTile(
                 .drawBehind {
                     drawRect(
                         Brush.linearGradient(
-                            listOf(look.tint.copy(alpha = TINT_START), look.tint.copy(alpha = TINT_END)),
+                            listOf(look.tint.copy(alpha = tintStart), look.tint.copy(alpha = tintEnd)),
                             start = Offset.Zero,
                             end = Offset(size.width, size.height),
                         ),
@@ -100,7 +104,7 @@ fun GenreTile(
             Text(
                 text = genre.title,
                 style = LumenTheme.typography.rowTitle.copy(fontWeight = FontWeight.Bold),
-                color = LumenTheme.colors.textPrimary,
+                color = Color.White,
                 maxLines = 1,
                 modifier = Modifier.padding(start = TILE_TEXT_START, top = TILE_TEXT_TOP),
             )
@@ -294,3 +298,5 @@ private val TILE_TEXT_START = 13.dp
 private val TILE_TEXT_TOP = 12.dp
 private const val TINT_START = 0.78f
 private const val TINT_END = 0.5f
+private const val LIGHT_TINT_START = 0.94f
+private const val LIGHT_TINT_END = 0.82f

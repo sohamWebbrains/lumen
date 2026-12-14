@@ -19,11 +19,21 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.lumen.music.MainActivity
 import com.lumen.music.data.account.lastfm.ScrobbleTracker
+import com.lumen.music.data.local.prefs.UserPreferences
+import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.di.ApplicationScope
 import com.lumen.music.domain.model.TrackKey
+import com.lumen.music.domain.usecase.SimilarMusic
+import com.lumen.music.playback.effects.AudioEffectsController
+import com.lumen.music.playback.effects.DeviceEffectRacks
+import com.lumen.music.playback.effects.MonoAudioProcessor
+import com.lumen.music.playback.effects.PlaybackVolume
+import com.lumen.music.playback.effects.TrackTransitions
+import com.lumen.music.playback.effects.TransitionSettings
+import com.lumen.music.playback.effects.isNormalizeSupported
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,8 +43,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -69,6 +81,10 @@ class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var audioOutputs: AudioOutputs
 
+    @Inject lateinit var preferences: UserPreferencesRepository
+
+    @Inject lateinit var similarMusic: SimilarMusic
+
     @Inject @ApplicationScope
     lateinit var appScope: CoroutineScope
 
@@ -80,11 +96,16 @@ class PlaybackService : MediaLibraryService() {
     private var liked = false
     private lateinit var sleepTarget: SleepTarget
     private lateinit var routeTarget: AudioRouteTarget
+    private lateinit var volume: PlaybackVolume
+    private lateinit var transitions: TrackTransitions
+    private lateinit var autoplay: AutoplayController
+    private val mono = MonoAudioProcessor()
+    private val effects = AudioEffectsController(DeviceEffectRacks)
 
     override fun onCreate() {
         super.onCreate()
         tracker = PlaybackHistoryTracker(clock)
-        player = playerFactory.create()
+        player = playerFactory.create(mono)
         player.addListener(
             PlaybackErrorRecovery(
                 player = player,
@@ -95,6 +116,11 @@ class PlaybackService : MediaLibraryService() {
             ),
         )
         player.addListener(sessionListener)
+        volume = PlaybackVolume { player.volume = it }
+        transitions = TrackTransitions(player, volume, scope, onSleepAtEnd = sleepTimer::onTrackEnded)
+        autoplay = AutoplayController(player, similarMusic, scope)
+        player.addListener(transitions)
+        player.addListener(autoplay)
         session =
             MediaLibrarySession
                 .Builder(this, player, LibraryCallback())
@@ -103,7 +129,8 @@ class PlaybackService : MediaLibraryService() {
                 .build()
         setMediaNotificationProvider(LumenNotificationProvider(this))
         observeLikeState()
-        sleepTarget = ExoSleepTarget(player)
+        observePlaybackSettings()
+        sleepTarget = ServiceSleepTarget(player, volume, transitions)
         routeTarget = AudioRouteTarget { device -> player.setPreferredAudioDevice(device) }
         sleepTimer.attach(sleepTarget)
         audioOutputs.attach(routeTarget)
@@ -124,6 +151,7 @@ class PlaybackService : MediaLibraryService() {
         appScope.launch { scrobbler.finish() }
         session?.release()
         session = null
+        effects.release()
         player.release()
         scope.cancel()
         super.onDestroy()
@@ -172,12 +200,7 @@ class PlaybackService : MediaLibraryService() {
 
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = updateButtons()
 
-            override fun onPlayWhenReadyChanged(
-                playWhenReady: Boolean,
-                reason: Int,
-            ) {
-                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) sleepTimer.onTrackEnded()
-            }
+            override fun onAudioSessionIdChanged(audioSessionId: Int) = effects.onSession(audioSessionId)
         }
 
     @kotlin.OptIn(ExperimentalCoroutinesApi::class)
@@ -189,6 +212,26 @@ class PlaybackService : MediaLibraryService() {
                     liked = isLiked
                     updateButtons()
                 }
+        }
+    }
+
+    private fun observePlaybackSettings() {
+        effects.onSession(player.audioSessionId)
+        observeSetting({ it.audioEffects(isNormalizeSupported()) }, effects::onSettings)
+        observeSetting({ TransitionSettings(if (it.crossfadeEnabled) it.crossfadeSeconds else 0, it.gapless) }, transitions::update)
+        observeSetting({ it.monoAudio }) { mono.enabled = it }
+        observeSetting({ it.autoplaySimilar }) { autoplay.enabled = it }
+    }
+
+    private fun <T> observeSetting(
+        select: (UserPreferences) -> T,
+        apply: (T) -> Unit,
+    ) {
+        scope.launch {
+            preferences.preferences
+                .map(select)
+                .distinctUntilChanged()
+                .collect { apply(it) }
         }
     }
 
@@ -323,19 +366,19 @@ class PlaybackService : MediaLibraryService() {
     }
 }
 
-@OptIn(UnstableApi::class)
-private class ExoSleepTarget(
-    private val player: ExoPlayer,
+private class ServiceSleepTarget(
+    private val player: Player,
+    private val output: PlaybackVolume,
+    private val transitions: TrackTransitions,
 ) : SleepTarget {
-    override var volume: Float
-        get() = player.volume
-        set(value) {
-            player.volume = value
-        }
+    override var volume: Float by output::level
 
-    override fun pause() = player.pause()
+    override fun pause() {
+        transitions.cancelGap()
+        player.pause()
+    }
 
     override fun pauseAtEndOfTrack(enabled: Boolean) {
-        player.pauseAtEndOfMediaItems = enabled
+        transitions.sleepAtEnd = enabled
     }
 }

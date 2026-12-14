@@ -306,7 +306,7 @@ fun DetailTitle(
 
 @Composable
 fun DetailHairline(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(1.dp).background(LumenTheme.colors.glassBorderTop))
+    Box(modifier.fillMaxWidth().height(1.dp).background(LumenTheme.colors.divider))
 }
 
 val DetailBarHeight: Dp = 56.dp

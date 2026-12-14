@@ -165,6 +165,7 @@ fun JellySlider(
             diameter = { thumbSize },
             stretch = { stretch.value },
             glow = colors.accentGlow,
+            color = colors.thumb,
             modifier =
                 Modifier
                     .size(thumbBox)

@@ -105,7 +105,7 @@ private fun ShortcutArt(
                 modifier.background(Brush.linearGradient(listOf(colors.accent, colors.accentGradientEnd)), shape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(LumenIcons.FavoriteFilled, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(LIKED_ICON))
+                Icon(LumenIcons.FavoriteFilled, contentDescription = null, tint = Color.White, modifier = Modifier.size(LIKED_ICON))
             }
         }
 
@@ -146,11 +146,11 @@ fun MixCard(
                 },
         )
         Column(Modifier.align(Alignment.BottomStart).padding(horizontal = MIX_TEXT_INSET, vertical = MIX_TEXT_BOTTOM)) {
-            Text(mix.title(), style = mixTitleStyle(), color = colors.textPrimary, maxLines = 1)
+            Text(mix.title(), style = mixTitleStyle(), color = Color.White, maxLines = 1)
             Text(
                 mix.subtitle(),
                 style = mixSubtitleStyle(),
-                color = colors.textPrimary.copy(alpha = SUBTITLE_ALPHA),
+                color = Color.White.copy(alpha = SUBTITLE_ALPHA),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -290,7 +290,7 @@ fun FreshTile(
         )
         BasicText(
             text = track.title,
-            style = freshTitleStyle().copy(color = LumenTheme.colors.textPrimary),
+            style = freshTitleStyle().copy(color = Color.White),
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(minFontSize = FRESH_MIN_SIZE.sp, maxFontSize = FRESH_TITLE_SIZE.sp),
             modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = FRESH_INSET),

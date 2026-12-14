@@ -175,7 +175,7 @@ private fun FollowBadge(
 ) {
     val colors = LumenTheme.colors
     val label = stringResource(if (following) R.string.cd_unfollow else R.string.cd_follow, name)
-    val fill = if (following) Brush.linearGradient(listOf(colors.accentGradientStart, colors.accentGradientEnd)) else null
+    val fill = if (following) colors.accentFill else null
     Box(
         modifier
             .size(BADGE_TOUCH)

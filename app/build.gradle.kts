@@ -169,7 +169,7 @@ dependencies {
     implementation(libs.haze.blur.materials)
     implementation(libs.haze.glass)
     implementation(libs.reorderable)
-    implementation(libs.aboutlibraries.compose.m3)
+    implementation(libs.aboutlibraries.core)
 
     debugImplementation(libs.leakcanary.android)
 

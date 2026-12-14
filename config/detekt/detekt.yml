@@ -45,3 +45,6 @@ style:
 lumen:
   NoComments:
     active: true
+  HardCodedColor:
+    active: true
+    excludes: ['**/core/designsystem/theme/**', '**/test/**', '**/testDebug/**', '**/debug/**']

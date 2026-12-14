@@ -103,7 +103,7 @@ fun NowPlayingContent(
                 leadingIcon = LumenIcons.ExpandMore,
                 leadingLabel = stringResource(R.string.cd_collapse_player),
                 onLeading = onCollapse,
-                onMore = { sheets?.trackOptions(track) },
+                onMore = { sheets?.trackOptions(track, fromPlayer = true) },
                 modifier = Modifier.padding(top = TOP_GAP),
             )
             Box(
@@ -369,7 +369,7 @@ private fun ToggleIcon(
         Icon(
             icon,
             contentDescription = null,
-            tint = if (active) colors.accentGlow else colors.textPrimary,
+            tint = if (active) colors.active else colors.textPrimary,
             modifier = Modifier.size(TOGGLE_ICON),
         )
         if (active) {
@@ -378,7 +378,7 @@ private fun ToggleIcon(
                     .align(Alignment.BottomCenter)
                     .offset(y = -DOT_LIFT)
                     .size(DOT)
-                    .background(colors.accentGlow, LumenTheme.shapes.circle),
+                    .background(colors.active, LumenTheme.shapes.circle),
             )
         }
     }
@@ -408,7 +408,7 @@ private fun BottomRow(
                 Icon(
                     deviceIcon(device?.kind ?: OutputKind.Phone),
                     contentDescription = null,
-                    tint = if (device != null && device.kind != OutputKind.Phone) colors.accentGlow else colors.textPrimary,
+                    tint = if (device != null && device.kind != OutputKind.Phone) colors.active else colors.textPrimary,
                     modifier = Modifier.size(SMALL_ICON).align(Alignment.Center),
                 )
             }
@@ -469,7 +469,7 @@ private fun TimerChip(
         shadow = false,
     ) {
         Row(Modifier.align(Alignment.Center).padding(horizontal = CHIP_PADDING), verticalAlignment = Alignment.CenterVertically) {
-            Icon(LumenIcons.Timer, contentDescription = null, tint = colors.accentGlow, modifier = Modifier.size(CHIP_ICON))
+            Icon(LumenIcons.Timer, contentDescription = null, tint = colors.active, modifier = Modifier.size(CHIP_ICON))
             Spacer(Modifier.width(CHIP_GAP))
             Text(text, style = LumenTheme.typography.bodyStrong, color = colors.textPrimary)
         }

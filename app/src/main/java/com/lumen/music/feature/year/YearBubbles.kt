@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.YearColors
 import kotlin.math.PI
 import kotlin.math.floor
 import kotlin.math.sin
@@ -141,11 +142,11 @@ private val ListPoses =
 private val SummaryPoses =
     listOf(BubblePose(0.06f, 0.19f, 84f, 110f), BubblePose(0.95f, 0.5f, 70f, 200f), BubblePose(0.08f, 0.86f, 130f, 20f))
 
-private val Lilac = Color(0xFFC3A1EB)
-private val Peach = Color(0xFFFFC7B0)
-private val Blush = Color(0xFFE8B2AE)
-private val Aqua = Color(0xFF86D9E6)
-private val Iris = Color(0xFFA697DC)
+private val Lilac = YearColors.Lilac
+private val Peach = YearColors.Peach
+private val Blush = YearColors.Blush
+private val Aqua = YearColors.Aqua
+private val Iris = YearColors.Iris
 private val Dots =
     listOf(
         Dot(0.083f, 0.205f, 4.6f, Lilac, 10f),

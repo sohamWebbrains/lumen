@@ -118,6 +118,9 @@ fun TrackOptionsSheet(
         )
         OptionRow(LumenIcons.Info, stringResource(R.string.track_options_credits), TrackOptionsTags.CREDITS, handlers.onCredits)
         OptionRow(LumenIcons.Timer, stringResource(R.string.track_options_sleep_timer), TrackOptionsTags.SLEEP_TIMER, handlers.onSleepTimer)
+        handlers.onEqualizer?.let {
+            OptionRow(LumenIcons.Equalizer, stringResource(R.string.track_options_equalizer), TrackOptionsTags.EQUALIZER, it)
+        }
         handlers.onResetSource?.let {
             OptionRow(LumenIcons.Refresh, stringResource(R.string.track_options_reset_source), TrackOptionsTags.RESET_SOURCE, it)
         }

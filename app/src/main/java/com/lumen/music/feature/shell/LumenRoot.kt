@@ -1,5 +1,6 @@
 package com.lumen.music.feature.shell
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
@@ -24,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -46,6 +48,7 @@ import com.lumen.music.feature.player.PlayerSheets
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.ContentTarget
 import com.lumen.music.navigation.DownloadsRoute
+import com.lumen.music.navigation.EqualizerRoute
 import com.lumen.music.navigation.LaunchRequest
 import com.lumen.music.navigation.LumenNavHost
 import com.lumen.music.navigation.TopLevelDestination
@@ -83,6 +86,10 @@ fun LumenApp(
         playerExpanded = false
         navController.navigate(target.route) { launchSingleTop = true }
     }
+    val openEqualizer by rememberUpdatedState {
+        playerExpanded = false
+        navController.navigate(EqualizerRoute) { launchSingleTop = true }
+    }
     val sheetScope = rememberCoroutineScope()
     val sheets =
         remember(overlayController, nowPlayingViewModel) {
@@ -97,6 +104,7 @@ fun LumenApp(
                 playlists = nowPlayingViewModel.playlistActions,
                 scope = sheetScope,
                 lyrics = nowPlayingViewModel.lyricsTools,
+                onEqualizer = { openEqualizer() },
             )
         }
     val actions =
@@ -109,6 +117,7 @@ fun LumenApp(
         reduceMotion = preferences.reduceMotion,
         artworkPalette = palette,
     ) {
+        SystemBarIcons(lightBars = !LumenTheme.colors.isDark && ready != null && bloomDone)
         PlaybackEventToasts(playerViewModel.events, overlayController)
         SourceNoticeToasts(playerViewModel, overlayController)
         AccountEventToasts(playerViewModel, overlayController)
@@ -205,6 +214,17 @@ fun LumenShell(
                     SplashOverlay(onBloomFinished = onSplashBloomFinished)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SystemBarIcons(lightBars: Boolean) {
+    val window = LocalActivity.current?.window ?: return
+    LaunchedEffect(window, lightBars) {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = lightBars
+            isAppearanceLightNavigationBars = lightBars
         }
     }
 }

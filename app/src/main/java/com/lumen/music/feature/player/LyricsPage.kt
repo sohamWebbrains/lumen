@@ -196,7 +196,7 @@ private fun LyricRow(
     val alpha by animateFloatAsState(
         when (status) {
             LineStatus.Current -> 1f
-            LineStatus.Past -> PAST_ALPHA
+            LineStatus.Past -> if (colors.isDark) PAST_ALPHA else LIGHT_PAST_ALPHA
             LineStatus.Upcoming -> UPCOMING_ALPHA
             LineStatus.Plain -> PLAIN_ALPHA
         },
@@ -343,6 +343,7 @@ private const val HEADER_ITEMS = 1
 private const val ANCHOR_FRACTION = 0.35f
 private const val MANUAL_PAUSE_MS = 3_000L
 private const val PAST_ALPHA = 0.45f
+private const val LIGHT_PAST_ALPHA = 0.55f
 private const val CENTER = 0.5f
 private const val UPCOMING_ALPHA = 0.7f
 private const val PLAIN_ALPHA = 0.88f

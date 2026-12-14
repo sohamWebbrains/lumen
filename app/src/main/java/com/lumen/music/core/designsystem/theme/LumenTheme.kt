@@ -1,6 +1,9 @@
 package com.lumen.music.core.designsystem.theme
 
 import android.os.Build
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
@@ -14,6 +17,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.lumen.music.core.designsystem.backdrop.ArtworkPalette
@@ -31,7 +36,7 @@ enum class ThemeMode {
     System,
 }
 
-val LocalLumenColors = staticCompositionLocalOf { DarkLumenColors }
+val LocalLumenColors = compositionLocalOf { DarkLumenColors }
 val LocalLumenTypography = staticCompositionLocalOf { DefaultLumenTypography }
 val LocalLumenShapes = staticCompositionLocalOf { LumenShapes() }
 val LocalLumenDimens = staticCompositionLocalOf { LumenDimens() }
@@ -59,16 +64,17 @@ fun LumenTheme(
             ThemeMode.Light -> false
             ThemeMode.System -> isSystemInDarkTheme()
         }
-    val colors = if (dark) DarkLumenColors else LightLumenColors
+    val target = if (dark) DarkLumenColors else LightLumenColors
     val typography = DefaultLumenTypography
     val reduced = reduceMotion || rememberSystemReduceMotion()
+    val colors = rememberCrossFadedColors(dark, animate = !reduced)
     val glass = remember(glassIntensity, blurEnabled) { GlassStyle(glassIntensity, blurEnabled) }
     val motion = remember(reduced) { LumenMotion(reduced) }
     val overscroll = remember(reduced) { LumenOverscrollFactory(stretchEnabled = !reduced) }
     val palette = if (dynamicColor) artworkPalette else ArtworkPalette.Violet
-    val selection = remember(colors) { TextSelectionColors(colors.accent, colors.accent.copy(alpha = SELECTION_ALPHA)) }
+    val selection = remember(target) { TextSelectionColors(target.accent, target.accent.copy(alpha = SELECTION_ALPHA)) }
     MaterialTheme(
-        colorScheme = colors.toColorScheme(),
+        colorScheme = remember(target) { target.toColorScheme() },
         typography = typography.toMaterialTypography(),
     ) {
         CompositionLocalProvider(
@@ -86,6 +92,19 @@ fun LumenTheme(
             content = content,
         )
     }
+}
+
+@Composable
+private fun rememberCrossFadedColors(
+    dark: Boolean,
+    animate: Boolean,
+): LumenColors {
+    val light by animateFloatAsState(
+        targetValue = if (dark) 0f else 1f,
+        animationSpec = if (animate) tween(THEME_FADE_MILLIS) else snap(),
+        label = "themeFade",
+    )
+    return remember(light) { lerp(DarkLumenColors, LightLumenColors, light) }
 }
 
 object LumenTheme {
@@ -161,4 +180,5 @@ private fun LumenTypography.toMaterialTypography(): Typography =
         labelSmall = captionSmall,
     )
 
+const val THEME_FADE_MILLIS = 400
 private const val SELECTION_ALPHA = 0.35f

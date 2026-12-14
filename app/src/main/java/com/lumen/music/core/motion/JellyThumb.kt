@@ -19,6 +19,7 @@ fun JellyThumb(
     stretch: () -> Float,
     glow: Color,
     modifier: Modifier = Modifier,
+    color: Color = Color.White,
 ) {
     Canvas(modifier) {
         val base = diameter().toPx()
@@ -32,7 +33,7 @@ fun JellyThumb(
             radius = glowRadius,
         )
         drawRoundRect(
-            color = Color.White,
+            color = color,
             topLeft = topLeft,
             size = Size(width, height),
             cornerRadius = CornerRadius(height / 2f, height / 2f),

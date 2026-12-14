@@ -32,7 +32,7 @@
 | 11 | More sources: JioSaavn, YouTube Music, YouTube, Spotify import, Last.fm | Sources screen, Import sheet (no reference images) | ☑ 2026-12-14 (JioSaavn and YouTube Music verified live; Spotify and Last.fm built and tested against doc fixtures but await the user's own keys; playback on the phone awaits the user's check) |
 | 12 | Offline, downloads, storage | 21, 33, 35a | ☑ 2026-12-14 (download engine, all three screens, tests and parity done; real downloads from all four sources verified live; airplane-mode playback and the `adb shell du` comparison on the phone await the user's check) |
 | 13 | Profile, stats, What's new | 22, 24, 30 | ☑ 2026-12-14 (stats, all three screens, the release check, tests and parity done; tilt parallax, the photo picker, sharing to real apps, the system notification and a check against real artists await the user's check on the phone) |
-| 14 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 | ☐ |
+| 14 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 | ☑ 2026-12-14 (all screens, the audio effects, the light pass over every screen, tests and parity done; nothing has been listened to yet, so the equalizer, normalize, mono, crossfade and gapless checks await the user's phone) |
 | 15 | Polish, performance, QA, release APK | All | ☐ |
 
 ### Screen → Phase Index
@@ -1629,10 +1629,26 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 - Manual: listen for EQ presets on headphones; crossfade timing; check the normalize effect on loud and quiet tracks.
 
 ### DoD
-- [ ] Every setting in 31/32/33 has a real, persisted effect
-- [ ] The EQ is audibly applied and survives track changes and app restart
-- [ ] Every screen passes in the light theme
-- [ ] Parity check passed for 29, 31, 32, 34, 37
+- [x] Every setting in 31/32/33 has a real, persisted effect (checked in tests; how the audio ones sound is the next item)
+- [ ] The EQ is audibly applied and survives track changes and app restart (tests cover the saved settings, the band gains and re-applying them on a new audio session; hearing it needs a phone)
+- [x] Every screen passes in the light theme
+- [x] Parity check passed for 29, 31, 32, 34, 37 (side-by-side with the references; remaining gaps are listed in the Outcome)
+
+### Outcome (2026-12-14)
+- **Settings (31):** the gear on Profile opens it. Extra rows that the reference doesn't show: Equalizer, Sources & accounts, and Reduce motion. Storage opens 33 at its storage section. The account card opens the edit-profile sheet. The theme choice uses chips, as in the reference, not `SegmentedPills`.
+- **Export library:** a JSON file with liked songs, playlists, followed artists and saved albums and playlists. Play history is not in it.
+- **Crossfade:** v1 only. The volume fades out and back in, with half the chosen time on each side and at most a quarter of the track. Two tracks never overlap (v2 is not built). The slider runs from 1 to 12 s; the reference shows 0.
+- **Gapless:** off means the next song is not pre-buffered, plus a 0.7 s pause between songs. Without the pause the switch would make no difference you could hear.
+- **Normalize:** a compressor and limiter on API 28+, hidden on older phones.
+- **Mono:** Lumen's own `MonoAudioProcessor` instead of `ChannelMixingAudioProcessor`, because it can be switched while a song plays. The chain test runs on the JVM with Robolectric, not as an instrumented test.
+- **Autoplay:** adds 20 songs once the last one in the queue is playing. It tries a source's radio or Last.fm, then the genre, then the artist, and skips hidden songs, songs already queued and disabled sources.
+- **Equalizer (29):** bands and knobs go to ±6 dB, and the total per band is clamped to ±12 dB. Moving anything turns the equalizer on. API 26–27 use the phone's own equalizer bands. It also opens from the song menu in the player.
+- **About (34):** lists every library in the app, grouped by project, each with its full license text, plus Poppins and Material Symbols.
+- **Light theme (37):** the light colors in §2.1 were too pale for text, so accent, eyebrow, secondary text and danger are darker, and glass is more opaque with a faint dark lower edge. Text on artwork and genre tiles stays white in both themes. Switches and empty check circles have a visible outline in light. The splash is always dark. `LightThemeContrastTest` checks the theme's text colors against its surfaces at 4.5:1 and control outlines at 3:1; text over artwork was checked by eye.
+- **New tokens:** `accentFillStart`/`accentFillEnd`, `active`, `thumb`, `outline` and `divider`. `lumen:HardCodedColor` bans `Color(0x…)` outside the theme package.
+- **Screenshots:** every Phase 5–14 screen test now records a light twin, at half size, in `screens/light/`. No dark baseline from earlier phases changed.
+- **Parity gaps:** the orb and backdrop are Lumen's own art; text is Poppins, not Lato; About has more credits text, so its list starts lower; the version is 0.1.0, not 1.0.0.
+- **Not tested here:** there was no device or emulator, so nothing was heard. Equalizer, normalize, mono, crossfade and gapless by ear, autoplay with the real sources, saving the export file, the notification-settings link and the status-bar icons in light await the phone.
 
 ---
 

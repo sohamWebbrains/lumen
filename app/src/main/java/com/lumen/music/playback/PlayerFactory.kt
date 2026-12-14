@@ -4,10 +4,14 @@ import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
@@ -18,9 +22,9 @@ class PlayerFactory(
     private val context: Context,
     private val dataSourceFactory: DataSource.Factory,
 ) {
-    fun create(): ExoPlayer =
+    fun create(vararg audioProcessors: AudioProcessor): ExoPlayer =
         ExoPlayer
-            .Builder(context)
+            .Builder(context, ProcessingRenderersFactory(context, audioProcessors.toList()))
             .setMediaSourceFactory(mediaSourceFactory(dataSourceFactory))
             .setAudioAttributes(MusicAttributes, true)
             .setHandleAudioBecomingNoisy(true)
@@ -38,6 +42,24 @@ class PlayerFactory(
         fun mediaSourceFactory(dataSourceFactory: DataSource.Factory): MediaSource.Factory =
             DefaultMediaSourceFactory(dataSourceFactory).setLoadErrorHandlingPolicy(StaleUrlLoadErrorPolicy())
     }
+}
+
+@OptIn(UnstableApi::class)
+private class ProcessingRenderersFactory(
+    context: Context,
+    private val audioProcessors: List<AudioProcessor>,
+) : DefaultRenderersFactory(context) {
+    override fun buildAudioSink(
+        context: Context,
+        enableFloatOutput: Boolean,
+        enableAudioOutputPlaybackParams: Boolean,
+    ): AudioSink =
+        DefaultAudioSink
+            .Builder(context)
+            .setEnableFloatOutput(enableFloatOutput)
+            .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+            .setAudioProcessors(audioProcessors.toTypedArray())
+            .build()
 }
 
 @OptIn(UnstableApi::class)

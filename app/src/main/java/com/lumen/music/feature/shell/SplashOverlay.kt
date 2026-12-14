@@ -43,8 +43,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.lumen.music.R
+import com.lumen.music.core.designsystem.theme.DarkLumenColors
 import com.lumen.music.core.designsystem.theme.LumenColors
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.SplashColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -56,7 +58,7 @@ fun SplashOverlay(
     onBloomFinished: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LumenTheme.colors
+    val colors = DarkLumenColors
     val motion = LumenTheme.motion
     val reduceMotion = LumenTheme.reduceMotion
     val finished = rememberUpdatedState(onBloomFinished)
@@ -230,10 +232,10 @@ private val SplashBubbles =
     )
 
 const val BLOOM_MILLIS = 900
-private val SplashTop = Color(0xFF12081F)
-private val SplashBottom = Color(0xFF0D0716)
-private val MeshViolet = Color(0xFF6B2C9E)
-private val Peach = Color(0xFFFFB38A)
+private val SplashTop = SplashColors.Top
+private val SplashBottom = SplashColors.Bottom
+private val MeshViolet = SplashColors.Mesh
+private val Peach = SplashColors.Peach
 private val ORB_SIZE = 320.dp
 private val WORDMARK_GAP = 30.dp
 private val WORDMARK_WIDTH = 184.dp

@@ -68,6 +68,7 @@ import com.lumen.music.core.designsystem.glass.GlassCard
 import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.glass.ShimmerGlass
 import com.lumen.music.core.designsystem.icon.LumenIcons
+import com.lumen.music.core.designsystem.theme.DarkLumenColors
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.BubbleDepth
@@ -293,14 +294,14 @@ private fun GenreHero(
                         Brush.verticalGradient(
                             0f to Color.Transparent,
                             SCRIM_START to Color.Transparent,
-                            1f to colors.bgBase.copy(alpha = SCRIM_END),
+                            1f to DarkLumenColors.bgBase.copy(alpha = SCRIM_END),
                         ),
                     )
                 },
         )
         BackButton(onBack, Modifier.padding(BACK_INSET))
         Column(Modifier.align(Alignment.BottomStart).padding(start = TEXT_INSET, end = TEXT_INSET, bottom = TEXT_BOTTOM)) {
-            EyebrowText(stringResource(R.string.genre_eyebrow))
+            EyebrowText(stringResource(R.string.genre_eyebrow), color = DarkLumenColors.eyebrow)
             Text(
                 genre.pageTitle(),
                 style =
@@ -309,13 +310,13 @@ private fun GenreHero(
                         lineHeight = HERO_TITLE_LINE.sp,
                         fontWeight = FontWeight.Black,
                     ),
-                color = colors.textPrimary,
+                color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = TITLE_GAP).semantics { heading() },
             )
             genre.tagline()?.let { tagline ->
-                Text(tagline, style = LumenTheme.typography.lead, color = colors.textPrimary.copy(alpha = TAGLINE_ALPHA), maxLines = 1)
+                Text(tagline, style = LumenTheme.typography.lead, color = Color.White.copy(alpha = TAGLINE_ALPHA), maxLines = 1)
             }
         }
     }
@@ -378,7 +379,6 @@ private fun GenrePlaylistCard(
     onClick: () -> Unit,
 ) {
     val shape = LumenTheme.shapes.sm
-    val colors = LumenTheme.colors
     GlassCard(
         modifier = Modifier.width(width).height(PLAYLIST_HEIGHT).testTag(GenreTags.PLAYLIST),
         onClick = onClick,
@@ -414,7 +414,7 @@ private fun GenrePlaylistCard(
                         lineHeight = PLAYLIST_TITLE_LINE.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                color = colors.textPrimary,
+                color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -424,7 +424,7 @@ private fun GenrePlaylistCard(
                 } else {
                     playlist.owner?.let { stringResource(R.string.genre_playlist_by, it) }.orEmpty()
                 }
-            Text(subtitle, style = LumenTheme.typography.caption, color = colors.textPrimary.copy(alpha = TAGLINE_ALPHA), maxLines = 1)
+            Text(subtitle, style = LumenTheme.typography.caption, color = Color.White.copy(alpha = TAGLINE_ALPHA), maxLines = 1)
         }
     }
 }

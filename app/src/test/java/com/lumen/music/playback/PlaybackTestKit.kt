@@ -10,9 +10,10 @@ object Wav {
     fun silence(
         millis: Int,
         sampleRate: Int = 8_000,
+        channels: Int = 1,
     ): ByteArray {
         val samples = sampleRate * millis / 1000
-        val dataSize = samples * 2
+        val dataSize = samples * 2 * channels
         val header =
             ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
                 put("RIFF".toByteArray())
@@ -21,10 +22,10 @@ object Wav {
                 put("fmt ".toByteArray())
                 putInt(16)
                 putShort(1)
-                putShort(1)
+                putShort(channels.toShort())
                 putInt(sampleRate)
-                putInt(sampleRate * 2)
-                putShort(2)
+                putInt(sampleRate * 2 * channels)
+                putShort((2 * channels).toShort())
                 putShort(16)
                 put("data".toByteArray())
                 putInt(dataSize)

@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
@@ -54,6 +53,8 @@ import com.lumen.music.feature.year.YearUiState
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotTheme
+import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -154,7 +155,7 @@ class Phase13ScreenshotTest {
     private fun Shell(
         tab: TopLevelDestination? = TopLevelDestination.Profile,
         chrome: ChromeMode = ChromeMode.Full,
-        theme: ThemeMode = ThemeMode.Dark,
+        theme: ThemeMode = ScreenshotTheme.mode,
         reduceMotion: Boolean = false,
         content: @Composable () -> Unit,
     ) {
@@ -177,14 +178,14 @@ class Phase13ScreenshotTest {
     private fun showYear(
         state: YearUiState = year,
         page: YearPage = YearPage.Minutes,
-        theme: ThemeMode = ThemeMode.Dark,
+        theme: ThemeMode? = null,
         reduceMotion: Boolean = true,
         onClose: () -> Unit = {},
         onShare: () -> Unit = {},
     ) {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            Shell(tab = null, chrome = ChromeMode.None, theme = theme, reduceMotion = reduceMotion) {
+            Shell(tab = null, chrome = ChromeMode.None, theme = theme ?: ScreenshotTheme.mode, reduceMotion = reduceMotion) {
                 YearInMusicContent(state, onClose, onShare, initialPage = page)
             }
         }
@@ -198,7 +199,7 @@ class Phase13ScreenshotTest {
         settle: Long = SETTLE_MS,
     ) {
         advance(settle)
-        composeRule.onRoot().captureRoboImage("src/test/screenshots/screens/$name.png")
+        composeRule.captureThemes(name)
     }
 
     private fun pageVisible(page: YearPage) = composeRule.onNodeWithTag(YearTags.page(page)).assertIsDisplayed()
@@ -215,12 +216,6 @@ class Phase13ScreenshotTest {
     fun given_profile_when_opened_then_matchesScreenshot() {
         composeRule.setContent { Shell { ProfileContent(profile, ProfileActions()) } }
         capture("22-profile")
-    }
-
-    @Test
-    fun given_profileInLightTheme_when_opened_then_matchesScreenshot() {
-        composeRule.setContent { Shell(theme = ThemeMode.Light) { ProfileContent(profile.copy(reviewYear = 2026), ProfileActions()) } }
-        capture("22-profile-light")
     }
 
     @Test
@@ -284,12 +279,6 @@ class Phase13ScreenshotTest {
             tapStory(NEXT)
             capture(name, settle = STILL_MS)
         }
-    }
-
-    @Test
-    fun given_lightTheme_when_yearOpened_then_matchesScreenshot() {
-        showYear(theme = ThemeMode.Light)
-        capture("24-year-in-music-light", settle = STILL_MS)
     }
 
     @Test
@@ -390,14 +379,6 @@ class Phase13ScreenshotTest {
     }
 
     @Test
-    fun given_updatesInLightTheme_when_opened_then_matchesScreenshot() {
-        composeRule.setContent {
-            Shell(tab = TopLevelDestination.Home, theme = ThemeMode.Light) { WhatsNewContent(news, WhatsNewActions()) }
-        }
-        capture("30-whats-new-light")
-    }
-
-    @Test
     fun given_noUpdates_when_opened_then_matchesScreenshot() {
         composeRule.setContent {
             Shell(tab = TopLevelDestination.Home) { WhatsNewContent(WhatsNewUiState(loaded = true), WhatsNewActions()) }
@@ -429,7 +410,9 @@ class Phase13ScreenshotTest {
     @Test
     fun given_yearCard_when_renderedAlone_then_matchesScreenshot() {
         composeRule.setContent {
-            LumenTheme { Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { YearCard(year) } }
+            LumenTheme(themeMode = ScreenshotTheme.mode) {
+                Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { YearCard(year) }
+            }
         }
         composeRule.onNodeWithTag(YearTags.CARD).captureRoboImage("src/test/screenshots/screens/24-year-card.png")
     }

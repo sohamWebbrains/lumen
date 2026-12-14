@@ -20,7 +20,7 @@ fun ProgressRing(
     progress: Float,
     stroke: Dp,
     modifier: Modifier = Modifier,
-    color: Color = LumenTheme.colors.accentGlow,
+    color: Color = LumenTheme.colors.active,
     trackColor: Color = LumenTheme.colors.trackInactive,
     content: @Composable BoxScope.() -> Unit = {},
 ) {

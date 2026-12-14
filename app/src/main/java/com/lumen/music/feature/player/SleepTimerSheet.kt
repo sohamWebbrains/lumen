@@ -148,7 +148,7 @@ private fun SleepDial(
             val sweep = FULL_TURN * ring.value
             if (sweep > 0f) {
                 drawArc(
-                    colors.accentGlow,
+                    colors.active,
                     START_ANGLE,
                     sweep,
                     false,

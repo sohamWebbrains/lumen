@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.lumen.music.core.designsystem.theme.ThemeMode
+import com.lumen.music.domain.audio.EqMath
 import com.lumen.music.domain.model.AudioQuality
 import com.lumen.music.domain.model.SourceId
 import kotlinx.coroutines.flow.Flow
@@ -31,12 +32,8 @@ class UserPreferencesRepository(
 
     suspend fun current(): UserPreferences = preferences.first()
 
-    suspend fun update(transform: (UserPreferences) -> UserPreferences) {
-        dataStore.edit { prefs ->
-            val updated = transform(read(prefs))
-            write(prefs, updated)
-        }
-    }
+    suspend fun update(transform: (UserPreferences) -> UserPreferences): UserPreferences =
+        read(dataStore.edit { prefs -> write(prefs, transform(read(prefs))) })
 
     suspend fun completeOnboarding(
         genres: Set<String>,
@@ -149,7 +146,7 @@ class UserPreferencesRepository(
     private fun decodeBands(raw: String?): List<Float>? {
         if (raw.isNullOrBlank()) return null
         val bands = raw.split(BAND_SEPARATOR).mapNotNull { it.toFloatOrNull() }
-        return bands.takeIf { it.size == UserPreferences.EQ_BAND_COUNT }
+        return bands.takeIf { it.size == EqMath.BandFrequencies.size }
     }
 
     private inline fun <reified T : Enum<T>> enumOr(

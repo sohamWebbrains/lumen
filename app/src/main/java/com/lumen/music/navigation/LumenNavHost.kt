@@ -7,21 +7,21 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.lumen.music.R
-import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.domain.model.Mix
+import com.lumen.music.feature.about.AboutScreen
 import com.lumen.music.feature.detail.AlbumDetailScreen
 import com.lumen.music.feature.detail.ArtistScreen
 import com.lumen.music.feature.detail.PlaylistDetailScreen
 import com.lumen.music.feature.downloads.DownloadsScreen
+import com.lumen.music.feature.equalizer.EqualizerScreen
 import com.lumen.music.feature.genre.GenreScreen
 import com.lumen.music.feature.home.HomeScreen
 import com.lumen.music.feature.importer.ImportViewModel
@@ -35,8 +35,10 @@ import com.lumen.music.feature.onboarding.OnboardingGenresScreen
 import com.lumen.music.feature.profile.ProfileScreen
 import com.lumen.music.feature.search.SearchScreen
 import com.lumen.music.feature.settings.AudioQualityStorageScreen
+import com.lumen.music.feature.settings.PlaybackSettingsScreen
+import com.lumen.music.feature.settings.SettingsLinks
+import com.lumen.music.feature.settings.SettingsScreen
 import com.lumen.music.feature.settings.SourcesSettingsScreen
-import com.lumen.music.feature.shell.PendingScreen
 import com.lumen.music.feature.shell.StartDestination
 import com.lumen.music.feature.whatsnew.WhatsNewScreen
 import com.lumen.music.feature.year.YearInMusicScreen
@@ -110,11 +112,14 @@ fun LumenNavHost(
             DownloadsScreen(
                 onBack = { navController.popBackStack() },
                 onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
-                onStorageSettings = { navController.navigate(AudioQualityStorageRoute) { launchSingleTop = true } },
+                onStorageSettings = { navController.navigate(AudioQualityStorageRoute()) { launchSingleTop = true } },
             )
         }
-        composable<AudioQualityStorageRoute> {
-            AudioQualityStorageScreen(onBack = { navController.popBackStack() })
+        composable<AudioQualityStorageRoute> { entry ->
+            AudioQualityStorageScreen(
+                onBack = { navController.popBackStack() },
+                showStorage = entry.toRoute<AudioQualityStorageRoute>().storage,
+            )
         }
         composable<WhatsNewRoute> {
             WhatsNewScreen(
@@ -164,10 +169,37 @@ fun LumenNavHost(
             YearInMusicScreen(onClose = { navController.popBackStack() })
         }
         composable<SettingsRoute> {
-            PendingScreen(LumenIcons.Settings, stringResource(R.string.settings_title), onBack = { navController.popBackStack() })
+            SettingsScreen(rememberSettingsLinks(navController))
+        }
+        composable<SettingsSourcesRoute> {
+            SourcesSettingsScreen(onBack = { navController.popBackStack() })
+        }
+        composable<PlaybackSettingsRoute> {
+            PlaybackSettingsScreen(onBack = { navController.popBackStack() })
+        }
+        composable<EqualizerRoute> {
+            EqualizerScreen(onBack = { navController.popBackStack() })
+        }
+        composable<AboutRoute> {
+            AboutScreen(onBack = { navController.popBackStack() })
         }
     }
 }
+
+@Composable
+private fun rememberSettingsLinks(navController: NavHostController): SettingsLinks =
+    remember(navController) {
+        fun open(route: Any): () -> Unit = { navController.navigate(route) { launchSingleTop = true } }
+        SettingsLinks(
+            onBack = { navController.popBackStack() },
+            onPlayback = open(PlaybackSettingsRoute),
+            onEqualizer = open(EqualizerRoute),
+            onAudioQuality = open(AudioQualityStorageRoute()),
+            onStorage = open(AudioQualityStorageRoute(storage = true)),
+            onSources = open(SettingsSourcesRoute),
+            onAbout = open(AboutRoute),
+        )
+    }
 
 fun NavController.navigateToTab(tab: TopLevelDestination) {
     val current = currentDestination

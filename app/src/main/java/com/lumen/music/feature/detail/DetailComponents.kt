@@ -362,7 +362,7 @@ fun CollectionCard(
                     lineHeight = (titleSize + TITLE_LEADING).sp,
                     fontWeight = FontWeight.Bold,
                 ),
-            color = LumenTheme.colors.textPrimary,
+            color = Color.White,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = CARD_INSET, vertical = CARD_BOTTOM),

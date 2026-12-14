@@ -16,12 +16,10 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.google.common.truth.Truth.assertThat
 import com.lumen.music.core.designsystem.component.OfflineState
 import com.lumen.music.core.designsystem.component.OfflineTags
@@ -52,6 +50,8 @@ import com.lumen.music.feature.shell.PlayerActions
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotTheme
+import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -118,7 +118,7 @@ class Phase12ScreenshotTest {
         chrome: ChromeMode = ChromeMode.Full,
         player: PlayerUiState = playing,
         offline: Boolean = false,
-        theme: ThemeMode = ThemeMode.Dark,
+        theme: ThemeMode = ScreenshotTheme.mode,
         onOpenDownloads: () -> Unit = {},
         content: @Composable () -> Unit,
     ) {
@@ -141,7 +141,7 @@ class Phase12ScreenshotTest {
 
     private fun capture(name: String) {
         composeRule.mainClock.advanceTimeBy(SETTLE_MS)
-        composeRule.onRoot().captureRoboImage("src/test/screenshots/screens/$name.png")
+        composeRule.captureThemes(name)
     }
 
     @Test
@@ -149,13 +149,6 @@ class Phase12ScreenshotTest {
         composeRule.setContent { Shell { DownloadsContent(downloads, DownloadsActions()) } }
 
         capture("21-downloads")
-    }
-
-    @Test
-    fun given_downloadsInLightTheme_when_opened_then_matchesScreenshot() {
-        composeRule.setContent { Shell(theme = ThemeMode.Light) { DownloadsContent(downloads, DownloadsActions()) } }
-
-        capture("21-downloads-light")
     }
 
     @Test

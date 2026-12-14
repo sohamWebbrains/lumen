@@ -32,6 +32,7 @@ import com.lumen.music.domain.model.UpdateTarget
 import com.lumen.music.domain.model.UpdateTargetKind
 import com.lumen.music.feature.detail.DetailTags
 import com.lumen.music.feature.home.HomeTags
+import com.lumen.music.feature.settings.SettingsTags
 import com.lumen.music.feature.shell.LumenRootTags
 import com.lumen.music.feature.whatsnew.WhatsNewTags
 import com.lumen.music.feature.year.YearTags
@@ -128,7 +129,7 @@ class ProfileFlowTest {
             waitFor(LumenRootTags.PROFILE)
 
             composeRule.onNodeWithTag(ProfileTags.SETTINGS).performClick()
-            waitFor(LumenRootTags.PENDING)
+            waitFor(SettingsTags.SCREEN)
             composeRule.onNodeWithTag(LumenRootTags.NAV_BAR).assertExists()
         }
     }

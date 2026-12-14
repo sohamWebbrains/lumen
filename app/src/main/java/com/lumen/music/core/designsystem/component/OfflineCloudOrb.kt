@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.dp
+import com.lumen.music.core.designsystem.theme.CloudArtColors
 
 @Composable
 fun OfflineCloudOrb(modifier: Modifier = Modifier) {
@@ -117,12 +118,12 @@ private fun DrawScope.drawReflection(radius: Float) {
     )
 }
 
-private val OrbCore = Color(0xFF2A0D33)
-private val OrbEdge = Color(0xFF12051A)
-private val CloudPink = Color(0xFFE08BF0)
-private val CloudViolet = Color(0xFF9A6BFF)
-private val CloudCyan = Color(0xFF6FD8FF)
-private val SlashLight = Color(0xFFF2C6FF)
+private val OrbCore = CloudArtColors.OrbCore
+private val OrbEdge = CloudArtColors.OrbEdge
+private val CloudPink = CloudArtColors.Pink
+private val CloudViolet = CloudArtColors.Violet
+private val CloudCyan = CloudArtColors.Cyan
+private val SlashLight = CloudArtColors.Slash
 private const val ORB_RIM = 0.24f
 private const val BASE_HALF = 0.66f
 private const val BASE_TOP = 0.02f

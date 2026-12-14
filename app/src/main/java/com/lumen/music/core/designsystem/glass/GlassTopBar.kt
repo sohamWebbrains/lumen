@@ -50,7 +50,7 @@ fun GlassTopBar(
                 .fillMaxWidth()
                 .height(HAIRLINE)
                 .graphicsLayer { alpha = collapseFraction() }
-                .background(colors.glassBorderTop),
+                .background(colors.divider),
         )
         Row(
             modifier =

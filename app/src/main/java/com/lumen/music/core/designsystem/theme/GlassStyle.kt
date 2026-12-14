@@ -27,7 +27,7 @@ data class GlassStyle(
         tone: GlassTone,
         colors: LumenColors,
     ): Color {
-        val base = if (tone == GlassTone.Accent) colors.accentGradientEnd else colors.glassTint
+        val base = if (tone == GlassTone.Accent) colors.accentFillEnd else colors.glassTint
         val intensityScale = INTENSITY_FLOOR + INTENSITY_RANGE * intensity.coerceIn(0f, 1f)
         val toneAlpha = if (colors.isDark || tone == GlassTone.Accent) tone.tintAlpha else tone.tintAlpha + LIGHT_EXTRA
         val alpha = toneAlpha * intensityScale + if (blurEnabled) 0f else FALLBACK_BOOST
@@ -40,7 +40,7 @@ data class GlassStyle(
         const val FALLBACK_BOOST = 0.20f
         private const val INTENSITY_FLOOR = 0.7f
         private const val INTENSITY_RANGE = 0.5f
-        private const val LIGHT_EXTRA = 0.15f
+        private const val LIGHT_EXTRA = 0.25f
         private val MIN_BLUR = 8.dp
         private val MAX_BLUR = 48.dp
     }

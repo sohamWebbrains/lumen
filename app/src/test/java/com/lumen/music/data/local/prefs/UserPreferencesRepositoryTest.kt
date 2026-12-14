@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.lumen.music.core.designsystem.theme.ThemeMode
+import com.lumen.music.domain.audio.EqMath
+import com.lumen.music.domain.audio.EqPreset
 import com.lumen.music.domain.model.AudioQuality
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -30,7 +32,7 @@ class UserPreferencesRepositoryTest {
 
             assertThat(prefs).isEqualTo(UserPreferences())
             assertThat(prefs.themeMode).isEqualTo(ThemeMode.Dark)
-            assertThat(prefs.eqBands).hasSize(UserPreferences.EQ_BAND_COUNT)
+            assertThat(prefs.eqBands).hasSize(EqMath.BandFrequencies.size)
         }
 
     @Test
@@ -60,7 +62,7 @@ class UserPreferencesRepositoryTest {
                     cacheLimitMb = 512,
                     eqEnabled = true,
                     eqPreset = EqPreset.Custom,
-                    eqBands = listOf(1f, -2f, 0.5f, 3f, -1f),
+                    eqBands = listOf(1f, -2f, 0.5f, 3f, -1f, 2.5f),
                     bassDb = 4f,
                     trebleDb = -3f,
                     notifyNewReleases = false,
@@ -83,7 +85,7 @@ class UserPreferencesRepositoryTest {
             val prefs = repository.current()
             assertThat(prefs.glassIntensity).isEqualTo(1f)
             assertThat(prefs.crossfadeSeconds).isEqualTo(UserPreferences.MAX_CROSSFADE_SECONDS)
-            assertThat(prefs.eqBands).isEqualTo(UserPreferences.FlatBands)
+            assertThat(prefs.eqBands).isEqualTo(EqMath.FlatBands)
         }
 
     @Test

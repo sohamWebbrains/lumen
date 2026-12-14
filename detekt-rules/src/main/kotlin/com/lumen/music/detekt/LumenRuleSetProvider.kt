@@ -7,5 +7,5 @@ import dev.detekt.api.RuleSetProvider
 class LumenRuleSetProvider : RuleSetProvider {
     override val ruleSetId: RuleSetId = RuleSetId("lumen")
 
-    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::NoComments))
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::NoComments, ::HardCodedColor))
 }

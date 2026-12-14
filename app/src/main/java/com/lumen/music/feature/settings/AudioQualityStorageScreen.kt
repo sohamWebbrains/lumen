@@ -7,29 +7,30 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,7 +40,6 @@ import com.lumen.music.R
 import com.lumen.music.core.designsystem.component.EyebrowText
 import com.lumen.music.core.designsystem.glass.GlassChip
 import com.lumen.music.core.designsystem.glass.GlassChipSize
-import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.glass.GlassPill
 import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.glass.GlassSwitch
@@ -50,13 +50,15 @@ import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.data.local.prefs.UserPreferences
 import com.lumen.music.domain.model.AudioQuality
 import com.lumen.music.domain.text.ByteFormat
-import com.lumen.music.feature.shell.LocalBottomChromePadding
+import kotlinx.coroutines.flow.first
+import kotlin.math.roundToInt
 
 object AudioQualityStorageTags {
     const val SCREEN = "audio_quality_storage"
     const val BACK = "audio_quality_storage_back"
     const val WIFI_ONLY = "audio_quality_storage_wifi"
     const val CLEAR = "audio_quality_storage_clear"
+    const val STORAGE = "audio_quality_storage_section"
     const val LIMIT_HINT = "audio_quality_storage_limit_hint"
 
     fun streaming(quality: AudioQuality) = "audio_quality_streaming_${quality.name}"
@@ -79,6 +81,7 @@ data class AudioQualityStorageActions(
 fun AudioQualityStorageScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    showStorage: Boolean = false,
     viewModel: AudioQualityStorageViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -98,6 +101,7 @@ fun AudioQualityStorageScreen(
                 onClear = viewModel::clearCache,
             ),
         modifier = modifier,
+        showStorage = showStorage,
     )
 }
 
@@ -106,39 +110,25 @@ fun AudioQualityStorageContent(
     state: AudioQualityStorageState,
     actions: AudioQualityStorageActions,
     modifier: Modifier = Modifier,
+    showStorage: Boolean = false,
 ) {
     val colors = LumenTheme.colors
-    Column(
-        modifier
-            .fillMaxSize()
-            .testTag(AudioQualityStorageTags.SCREEN)
-            .verticalScroll(rememberScrollState())
-            .statusBarsPadding()
-            .padding(horizontal = SIDE)
-            .padding(bottom = LocalBottomChromePadding.current + LumenTheme.dimens.sectionGap),
-    ) {
-        Row(Modifier.height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(
-                icon = LumenIcons.ChevronLeft,
-                contentDescription = stringResource(R.string.cd_back),
-                onClick = actions.onBack,
-                size = BUBBLE,
-                modifier = Modifier.testTag(AudioQualityStorageTags.BACK),
-            )
-            Spacer(Modifier.width(EYEBROW_GAP))
-            EyebrowText(stringResource(R.string.storage_eyebrow))
+    val scroll = rememberScrollState()
+    var storageTop by remember { mutableIntStateOf(0) }
+    if (showStorage) {
+        LaunchedEffect(Unit) {
+            snapshotFlow { storageTop }.first { it > 0 }
+            scroll.animateScrollTo(storageTop)
         }
-        Text(
-            stringResource(R.string.storage_title),
-            style =
-                LumenTheme.typography.bigTitle.copy(
-                    fontSize = TITLE_SIZE.sp,
-                    lineHeight = TITLE_LINE.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-            color = colors.textPrimary,
-            modifier = Modifier.padding(top = TITLE_TOP, bottom = TITLE_BOTTOM).semantics { heading() },
-        )
+    }
+    SettingsPage(
+        eyebrow = stringResource(R.string.storage_eyebrow),
+        title = stringResource(R.string.storage_title),
+        onBack = actions.onBack,
+        modifier = modifier.testTag(AudioQualityStorageTags.SCREEN),
+        scroll = scroll,
+        backTag = AudioQualityStorageTags.BACK,
+    ) {
         QualityCard(
             icon = LumenIcons.GraphicEq,
             title = stringResource(R.string.storage_streaming_quality),
@@ -169,11 +159,9 @@ fun AudioQualityStorageContent(
                 GlassSwitch(state.wifiOnly, actions.onWifiOnly, Modifier.testTag(AudioQualityStorageTags.WIFI_ONLY))
             }
         }
-        Text(
+        SettingsSection(
             stringResource(R.string.storage_section),
-            style = LumenTheme.typography.sectionTitle.copy(fontSize = SECTION_SIZE.sp, fontWeight = FontWeight.Bold),
-            color = colors.textPrimary,
-            modifier = Modifier.padding(top = SECTION_TOP, bottom = SECTION_BOTTOM).semantics { heading() },
+            Modifier.onPlaced { storageTop = it.positionInParent().y.roundToInt() }.testTag(AudioQualityStorageTags.STORAGE),
         )
         CacheCard(state, actions)
     }
@@ -320,18 +308,9 @@ val AudioQuality.label: Int
         }
 
 private const val BYTES_PER_MB = 1024f * 1024f
-private const val TITLE_SIZE = 30
-private const val TITLE_LINE = 38
 private const val CARD_TITLE = 17
-private const val SECTION_SIZE = 21
 private const val USED_SIZE = 32
 private const val USED_LINE = 38
-private val SIDE = 21.dp
-private val BAR_HEIGHT = 60.dp
-private val BUBBLE = 36.dp
-private val EYEBROW_GAP = 12.dp
-private val TITLE_TOP = 4.dp
-private val TITLE_BOTTOM = 18.dp
 private val CARD_GAP = 12.dp
 private val CARD_PADDING = 18.dp
 private val CARD_ICON = 24.dp
@@ -340,8 +319,6 @@ private val CHIPS_TOP = 14.dp
 private val CHIP_GAP = 8.dp
 private val NOTE_TOP = 10.dp
 private val SWITCH_TOP = 12.dp
-private val SECTION_TOP = 26.dp
-private val SECTION_BOTTOM = 10.dp
 private val USED_TOP = 4.dp
 private val BAR_TOP = 14.dp
 private val BAR = 6.dp

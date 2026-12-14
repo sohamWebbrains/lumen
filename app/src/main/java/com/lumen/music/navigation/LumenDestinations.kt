@@ -79,7 +79,21 @@ data object DownloadsRoute
 data object SourcesSettingsRoute
 
 @Serializable
-data object AudioQualityStorageRoute
+data class AudioQualityStorageRoute(
+    val storage: Boolean = false,
+)
+
+@Serializable
+data object SettingsSourcesRoute
+
+@Serializable
+data object PlaybackSettingsRoute
+
+@Serializable
+data object EqualizerRoute
+
+@Serializable
+data object AboutRoute
 
 enum class TopLevelDestination(
     val route: Any,
@@ -100,7 +114,8 @@ enum class ChromeMode {
 
 private val OnboardingRoutes: List<KClass<*>> = listOf(OnboardingGenresRoute::class, OnboardingArtistsRoute::class)
 
-private val NoChromeRoutes: List<KClass<*>> = listOf(EditPlaylistRoute::class, YearInMusicRoute::class)
+private val NoChromeRoutes: List<KClass<*>> =
+    listOf(EditPlaylistRoute::class, YearInMusicRoute::class, PlaybackSettingsRoute::class, EqualizerRoute::class, AboutRoute::class)
 
 private val TabOwnedRoutes: Map<KClass<*>, TopLevelDestination> =
     mapOf(
@@ -110,6 +125,7 @@ private val TabOwnedRoutes: Map<KClass<*>, TopLevelDestination> =
         SourcesSettingsRoute::class to TopLevelDestination.Library,
         WhatsNewRoute::class to TopLevelDestination.Home,
         SettingsRoute::class to TopLevelDestination.Profile,
+        SettingsSourcesRoute::class to TopLevelDestination.Profile,
     )
 
 fun NavDestination?.topLevelDestination(): TopLevelDestination? {

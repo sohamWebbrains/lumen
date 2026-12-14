@@ -50,10 +50,12 @@ class NowPlayingViewModel
             currentTrack.flatMapLatest { track -> if (track == null) flowOf(false) else trackActions.isLiked(track) }
 
         private val lyricsReload = MutableStateFlow(0)
+        private val showLyrics = preferences.preferences.map { it.showLyrics }.distinctUntilChanged()
 
         private val lyrics: Flow<LyricsUiState> =
-            combine(currentTrack, playerVisible, lyricsReload) { track, visible, reload -> track.takeIf { visible }?.let { it to reload } }
-                .distinctUntilChanged { old, new -> old?.first?.key == new?.first?.key && old?.second == new?.second }
+            combine(currentTrack, playerVisible, lyricsReload, showLyrics) { track, visible, reload, shown ->
+                track.takeIf { visible && shown }?.let { it to reload }
+            }.distinctUntilChanged { old, new -> old?.first?.key == new?.first?.key && old?.second == new?.second }
                 .flatMapLatest { pair ->
                     val track = pair?.first
                     if (track == null) {
@@ -90,7 +92,7 @@ class NowPlayingViewModel
                 liked,
                 sleepTimer.state,
                 outputState,
-                preferences.preferences.map { it.showLyrics }.distinctUntilChanged(),
+                showLyrics,
                 lyrics,
             ) { isLiked, timer, output, showLyrics, lyricsState ->
                 NowPlayingExtras(isLiked, timer, output, showLyrics, lyricsState)

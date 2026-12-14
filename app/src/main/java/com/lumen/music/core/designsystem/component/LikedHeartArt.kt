@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
+import com.lumen.music.core.designsystem.theme.HeartArtColors
 import com.lumen.music.core.designsystem.theme.LumenTheme
 
 @Composable
@@ -152,12 +153,12 @@ private fun DrawScope.drawGlassHeart(
     drawPath(path, Color.White.copy(alpha = RIM_ALPHA), style = Stroke(area.width * RIM_WIDTH))
 }
 
-private val OrbCore = Color(0xFF2A1240)
-private val OrbEdge = Color(0xFF0C0618)
-private val TileCore = Color(0xFF3A1A5C)
-private val ReflectionGlow = Color(0xFFB57CFF)
-private val InnerCyan = Color(0xFF7FE3FF)
-private val HeartBody = listOf(Color(0xFFE7B8FF), Color(0xFFB57CFF), Color(0xFF8B5CF6), Color(0xFFD86BD8))
+private val OrbCore = HeartArtColors.OrbCore
+private val OrbEdge = HeartArtColors.OrbEdge
+private val TileCore = HeartArtColors.TileCore
+private val ReflectionGlow = HeartArtColors.Reflection
+private val InnerCyan = HeartArtColors.InnerCyan
+private val HeartBody = HeartArtColors.Body
 private val TILE_INSET = 6.dp
 private const val ORB_GLOW = 0.32f
 private const val ORB_BODY = 0.96f

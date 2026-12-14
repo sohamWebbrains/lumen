@@ -6,9 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.ui.overlay.LocalOverlayController
@@ -22,6 +20,8 @@ import com.lumen.music.feature.shell.PlayerActions
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotTheme
+import com.lumen.music.testutil.captureThemes
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -54,7 +54,7 @@ class Phase8ScreenshotTest {
         offline: Boolean = false,
         content: @Composable () -> Unit,
     ) {
-        LumenTheme {
+        LumenTheme(themeMode = ScreenshotTheme.mode) {
             OverlayHost {
                 LumenShell(
                     chromeMode = ChromeMode.MiniPlayerOnly,
@@ -122,7 +122,7 @@ class Phase8ScreenshotTest {
             Shell { PlaylistDetailContent(playlistState(), PlaylistDetailActions(), rememberArtworkPlaceholder(afterglow.key, null)) }
         }
 
-        composeRule.onRoot().captureRoboImage(path("10-playlist-detail"))
+        composeRule.captureThemes("10-playlist-detail")
     }
 
     @Test
@@ -137,7 +137,7 @@ class Phase8ScreenshotTest {
             }
         }
 
-        composeRule.onRoot().captureRoboImage(path("10-playlist-detail-loading"))
+        composeRule.captureThemes("10-playlist-detail-loading")
     }
 
     @Test
@@ -153,7 +153,7 @@ class Phase8ScreenshotTest {
         }
 
         composeRule.mainClock.advanceTimeBy(BANNER_MS)
-        composeRule.onRoot().captureRoboImage(path("10-playlist-detail-offline"))
+        composeRule.captureThemes("10-playlist-detail-offline")
     }
 
     @Test
@@ -173,7 +173,7 @@ class Phase8ScreenshotTest {
             }
         }
 
-        composeRule.onRoot().captureRoboImage(path("11-album-detail"))
+        composeRule.captureThemes("11-album-detail")
     }
 
     @Test
@@ -193,7 +193,7 @@ class Phase8ScreenshotTest {
             }
         }
 
-        composeRule.onRoot().captureRoboImage(path("12-artist-profile"))
+        composeRule.captureThemes("12-artist-profile")
     }
 
     @Test
@@ -206,10 +206,8 @@ class Phase8ScreenshotTest {
         }
         composeRule.mainClock.advanceTimeBy(SHEET_SETTLE_MS)
 
-        composeRule.onRoot().captureRoboImage(path("25-song-credits"))
+        composeRule.captureThemes("25-song-credits")
     }
-
-    private fun path(name: String) = "src/test/screenshots/screens/$name.png"
 
     private companion object {
         const val SHEET_SETTLE_MS = 1_500L

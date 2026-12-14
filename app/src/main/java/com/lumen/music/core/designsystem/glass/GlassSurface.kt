@@ -105,8 +105,8 @@ fun rememberGlassBlurStyle(
 fun accentFill(colors: LumenColors): Brush =
     Brush.linearGradient(
         listOf(
-            colors.accentGradientStart.copy(alpha = ACCENT_ALPHA),
-            colors.accentGradientEnd.copy(alpha = ACCENT_ALPHA),
+            colors.accentFillStart.copy(alpha = ACCENT_ALPHA),
+            colors.accentFillEnd.copy(alpha = ACCENT_ALPHA),
         ),
     )
 

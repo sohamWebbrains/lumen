@@ -2,3 +2,5 @@ lumen:
   active: true
   NoComments:
     active: true
+  HardCodedColor:
+    active: true

@@ -412,7 +412,7 @@ private fun NowPlayingCard(
                 }
             }
             Spacer(Modifier.width(NOW_GAP))
-            Icon(LumenIcons.GraphicEq, contentDescription = null, tint = colors.accentGlow, modifier = Modifier.size(NOW_EQ))
+            Icon(LumenIcons.GraphicEq, contentDescription = null, tint = colors.active, modifier = Modifier.size(NOW_EQ))
         }
     }
 }
@@ -470,7 +470,7 @@ private fun QueuePill(
     modifier: Modifier = Modifier,
 ) {
     val colors = LumenTheme.colors
-    val tint = if (active) colors.accentGlow else colors.textPrimary
+    val tint = if (active) colors.active else colors.textPrimary
     GlassSurface(
         modifier
             .height(BAR_HEIGHT)

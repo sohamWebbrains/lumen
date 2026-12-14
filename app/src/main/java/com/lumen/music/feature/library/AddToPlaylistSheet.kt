@@ -1,6 +1,7 @@
 package com.lumen.music.feature.library
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -171,9 +172,10 @@ fun CheckBubble(
 ) {
     val colors = LumenTheme.colors
     val shown by animateFloatAsState(if (state == PickState.None) 0f else 1f, LumenTheme.motion.bubble(), label = "checkScale")
+    val resting = if (state == PickState.Selected) Modifier else Modifier.border(1.dp, colors.outline, LumenTheme.shapes.circle)
     Box(modifier.size(CHECK), contentAlignment = Alignment.Center) {
         GlassSurface(
-            modifier = Modifier.size(CHECK),
+            modifier = Modifier.size(CHECK).then(resting),
             shape = LumenTheme.shapes.circle,
             tone = if (state == PickState.Selected) GlassTone.Accent else GlassTone.Thin,
             shadow = false,

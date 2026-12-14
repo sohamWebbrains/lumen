@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lumen.music.core.designsystem.glass.BubbleButton
+import com.lumen.music.core.designsystem.theme.EmptyOrbColors
 import com.lumen.music.core.designsystem.theme.LumenTheme
 
 @Composable
@@ -167,14 +168,14 @@ private class ClusterBubble(
     val tint: Color,
 )
 
-private val ClusterCore = Color(0xFF241238)
-private val ClusterEdge = Color(0xFF0B0616)
+private val ClusterCore = EmptyOrbColors.Core
+private val ClusterEdge = EmptyOrbColors.Edge
 private val ClusterBubbles =
     listOf(
-        ClusterBubble(-0.16f, -0.12f, 0.36f, Color(0xFFB57CFF)),
-        ClusterBubble(0.22f, 0.08f, 0.32f, Color(0xFFFF9EC7)),
-        ClusterBubble(-0.22f, 0.32f, 0.2f, Color(0xFF8FB8FF)),
-        ClusterBubble(0.34f, -0.36f, 0.12f, Color(0xFFC9A8FF)),
+        ClusterBubble(-0.16f, -0.12f, 0.36f, EmptyOrbColors.Violet),
+        ClusterBubble(0.22f, 0.08f, 0.32f, EmptyOrbColors.Pink),
+        ClusterBubble(-0.22f, 0.32f, 0.2f, EmptyOrbColors.Blue),
+        ClusterBubble(0.34f, -0.36f, 0.12f, EmptyOrbColors.Lilac),
     )
 private const val BUBBLE_FILL = 0.05f
 private const val BUBBLE_EDGE = 0.32f

@@ -98,13 +98,13 @@ fun DownloadRing(
         ProgressRing(
             progress = if (summary.phase == DownloadPhase.Complete) 1f else summary.progress,
             stroke = RING_STROKE,
-            color = if (failed) colors.danger else colors.accentGlow,
+            color = if (failed) colors.danger else colors.active,
             modifier = Modifier.size(size),
         ) {
             Icon(
                 ringIcon(summary.phase),
                 contentDescription = null,
-                tint = if (failed) colors.danger else colors.accentGlow,
+                tint = if (failed) colors.danger else colors.active,
                 modifier = Modifier.size(size * ICON_SCALE),
             )
         }
@@ -129,7 +129,7 @@ fun DownloadButton(
     val tint =
         when (summary.phase) {
             DownloadPhase.Failed -> colors.danger
-            else -> colors.accentGlow
+            else -> colors.active
         }
     GlassSurface(
         modifier =

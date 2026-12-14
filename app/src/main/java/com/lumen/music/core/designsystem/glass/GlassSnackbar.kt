@@ -51,7 +51,7 @@ fun GlassSnackbar(
                 Text(
                     actionLabel,
                     style = LumenTheme.typography.bodyStrong,
-                    color = colors.accentGlow,
+                    color = colors.active,
                     modifier =
                         Modifier
                             .bubblyClickable(onClick = onAction, depth = BubbleDepth.Subtle, role = Role.Button)
