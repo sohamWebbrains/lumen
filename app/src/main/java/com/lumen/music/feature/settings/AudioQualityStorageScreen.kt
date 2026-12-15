@@ -156,7 +156,12 @@ fun AudioQualityStorageContent(
                     color = colors.textPrimary,
                     modifier = Modifier.weight(1f),
                 )
-                GlassSwitch(state.wifiOnly, actions.onWifiOnly, Modifier.testTag(AudioQualityStorageTags.WIFI_ONLY))
+                GlassSwitch(
+                    state.wifiOnly,
+                    actions.onWifiOnly,
+                    Modifier.testTag(AudioQualityStorageTags.WIFI_ONLY),
+                    label = stringResource(R.string.storage_wifi_only),
+                )
             }
         }
         SettingsSection(

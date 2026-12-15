@@ -81,8 +81,8 @@ class NewReleasesChecker(
         watched: Set<String>,
     ): List<NotificationEntity> {
         val owner = artist.owner()
-        val albums = catalog.artistAlbums(artist.artistKey)
-        val singles = catalog.artistSingles(artist.artistKey)
+        val albums = catalog.artistAlbums(artist.artistKey, fresh = true)
+        val singles = catalog.artistSingles(artist.artistKey, fresh = true)
         check(albums.isComplete && singles.isComplete) { "Releases unavailable for $owner" }
         val candidates = ReleaseFinder.candidates(artist.artistKey, albums.items, singles.items)
         if (candidates.isEmpty()) return emptyList()
@@ -110,7 +110,7 @@ class NewReleasesChecker(
         watched: Set<String>,
     ): List<NotificationEntity> {
         val owner = collection.owner()
-        val playlist = catalog.playlist(collection.key) ?: return emptyList()
+        val playlist = catalog.playlist(collection.key, fresh = true) ?: return emptyList()
         val keys = playlist.tracks.map { it.key.value }.distinct()
         if (keys.isEmpty()) return emptyList()
         val now = clock.millis()

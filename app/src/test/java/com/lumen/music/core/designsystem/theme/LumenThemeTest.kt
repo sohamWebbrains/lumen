@@ -60,12 +60,12 @@ class LumenThemeTest {
         composeRule.waitForIdle()
 
         assertThat(effect!!.visualOffset.y).isGreaterThan(0f)
-        assertThat(effect!!.isInProgress).isTrue()
+        assertThat(effect.isInProgress).isTrue()
 
         composeRule.onNodeWithTag(LIST).performTouchInput { up() }
         composeRule.waitForIdle()
 
-        assertThat(effect!!.isInProgress).isFalse()
+        assertThat(effect.isInProgress).isFalse()
     }
 
     @Test
@@ -83,7 +83,7 @@ class LumenThemeTest {
 
         assertThat(reduced).isTrue()
         assertThat(motion!!.reduceMotion).isTrue()
-        assertThat(factory).isEqualTo(LumenOverscrollFactory(stretchEnabled = false))
+        assertThat(factory).isEqualTo(LumenOverscrollFactory(stretchEnabled = false, bouncy = false))
     }
 
     @Test

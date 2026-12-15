@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +56,7 @@ import com.lumen.music.core.designsystem.glass.GlassTextField
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.LumenHaptic
 import com.lumen.music.core.motion.animateDragLift
 import com.lumen.music.core.motion.bubblyClickable
@@ -147,9 +149,7 @@ fun EditPlaylistContent(
         ) {
             item(key = "top") { EditTopBar(state, actions) }
             when (state) {
-                EditPlaylistLoad.Loading -> {
-                    Unit
-                }
+                EditPlaylistLoad.Loading -> {}
 
                 EditPlaylistLoad.NotFound -> {
                     item(key = "missing") {
@@ -178,7 +178,7 @@ private fun EditTopBar(
 ) {
     val colors = LumenTheme.colors
     Column(Modifier.statusBarsPadding().padding(horizontal = SIDE)) {
-        Row(Modifier.height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(BAR_HEIGHT.withText()), verticalAlignment = Alignment.CenterVertically) {
             GlassIconButton(
                 icon = LumenIcons.ChevronLeft,
                 contentDescription = stringResource(R.string.cd_back),
@@ -294,7 +294,12 @@ private fun CoverPicker(
             stringResource(R.string.edit_playlist_change_cover),
             style = LumenTheme.typography.body.copy(fontSize = CHANGE_TEXT.sp),
             color = colors.eyebrow,
-            modifier = Modifier.padding(top = CHANGE_TOP).bubblyClickable(onClick = onPick),
+            modifier =
+                Modifier
+                    .padding(
+                        top = CHANGE_TOP,
+                    ).bubblyClickable(onClick = onPick, role = Role.Button)
+                    .padding(vertical = CHANGE_TOUCH),
         )
     }
 }
@@ -348,7 +353,7 @@ private fun EditTrackRow(
     Row(
         modifier
             .fillMaxWidth()
-            .height(TRACK_ROW)
+            .height(TRACK_ROW.withText())
             .semantics {
                 customActions =
                     listOf(
@@ -431,8 +436,9 @@ private val DISC = 36.dp
 private val CAMERA = 34.dp
 private val CAMERA_ICON = 18.dp
 private val CAMERA_OFFSET = 4.dp
-private val CHANGE_TOP = 10.dp
-private val FIELDS_TOP = 30.dp
+private val CHANGE_TOP = 4.dp
+private val CHANGE_TOUCH = 7.dp
+private val FIELDS_TOP = 26.dp
 private val LABEL_TOP = 22.dp
 private val LABEL_GAP = 10.dp
 private val FIELD_HEIGHT = 48.dp

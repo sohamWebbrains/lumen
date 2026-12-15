@@ -25,3 +25,6 @@ output-metadata.json
 *.iml
 .DS_Store
 .vscode/
+
+/qa/
+!/release/*.apk

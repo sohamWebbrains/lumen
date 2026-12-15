@@ -42,6 +42,7 @@ import com.lumen.music.core.designsystem.glass.GlassTextField
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubblyIndication
 import com.lumen.music.domain.model.LocalPlaylistSummary
 
@@ -125,7 +126,7 @@ private fun PickRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(ROW_HEIGHT)
+            .height(ROW_HEIGHT.withText())
             .toggleable(
                 value = state != PickState.None,
                 interactionSource = null,
@@ -202,7 +203,7 @@ private const val ROW_TITLE = 18
 private val SIDE = 22.dp
 private val TITLE_TOP = 4.dp
 private val NEW_TOP = 18.dp
-private val SEARCH_TOP = 12.dp
+private val SEARCH_TOP = 14.dp
 private val BUTTON_HEIGHT = 50.dp
 private val DONE_HEIGHT = 54.dp
 private val LIST_TOP = 14.dp

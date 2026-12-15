@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.designsystem.theme.ThemeMode
 import com.lumen.music.core.ui.overlay.OverlayController
 import com.lumen.music.data.source.fixture.FixtureCatalog
@@ -25,6 +24,7 @@ import com.lumen.music.playback.PlayerUiState
 import com.lumen.music.playback.QueueEntry
 import com.lumen.music.playback.SleepOption
 import com.lumen.music.playback.SleepTimerState
+import com.lumen.music.testutil.ScreenshotLumenTheme
 import com.lumen.music.testutil.ScreenshotTheme
 import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
@@ -97,7 +97,7 @@ class Phase9ScreenshotTest {
                     text = context::getString,
                 )
             }
-        LumenTheme(themeMode = themeMode) {
+        ScreenshotLumenTheme(themeMode = themeMode) {
             LumenShell(
                 chromeMode = ChromeMode.Full,
                 player = player,

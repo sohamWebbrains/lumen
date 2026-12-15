@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubblyIndication
 import com.lumen.music.core.motion.rememberChipPop
 import kotlin.math.hypot
@@ -73,7 +74,7 @@ fun GlassChip(
                     enabled = enabled,
                     role = Role.Checkbox,
                     onValueChange = onSelectedChange,
-                ).height(metrics.height),
+                ).height(metrics.height.withText()),
         shape = LumenTheme.shapes.pill,
         tone = GlassTone.Thin,
         shadow = false,

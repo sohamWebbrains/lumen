@@ -65,8 +65,10 @@ import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.domain.model.LocalPlaylistSummary
@@ -193,7 +195,7 @@ private fun ProfileHeader(
     val playlists = pluralStringResource(R.plurals.profile_playlists, state.playlists.size, state.playlists.size)
     val following = stringResource(R.string.profile_following, state.followingCount)
     Column(modifier.fillMaxWidth().statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(BAR_HEIGHT.withText()), verticalAlignment = Alignment.CenterVertically) {
             LumenWordmark()
             Spacer(Modifier.weight(1f))
             GlassIconButton(
@@ -301,7 +303,7 @@ private fun StatCards(
     Column(modifier) {
         Row(
             Modifier
-                .height(PERIOD_HEIGHT)
+                .height(PERIOD_HEIGHT.withText())
                 .bubblyClickable(onClick = actions.onPeriod, depth = BubbleDepth.Subtle)
                 .semantics(mergeDescendants = true) { contentDescription = periodDescription }
                 .testTag(ProfileTags.PERIOD),
@@ -341,7 +343,7 @@ private fun StatCard(
     modifier: Modifier,
 ) {
     val colors = LumenTheme.colors
-    GlassCard(modifier.height(STAT_HEIGHT).semantics(mergeDescendants = true) {}, shape = LumenTheme.shapes.lg) {
+    GlassCard(modifier.height(STAT_HEIGHT.withText()).semantics(mergeDescendants = true) {}, shape = LumenTheme.shapes.lg) {
         Column(Modifier.fillMaxSize().padding(horizontal = STAT_PADDING, vertical = STAT_VERTICAL)) {
             Icon(icon, contentDescription = null, tint = colors.eyebrow, modifier = Modifier.size(STAT_ICON))
             Spacer(Modifier.weight(1f))
@@ -379,7 +381,7 @@ private fun YearBanner(
 ) {
     val colors = LumenTheme.colors
     GlassCard(
-        modifier.fillMaxWidth().height(BANNER_HEIGHT).testTag(ProfileTags.YEAR_BANNER),
+        modifier.fillMaxWidth().height(BANNER_HEIGHT.withText()).testTag(ProfileTags.YEAR_BANNER),
         onClick = onClick,
         tone = GlassTone.Accent,
     ) {
@@ -443,16 +445,17 @@ private fun PlaylistCard(
     width: Dp,
     onClick: () -> Unit,
 ) {
+    val handoff = rememberArtworkHandoff(playlist.artwork.best)
     GlassCard(
-        Modifier.size(width, CARD_HEIGHT).testTag(ProfileTags.PLAYLIST),
-        onClick = onClick,
+        Modifier.size(width, CARD_HEIGHT.withText()).testTag(ProfileTags.PLAYLIST),
+        onClick = handoff.opening(onClick),
         tone = GlassTone.Thin,
         depth = BubbleDepth.Regular,
     ) {
         ArtworkImage(
             playlist.artwork.best,
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = handoff.modifier.fillMaxSize(),
             shape = LumenTheme.shapes.lg,
             placeholder = rememberArtworkPlaceholder(playlist.id, null),
         )

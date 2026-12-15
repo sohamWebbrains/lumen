@@ -2,6 +2,7 @@ package com.lumen.music.feature.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,7 @@ import com.lumen.music.core.designsystem.glass.formatDuration
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.isLargeText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.data.source.lrclib.LyricsCandidate
@@ -100,16 +102,17 @@ fun LyricsOptionsSheet(
         )
         OptionRow(LumenIcons.Search, stringResource(R.string.lyrics_options_search), LyricsToolsTags.SEARCH, onSearch)
         if (synced) {
-            Row(
+            FlowRow(
                 Modifier.fillMaxWidth().padding(vertical = OFFSET_GAP),
-                verticalAlignment = Alignment.CenterVertically,
+                itemVerticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(OFFSET_GAP),
+                verticalArrangement = Arrangement.spacedBy(OFFSET_GAP),
             ) {
                 Text(
                     stringResource(R.string.lyrics_options_timing),
                     style = LumenTheme.typography.rowTitle.copy(fontWeight = FontWeight.Medium),
                     color = LumenTheme.colors.textPrimary,
-                    modifier = Modifier.weight(1f).padding(start = ROW_INSET),
+                    modifier = (if (isLargeText()) Modifier.fillMaxWidth() else Modifier.weight(1f)).padding(start = ROW_INSET),
                 )
                 OffsetChip(
                     stringResource(R.string.lyrics_offset_earlier),

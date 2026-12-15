@@ -15,9 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 fun interface StartupTask {
@@ -34,7 +32,6 @@ sealed interface StartupState {
 
     data class Ready(
         val destination: StartDestination,
-        val timedOut: Boolean,
     ) : StartupState
 }
 
@@ -60,15 +57,10 @@ class AppStartupViewModel
 
         init {
             viewModelScope.launch {
-                val jobs = tasks.map { task -> appScope.launch { catching { task.run() } } }
+                tasks.forEach { task -> appScope.launch { catching { task.run() } } }
                 val prefs = catching { preferencesRepository.current() }.getOrDefault(UserPreferences())
-                val finished = withTimeoutOrNull(STARTUP_BUDGET_MS) { jobs.joinAll() } != null
                 val destination = if (prefs.onboardingDone) StartDestination.Home else StartDestination.Onboarding
-                mutableState.value = StartupState.Ready(destination, timedOut = !finished)
+                mutableState.value = StartupState.Ready(destination)
             }
-        }
-
-        companion object {
-            const val STARTUP_BUDGET_MS = 3_000L
         }
     }

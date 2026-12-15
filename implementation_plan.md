@@ -33,7 +33,7 @@
 | 12 | Offline, downloads, storage | 21, 33, 35a | ☑ 2026-12-14 (download engine, all three screens, tests and parity done; real downloads from all four sources verified live; airplane-mode playback and the `adb shell du` comparison on the phone await the user's check) |
 | 13 | Profile, stats, What's new | 22, 24, 30 | ☑ 2026-12-14 (stats, all three screens, the release check, tests and parity done; tilt parallax, the photo picker, sharing to real apps, the system notification and a check against real artists await the user's check on the phone) |
 | 14 | Settings, audio FX, light theme | 29, 31, 32, 34, 37 | ☑ 2026-12-14 (all screens, the audio effects, the light pass over every screen, tests and parity done; nothing has been listened to yet, so the equalizer, normalize, mono, crossfade and gapless checks await the user's phone) |
-| 15 | Polish, performance, QA, release APK | All | ☐ |
+| 15 | Polish, performance, QA, release APK | All | ◐ computer side done 2026-12-15 (code, tests, parity sheets and the signed 1.0.0 APK); the performance, TalkBack and release-APK checks await the user's phone |
 
 ### Screen → Phase Index
 
@@ -1710,12 +1710,27 @@ All three share `DetailScaffold`: collapsing `GlassTopBar`, hero area, action ro
 5. Smoke-test the release build: R8 hasn't broken serialization, playback works, licenses screen loads.
 6. Tag `v1.0.0` in git; update `PROJECT.md` (status → Released v1.0.0, changelog).
 
+### Outcome (2026-12-15, computer side done; phone checks open)
+- **Motion (15.1):** artwork flies from lists into the playlist, album and artist heroes. At most 3 blurred glass layers are drawn at once. The spring values are still the Phase 2 ones: they need the phone at 120 Hz.
+- **Performance (15.2):** code only, nothing has been measured. The 250 ms playback position no longer recomposes the whole shell. `app/compose-stability.conf` makes the date and collection types stable; `-Plumen.composeReports` writes the Compose reports. `:benchmark` gained Home, Library, Search, player and memory tests, and shares its journeys with the baseline profile generator. Until a profile is generated on the phone, the APK ships the hand-written `app/src/main/baseline-prof.txt`.
+- **Accessibility (15.3):** every control has a label, and layouts adapt to 200% text (one-column shortcut grid, sheets that scroll when too tall). The glass tint gets stronger over busy artwork. Reduce motion switches off the overshoot, squash, pulse, drift and tilt effects. Every screen test now also records a 200% text image in `screens/large-text/` and fails on a missing label, clipped text, or a small target.
+- **Deviation, touch targets:** widths are 48 dp; heights may go down to 44 dp where controls are packed, instead of 48 dp everywhere. Text fields are exempt from the height check. Track rows are now 48 dp, so lists are longer than in the references.
+- **Robustness (15.4):** screens reload after the network returns, without duplicate requests. The queue is saved every 5 s. Offline playback jumps to the next downloaded song or waits. Search and the open page survive process death and activity recreation; the Library and Home filters do not survive process death.
+- **Dependencies:** Coil is on 3.7.0. Kotlin stays on 2.4.21, because Hilt 2.61 cannot read Kotlin 2.5.0 metadata.
+- **Checks (15.5):** 946 tests: 936 pass and 10 opt-in live tests are skipped. Screenshot verification, ktlint and detekt pass. Lint has 0 errors and 13 warnings, left as they are.
+- **Parity (15.5):** `tools/parity.py` builds 36 side-by-sides in `qa/parity/`, checked by eye. Gaps: Lumen's own artwork, Poppins instead of Lato, taller rows, and extra sections from later phases. Screen 36 is drawn by Android, so it can only be checked on the phone.
+- **Release (15.6):** `clean assembleRelease` gives a 6.1 MB APK, version 1.0.0, signed with the release key (v2 signature verified). The key is `~/keystores/lumen-release.jks`; its password is in `~/.gradle/gradle.properties`. Builds without those properties, such as CI, use the debug key.
+
+**Open on the phone** (`tools/phone_qa.sh install|profile|benchmarks|memory|wakelocks|storage`): spring tuning, the performance targets, the generated baseline profile, TalkBack, screen 36, and installing and smoke-testing the release APK with the manual script in 15.5. The open phone checks of Phases 4 and 11–14 fit in the same session.
+
+**Waiting for the user:** committing Phase 15 and tagging `v1.0.0`.
+
 ### DoD
 - [ ] All performance targets met (benchmark results saved in `qa/benchmarks/`)
 - [ ] Accessibility checklist passed
 - [ ] All 37 parity checks passed
 - [ ] The signed release APK is installed and has passed the manual end-to-end script
-- [ ] `PROJECT.md` updated
+- [x] `PROJECT.md` updated
 
 ---
 

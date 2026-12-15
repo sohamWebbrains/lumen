@@ -7,13 +7,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lumen.music.core.designsystem.backdrop.LumenBackdrop
-import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.source.fixture.FixtureCatalog
 import com.lumen.music.feature.onboarding.OnboardingArtistsContent
 import com.lumen.music.feature.onboarding.OnboardingArtistsUiState
 import com.lumen.music.feature.onboarding.OnboardingGenresContent
 import com.lumen.music.feature.onboarding.OnboardingGenresUiState
+import com.lumen.music.testutil.ScreenshotLumenTheme
 import com.lumen.music.testutil.ScreenshotTheme
 import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
@@ -40,7 +40,7 @@ class Phase5ScreenshotTest {
 
     @Composable
     private fun Screen(content: @Composable () -> Unit) {
-        LumenTheme(themeMode = ScreenshotTheme.mode) {
+        ScreenshotLumenTheme(themeMode = ScreenshotTheme.mode) {
             Box(Modifier.fillMaxSize()) {
                 LumenBackdrop()
                 content()

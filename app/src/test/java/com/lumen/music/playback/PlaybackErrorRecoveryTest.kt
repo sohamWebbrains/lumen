@@ -1,5 +1,6 @@
 package com.lumen.music.playback
 
+import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -14,6 +15,7 @@ import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.TrackKey
 import com.lumen.music.testutil.testTrack
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,6 +29,7 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import java.util.concurrent.atomic.AtomicInteger
 
 @OptIn(UnstableApi::class)
@@ -50,6 +53,7 @@ class PlaybackErrorRecoveryTest {
 
     private fun start(
         scope: kotlinx.coroutines.CoroutineScope? = null,
+        offlineQueue: OfflineQueue? = null,
         replace: (suspend (TrackKey) -> Boolean)? = null,
     ) {
         server.dispatcher =
@@ -69,7 +73,7 @@ class PlaybackErrorRecoveryTest {
             TestExoPlayerBuilder(ApplicationProvider.getApplicationContext())
                 .setMediaSourceFactory(PlayerFactory.mediaSourceFactory(factory))
                 .build()
-        player.addListener(PlaybackErrorRecovery(player, { invalidated += it }, events, scope, replace))
+        player.addListener(PlaybackErrorRecovery(player, { invalidated += it }, events, scope, replace, offlineQueue))
     }
 
     private fun wav() = MockResponse().setHeader("Content-Type", "audio/wav").setBody(Buffer().write(audio))
@@ -161,6 +165,42 @@ class PlaybackErrorRecoveryTest {
 
             assertThat((collected.single() as PlaybackEvent.TrackFailed).skipped).isFalse()
             assertThat(player.playerError).isNotNull()
+        }
+
+    @Test
+    fun given_connectionLost_when_loadFails_then_keepsItsPlaceAndResumesOnReconnect() =
+        runTest(UnconfinedTestDispatcher()) {
+            val online = MutableStateFlow(false)
+            start(backgroundScope, offlineQueue = OfflineQueue(online) { false })
+            val collected = mutableListOf<PlaybackEvent>()
+            backgroundScope.launch { events.events.toList(collected) }
+
+            play("broken", "good", "good")
+            RobolectricUtil.runMainLooperUntil { player.playerError != null }
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertThat(player.currentMediaItemIndex).isEqualTo(0)
+            assertThat(player.playWhenReady).isTrue()
+            assertThat(collected).isEmpty()
+
+            redirected += "broken"
+            online.value = true
+            RobolectricUtil.runMainLooperUntil { player.playbackState == Player.STATE_READY }
+
+            assertThat(player.currentMediaItemIndex).isEqualTo(0)
+            assertThat(player.playerError).isNull()
+        }
+
+    @Test
+    fun given_connectionLostWithADownloadLater_when_loadFails_then_jumpsToTheDownload() =
+        runTest(UnconfinedTestDispatcher()) {
+            val downloaded = TrackKey.of(SourceId.AUDIUS, "good").value
+            start(backgroundScope, offlineQueue = OfflineQueue(MutableStateFlow(false)) { it == downloaded })
+
+            play("broken", "gone", "good")
+            RobolectricUtil.runMainLooperUntil { player.playbackState == Player.STATE_READY }
+
+            assertThat(player.currentMediaItemIndex).isEqualTo(2)
         }
 
     @Test

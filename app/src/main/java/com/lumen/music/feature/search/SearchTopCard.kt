@@ -45,8 +45,10 @@ import com.lumen.music.core.designsystem.glass.ShimmerGlass
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Artist
 import com.lumen.music.domain.model.Genre
@@ -65,19 +67,21 @@ fun TopResultCard(
 ) {
     val colors = LumenTheme.colors
     val content = topContent(result)
+    val handoff = rememberArtworkHandoff(content.imageUrl, enabled = result !is TopResult.Song)
     GlassCard(
-        modifier = modifier.fillMaxWidth().height(TOP_HEIGHT).testTag(SearchTags.TOP_RESULT),
-        onClick = onClick,
+        modifier = modifier.fillMaxWidth().height(TOP_HEIGHT.withText()).testTag(SearchTags.TOP_RESULT),
+        onClick = handoff.opening(onClick),
         shape = LumenTheme.shapes.md,
         tone = GlassTone.Thin,
         depth = BubbleDepth.Regular,
     ) {
         Row(Modifier.fillMaxSize().padding(TOP_INSET), verticalAlignment = Alignment.CenterVertically) {
-            val artModifier = Modifier.size(TOP_ART)
+            val artModifier = handoff.modifier.size(TOP_ART)
             if (result is TopResult.ArtistResult) {
                 CircleAvatar(
                     content.imageUrl,
                     contentDescription = null,
+                    modifier = handoff.modifier,
                     size = TOP_ART,
                     placeholder = rememberArtworkPlaceholder(content.seed, null),
                 )
@@ -197,11 +201,11 @@ fun ShimmerRows(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(ROW_SPACING)) {
         if (withTopCard) {
-            ShimmerGlass(Modifier.fillMaxWidth().height(TOP_HEIGHT).testTag(SearchTags.SHIMMER), LumenTheme.shapes.md)
+            ShimmerGlass(Modifier.fillMaxWidth().height(TOP_HEIGHT.withText()).testTag(SearchTags.SHIMMER), LumenTheme.shapes.md)
             Spacer(Modifier.height(ROW_SPACING))
         }
         repeat(count) {
-            ShimmerGlass(Modifier.fillMaxWidth().height(ROW_HEIGHT).testTag(SearchTags.SHIMMER), LumenTheme.shapes.md)
+            ShimmerGlass(Modifier.fillMaxWidth().height(ROW_HEIGHT.withText()).testTag(SearchTags.SHIMMER), LumenTheme.shapes.md)
         }
     }
 }

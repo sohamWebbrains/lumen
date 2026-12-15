@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubblyIndication
 import com.lumen.music.core.motion.rememberLiquidEdges
 
@@ -51,7 +52,7 @@ fun SegmentedPills(
     GlassSurface(
         modifier =
             modifier
-                .height(height)
+                .height(height.withText())
                 .onSizeChanged { widthPx = it.width.toFloat() },
         shape = LumenTheme.shapes.pill,
         tone = GlassTone.Thin,

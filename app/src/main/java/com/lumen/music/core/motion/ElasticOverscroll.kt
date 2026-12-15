@@ -27,6 +27,7 @@ import kotlin.math.sign
 class ElasticOverscrollEffect(
     private val stretchEnabled: Boolean,
     private val hapticsEnabled: Boolean,
+    private val bouncy: Boolean = true,
 ) : OverscrollEffect {
     private var pull by mutableStateOf(Offset.Zero)
     private var size = IntSize.Zero
@@ -71,22 +72,33 @@ class ElasticOverscrollEffect(
     ) {
         val remaining = if (pull == Offset.Zero) performFling(velocity) else velocity
         val start = pull
-        val bounceX = if (start.x == 0f) remaining.x * EDGE_BOUNCE else remaining.x
-        val bounceY = if (start.y == 0f) remaining.y * EDGE_BOUNCE else remaining.y
+        val bounceX = bounce(start.x, remaining.x)
+        val bounceY = bounce(start.y, remaining.y)
+        val spec = if (bouncy) LumenSprings.stretch<Float>() else LumenSprings.snappy()
         coroutineScope {
             if (start.x != 0f || abs(bounceX) > MIN_VELOCITY) {
                 launch {
-                    animate(start.x, 0f, bounceX, LumenSprings.stretch()) { value, _ -> pull = pull.copy(x = value) }
+                    animate(start.x, 0f, bounceX, spec) { value, _ -> pull = pull.copy(x = value) }
                 }
             }
             if (start.y != 0f || abs(bounceY) > MIN_VELOCITY) {
                 launch {
-                    animate(start.y, 0f, bounceY, LumenSprings.stretch()) { value, _ -> pull = pull.copy(y = value) }
+                    animate(start.y, 0f, bounceY, spec) { value, _ -> pull = pull.copy(y = value) }
                 }
             }
         }
         thresholdReached = false
     }
+
+    private fun bounce(
+        start: Float,
+        velocity: Float,
+    ): Float =
+        when {
+            !bouncy -> 0f
+            start == 0f -> velocity * EDGE_BOUNCE
+            else -> velocity
+        }
 
     private fun relax(
         delta: Float,
@@ -156,6 +168,7 @@ class ElasticOverscrollEffect(
 data class LumenOverscrollFactory(
     val stretchEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
+    val bouncy: Boolean = true,
 ) : OverscrollFactory {
-    override fun createOverscrollEffect(): OverscrollEffect = ElasticOverscrollEffect(stretchEnabled, hapticsEnabled)
+    override fun createOverscrollEffect(): OverscrollEffect = ElasticOverscrollEffect(stretchEnabled, hapticsEnabled, bouncy)
 }

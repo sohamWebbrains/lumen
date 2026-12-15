@@ -46,8 +46,10 @@ import com.lumen.music.core.designsystem.glass.ShimmerGlass
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Artist
 import com.lumen.music.domain.model.Genre
@@ -69,7 +71,7 @@ fun GenreTile(
     val tintStart = if (dark) TINT_START else LIGHT_TINT_START
     val tintEnd = if (dark) TINT_END else LIGHT_TINT_END
     GlassCard(
-        modifier = modifier.height(TILE_HEIGHT).testTag(SearchTags.GENRE_TILE + genre.id),
+        modifier = modifier.height(TILE_HEIGHT.withText()).testTag(SearchTags.GENRE_TILE + genre.id),
         onClick = onClick,
         shape = shape,
         tone = GlassTone.Thin,
@@ -158,14 +160,21 @@ fun EntityRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ResultRowShell(onClick = onClick, modifier = modifier.testTag(SearchTags.ENTITY)) {
+    val handoff = rememberArtworkHandoff(imageUrl)
+    ResultRowShell(onClick = handoff.opening(onClick), modifier = modifier.testTag(SearchTags.ENTITY)) {
         if (circle) {
-            CircleAvatar(model = imageUrl, contentDescription = null, size = ROW_ART, placeholder = rememberArtworkPlaceholder(seed, null))
+            CircleAvatar(
+                model = imageUrl,
+                contentDescription = null,
+                modifier = handoff.modifier,
+                size = ROW_ART,
+                placeholder = rememberArtworkPlaceholder(seed, null),
+            )
         } else {
             ArtworkImage(
                 imageUrl,
                 contentDescription = null,
-                modifier = Modifier.size(ROW_ART),
+                modifier = handoff.modifier.size(ROW_ART),
                 shape = LumenTheme.shapes.xs,
                 placeholder = rememberArtworkPlaceholder(seed, null),
             )
@@ -240,7 +249,7 @@ private fun ResultRowShell(
     content: @Composable RowScope.() -> Unit,
 ) {
     GlassCard(
-        modifier = modifier.fillMaxWidth().height(ROW_HEIGHT),
+        modifier = modifier.fillMaxWidth().height(ROW_HEIGHT.withText()),
         onClick = onClick,
         shape = LumenTheme.shapes.md,
         tone = GlassTone.Thin,

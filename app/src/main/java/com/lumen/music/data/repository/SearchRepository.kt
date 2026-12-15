@@ -18,9 +18,15 @@ import com.lumen.music.domain.search.TopSearchResults
 import com.lumen.music.domain.text.TextNormalizer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 
 enum class SearchTab {
@@ -71,12 +77,51 @@ class SearchRepository(
             fetch = fetch,
         )
 
-    suspend fun top(query: String): TopSearchResults {
-        val trimmed = query.trim()
-        if (trimmed.isEmpty()) return TopSearchResults(trimmed)
-        if (!connectivity.isOnline.value) return TopSearchResults(trimmed, offline = true)
-        val sources = searchSources()
-        val outcomes = coroutineScope { sources.map { source -> async { source.id to source.firstPages(trimmed) } }.awaitAll() }
+    suspend fun top(query: String): TopSearchResults = topAsItArrives(query).last()
+
+    fun topAsItArrives(query: String): Flow<TopSearchResults> =
+        channelFlow {
+            val trimmed = query.trim()
+            val sources = searchSources()
+            when {
+                trimmed.isEmpty() -> send(TopSearchResults(trimmed))
+                !connectivity.isOnline.value -> send(TopSearchResults(trimmed, offline = true))
+                sources.isEmpty() -> send(ranked(trimmed, emptyList(), sourceCount = 0))
+                else -> sendFirstAndFinal(trimmed, sources)
+            }
+        }
+
+    private suspend fun ProducerScope<TopSearchResults>.sendFirstAndFinal(
+        query: String,
+        sources: List<MusicSource>,
+    ) {
+        val answers = arrayOfNulls<Pair<SourceId, SourcePages>>(sources.size)
+        val lock = Mutex()
+        var sentFirst = false
+        sources.forEachIndexed { index, source ->
+            launch {
+                val answer = source.id to source.firstPages(query)
+                lock.withLock {
+                    answers[index] = answer
+                    val arrived = answers.filterNotNull()
+                    val complete = arrived.size == sources.size
+                    if (complete || !sentFirst) {
+                        val results = ranked(query, arrived, sources.size)
+                        if (complete || !results.isEmpty) {
+                            sentFirst = true
+                            send(results)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun ranked(
+        trimmed: String,
+        outcomes: List<Pair<SourceId, SourcePages>>,
+        sourceCount: Int,
+    ): TopSearchResults {
         val answered = outcomes.filter { (_, pages) -> !pages.allFailed }.map { it.second }
         val failed = outcomes.filter { (_, pages) -> pages.anyFailed }.map { it.first }.toSet()
         val ranked =
@@ -87,7 +132,7 @@ class SearchRepository(
                 albums = InterleavedPagingSource.interleave(answered.map { it.albums }).distinctBy { it.key },
                 playlists = InterleavedPagingSource.interleave(answered.map { it.playlists }).distinctBy { it.key },
             )
-        return ranked.copy(failedSources = failed, allFailed = answered.isEmpty() && sources.isNotEmpty())
+        return ranked.copy(failedSources = failed, allFailed = answered.isEmpty() && sourceCount > 0)
     }
 
     suspend fun suggestions(

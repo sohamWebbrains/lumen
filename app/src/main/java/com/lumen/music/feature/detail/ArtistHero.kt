@@ -45,6 +45,7 @@ import com.lumen.music.core.designsystem.glass.PlayBubble
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.DarkLumenColors
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.motion.LumenHaptic
 import com.lumen.music.core.motion.rememberHaptics
@@ -62,9 +63,10 @@ fun ArtistHero(
     overscroll: ElasticOverscrollEffect?,
     onToggleFollow: () -> Unit,
     onPlay: () -> Unit,
+    artModifier: Modifier = Modifier,
 ) {
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val heroHeight = statusTop + HERO_HEIGHT
+    val heroHeight = statusTop + HERO_HEIGHT.withText()
     val heightPx = with(LocalDensity.current) { heroHeight.toPx() }
     val dark = LumenTheme.colors.isDark
     val fadeStart = if (dark) FADE_START else LIGHT_FADE_START
@@ -76,7 +78,7 @@ fun ArtistHero(
             artist.cover?.best ?: artist.avatar.best,
             contentDescription = null,
             modifier =
-                Modifier
+                artModifier
                     .fillMaxSize()
                     .clipToBounds()
                     .graphicsLayer {
@@ -114,6 +116,31 @@ fun ArtistHero(
         )
         HeroText(artist, following, canPlay, titleState, onToggleFollow, onPlay, Modifier.align(Alignment.BottomStart))
     }
+}
+
+@Composable
+fun ArtistHeroPreview(
+    preview: String?,
+    placeholder: MixArtSpec,
+    artModifier: Modifier,
+) {
+    val heroHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + HERO_HEIGHT.withText()
+    val fadeStart = if (LumenTheme.colors.isDark) FADE_START else LIGHT_FADE_START
+    ArtworkImage(
+        preview,
+        contentDescription = null,
+        modifier =
+            artModifier
+                .fillMaxWidth()
+                .height(heroHeight)
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(fadeStart to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                }.testTag(DetailTags.ARRIVING),
+        shape = RectangleShape,
+        placeholder = placeholder,
+    )
 }
 
 @Composable
@@ -190,7 +217,7 @@ private const val NAME_SIZE = 38
 private const val NAME_LINE = 44
 private const val STAT_ALPHA = 0.88f
 private const val STAT_SIZE = 15
-private val HERO_HEIGHT = 245.dp
+internal val HERO_HEIGHT = 245.dp
 private val HERO_BOTTOM = 6.dp
 private val SIDE = 21.dp
 private val STAT_GAP = 4.dp

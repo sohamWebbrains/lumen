@@ -290,7 +290,7 @@ private fun AppearanceCard(
                 state.dynamicColor,
                 actions.onDynamicColor,
                 SettingsTags.DYNAMIC_COLOR,
-                Modifier.padding(top = TOGGLE_TOP),
+                Modifier.padding(top = AFTER_SLIDER),
             )
             SettingsToggle(
                 stringResource(R.string.settings_reduce_motion),
@@ -323,4 +323,5 @@ private val CARD_ICON_GAP = 12.dp
 private val CHIPS_TOP = 12.dp
 private val CHIP_GAP = 8.dp
 private val GLASS_TOP = 18.dp
-private val TOGGLE_TOP = 10.dp
+private val TOGGLE_TOP = 2.dp
+private val AFTER_SLIDER = 12.dp

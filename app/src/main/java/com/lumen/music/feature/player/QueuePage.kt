@@ -23,13 +23,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +40,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -59,6 +58,8 @@ import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.isLargeText
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.LumenHaptic
 import com.lumen.music.core.motion.animateDragLift
@@ -247,7 +248,7 @@ private fun QueueRow(
     Box(
         modifier
             .fillMaxWidth()
-            .height(ROW_HEIGHT)
+            .height(ROW_HEIGHT.withText())
             .onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
             .semantics {
                 customActions =
@@ -376,9 +377,8 @@ private fun NowPlayingCard(
     state: PlayerUiState,
 ) {
     val colors = LumenTheme.colors
-    val progress = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
     GlassSurface(
-        Modifier.fillMaxWidth().height(NOW_HEIGHT).testTag(QueueTags.NOW),
+        Modifier.fillMaxWidth().height(NOW_HEIGHT.withText()).testTag(QueueTags.NOW),
         shape = LumenTheme.shapes.xl,
         tone = GlassTone.Regular,
     ) {
@@ -401,15 +401,7 @@ private fun NowPlayingCard(
                 )
                 Text(track.artist.name, style = LumenTheme.typography.lead, color = colors.textSecondary, maxLines = 1)
                 Spacer(Modifier.height(NOW_BAR_TOP))
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(NOW_BAR)
-                        .clip(RoundedCornerShape(NOW_BAR))
-                        .background(colors.trackInactive),
-                ) {
-                    Box(Modifier.fillMaxWidth(progress).height(NOW_BAR).background(colors.progressGradient))
-                }
+                PlaybackProgressBar(state, NOW_BAR)
             }
             Spacer(Modifier.width(NOW_GAP))
             Icon(LumenIcons.GraphicEq, contentDescription = null, tint = colors.active, modifier = Modifier.size(NOW_EQ))
@@ -473,7 +465,7 @@ private fun QueuePill(
     val tint = if (active) colors.active else colors.textPrimary
     GlassSurface(
         modifier
-            .height(BAR_HEIGHT)
+            .height(BAR_HEIGHT.withText())
             .semantics { selected = active }
             .bubblyClickable(onClick = onClick)
             .testTag(tag),
@@ -481,9 +473,18 @@ private fun QueuePill(
         tone = GlassTone.Regular,
     ) {
         Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(BAR_ICON))
-            Spacer(Modifier.width(BAR_ICON_GAP))
-            Text(label, style = LumenTheme.typography.body.copy(fontSize = BAR_TEXT.sp), color = tint, maxLines = 1)
+            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(BAR_ICON))
+            if (!isLargeText()) {
+                Spacer(Modifier.width(BAR_ICON_GAP))
+                Text(
+                    label,
+                    style = LumenTheme.typography.body.copy(fontSize = BAR_TEXT.sp),
+                    color = tint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
         }
     }
 }

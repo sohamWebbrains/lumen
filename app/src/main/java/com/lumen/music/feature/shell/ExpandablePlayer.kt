@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
@@ -55,7 +56,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.lumen.music.core.designsystem.backdrop.LocalSharedBackdrop
 import com.lumen.music.core.designsystem.backdrop.LumenBackdrop
+import com.lumen.music.core.designsystem.backdrop.rememberSharedBackdrop
 import com.lumen.music.core.designsystem.component.ArtworkImage
 import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.glass.GlassSurface
@@ -73,7 +76,6 @@ import com.lumen.music.feature.player.NowPlayingExtras
 import com.lumen.music.feature.player.PlayerPage
 import com.lumen.music.feature.player.QueuePage
 import com.lumen.music.playback.PlayerUiState
-import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -93,6 +95,7 @@ fun ExpandablePlayer(
     extras: NowPlayingExtras,
     modifier: Modifier = Modifier,
     initialPage: PlayerPage = PlayerPage.NowPlaying,
+    onCoveringChange: (Boolean) -> Unit = {},
 ) {
     val motion = LumenTheme.motion
     AnimatedVisibility(
@@ -101,7 +104,7 @@ fun ExpandablePlayer(
         enter = slideInVertically(motion.bubble()) { it } + fadeIn(),
         exit = slideOutVertically { it } + fadeOut(),
     ) {
-        PlayerLayer(expanded, onExpandedChange, chromeHeight, state, actions, extras, initialPage)
+        PlayerLayer(expanded, onExpandedChange, chromeHeight, state, actions, extras, initialPage, onCoveringChange)
     }
 }
 
@@ -115,6 +118,7 @@ private fun PlayerLayer(
     actions: PlayerActions,
     extras: NowPlayingExtras,
     initialPage: PlayerPage,
+    onCoveringChange: (Boolean) -> Unit,
 ) {
     val motion = LumenTheme.motion
     val dimens = LumenTheme.dimens
@@ -159,6 +163,10 @@ private fun PlayerLayer(
             }
         val showFull by remember { derivedStateOf { progress() > EDGE || sheet.targetValue == PlayerSheetValue.Expanded } }
         val showMini by remember { derivedStateOf { progress() < MINI_FADE_END } }
+        val covering by remember(progress) { derivedStateOf { progress() >= 1f } }
+        val currentOnCovering by rememberUpdatedState(onCoveringChange)
+        LaunchedEffect(covering) { currentOnCovering(covering) }
+        DisposableEffect(Unit) { onDispose { currentOnCovering(false) } }
         val morphing by remember { derivedStateOf { progress() in EDGE..(1f - EDGE) } }
 
         LaunchedEffect(expanded) {
@@ -194,8 +202,8 @@ private fun PlayerLayer(
                     val corner = lerp(miniCorner, 0f, p)
                     shape = RoundedCornerShape(corner)
                     clip = true
-                    val squash = SQUASH * SQUASH_CURVE * p * (1f - p)
-                    val stretchX = stretchScale(swipeX.value, size.width, HORIZONTAL_STRETCH)
+                    val squash = if (motion.reduceMotion) 0f else SQUASH * SQUASH_CURVE * p * (1f - p)
+                    val stretchX = if (motion.reduceMotion) 1f else stretchScale(swipeX.value, size.width, HORIZONTAL_STRETCH)
                     translationX = rubberBand(swipeX.value, size.width)
                     scaleX = (1f - squash) * stretchX
                     scaleY = 1f - (stretchX - 1f) / 2f
@@ -243,10 +251,10 @@ private fun PlayerLayer(
                 tone = GlassTone.Regular,
                 shadow = false,
             )
-            val playerHaze = rememberHazeState()
             if (showFull) {
-                CompositionLocalProvider(LocalHazeState provides playerHaze) {
-                    LumenBackdrop(Modifier.matchParentSize().graphicsLayer { alpha = progress() })
+                val playerBackdrop = rememberSharedBackdrop()
+                CompositionLocalProvider(LocalHazeState provides null, LocalSharedBackdrop provides playerBackdrop) {
+                    LumenBackdrop(Modifier.matchParentSize().graphicsLayer { alpha = progress() }, shared = playerBackdrop)
                     Box(
                         Modifier
                             .fullSize(fullWidth, fullHeight)

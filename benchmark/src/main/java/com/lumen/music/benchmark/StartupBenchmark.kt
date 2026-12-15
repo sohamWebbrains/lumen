@@ -6,6 +6,7 @@ import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.lumen.music.journeys.TARGET_PACKAGE
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,7 +35,6 @@ class StartupBenchmark {
         }
 
     private companion object {
-        const val TARGET_PACKAGE = "com.lumen.music"
         const val ITERATIONS = 5
     }
 }

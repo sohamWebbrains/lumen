@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lumen.music.core.designsystem.component.OfflineTags
-import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.data.source.fixture.FixtureCatalog
 import com.lumen.music.feature.mix.MadeForYouContent
 import com.lumen.music.feature.mix.MadeForYouUiState
@@ -18,6 +17,7 @@ import com.lumen.music.feature.shell.PlayerActions
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotLumenTheme
 import com.lumen.music.testutil.ScreenshotTheme
 import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
@@ -48,7 +48,7 @@ class Phase6ScreenshotTest {
         offline: Boolean = false,
         content: @Composable () -> Unit,
     ) {
-        LumenTheme(themeMode = ScreenshotTheme.mode) {
+        ScreenshotLumenTheme(themeMode = ScreenshotTheme.mode) {
             LumenShell(
                 chromeMode = mode,
                 player = player,

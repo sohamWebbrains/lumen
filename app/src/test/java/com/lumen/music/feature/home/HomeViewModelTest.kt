@@ -16,6 +16,8 @@ import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.ChartsRepository
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.repository.HistoryRepository
+import com.lumen.music.data.repository.HomeSnapshot
+import com.lumen.music.data.repository.HomeSnapshotStore
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.MixRepository
 import com.lumen.music.data.repository.PlayContext
@@ -101,7 +103,7 @@ class HomeViewModelTest {
         db.close()
     }
 
-    private fun viewModel(): HomeViewModel =
+    private fun viewModel(snapshots: HomeSnapshotStore = HomeSnapshotStore.None): HomeViewModel =
         HomeViewModel(
             buildMixes = buildMixes,
             catalog = catalog,
@@ -115,6 +117,7 @@ class HomeViewModelTest {
             player = PlayerController({ player }, mainLooperScope, PlaybackEvents()),
             clock = clock,
             avatars = ArtistAvatars(catalog, connectivity),
+            snapshots = snapshots,
         )
 
     private suspend fun HomeViewModel.awaitState(predicate: (HomeUiState) -> Boolean): HomeUiState =
@@ -250,6 +253,43 @@ class HomeViewModelTest {
             assertThat(player.mediaItemCount).isEqualTo(trending.size)
             assertThat(player.currentMediaItemIndex).isEqualTo(2)
             assertThat(player.currentMediaItem?.mediaId).isEqualTo(trending[2].key.value)
+        }
+
+    private class MemorySnapshots(
+        var saved: HomeSnapshot?,
+    ) : HomeSnapshotStore {
+        override suspend fun load(): HomeSnapshot? = saved
+
+        override suspend fun save(snapshot: HomeSnapshot) {
+            saved = snapshot
+        }
+    }
+
+    @Test
+    fun given_savedHome_when_openedOffline_then_savedContentShowsAndIsReplacedOnline() =
+        runTest(StandardTestDispatcher(mainRule.dispatcher.scheduler)) {
+            val saved = testTrack(SourceId.AUDIUS, "saved", title = "Saved song", artist = "Saved artist")
+            connectivity.isOnline.value = false
+            val viewModel = viewModel(MemorySnapshots(HomeSnapshot(trending = listOf(saved))))
+
+            assertThat(viewModel.awaitState { it.trending.items.isNotEmpty() }.trending.items).containsExactly(saved)
+
+            connectivity.isOnline.value = true
+            val fresh = viewModel.awaitState { state -> state.trending.items.any { it.title == "Lo-fi 0" } }
+            assertThat(fresh.trending.items).doesNotContain(saved)
+        }
+
+    @Test
+    fun given_homeLoaded_when_settled_then_itIsSavedForNextTime() =
+        runTest(StandardTestDispatcher(mainRule.dispatcher.scheduler)) {
+            val snapshots = MemorySnapshots(null)
+
+            viewModel(snapshots).awaitState { it.settled() }
+
+            withContext(Dispatchers.Default) {
+                withTimeout(TIMEOUT_MS) { while (snapshots.saved?.trending.isNullOrEmpty()) kotlinx.coroutines.delay(20) }
+            }
+            assertThat(snapshots.saved?.trending).hasSize(HomeViewModel.TRENDING_LIMIT)
         }
 
     private companion object {

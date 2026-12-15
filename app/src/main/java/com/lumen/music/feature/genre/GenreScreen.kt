@@ -71,10 +71,12 @@ import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.DarkLumenColors
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.BubbleInState
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.staggeredBubbleIn
 import com.lumen.music.data.repository.SearchTab
@@ -252,7 +254,7 @@ private fun GenreHero(
     Box(
         modifier
             .fillMaxWidth()
-            .height(HERO_HEIGHT)
+            .height(HERO_HEIGHT.withText())
             .graphicsLayer {
                 val pull = overscroll?.visualOffset?.y?.coerceAtLeast(0f) ?: 0f
                 val stretch = 1f + (pull / heroPx).coerceIn(0f, 1f) * HERO_STRETCH
@@ -355,7 +357,12 @@ private fun PlaylistRow(
             ) {
                 repeat(
                     2,
-                ) { ShimmerGlass(Modifier.width(cardWidth).height(PLAYLIST_HEIGHT).testTag(GenreTags.SHIMMER), LumenTheme.shapes.sm) }
+                ) {
+                    ShimmerGlass(
+                        Modifier.width(cardWidth).height(PLAYLIST_HEIGHT.withText()).testTag(GenreTags.SHIMMER),
+                        LumenTheme.shapes.sm,
+                    )
+                }
             }
         }
 
@@ -379,9 +386,10 @@ private fun GenrePlaylistCard(
     onClick: () -> Unit,
 ) {
     val shape = LumenTheme.shapes.sm
+    val handoff = rememberArtworkHandoff(playlist.artwork.best)
     GlassCard(
-        modifier = Modifier.width(width).height(PLAYLIST_HEIGHT).testTag(GenreTags.PLAYLIST),
-        onClick = onClick,
+        modifier = Modifier.width(width).height(PLAYLIST_HEIGHT.withText()).testTag(GenreTags.PLAYLIST),
+        onClick = handoff.opening(onClick),
         shape = shape,
         tone = GlassTone.Thin,
         depth = BubbleDepth.Regular,
@@ -389,7 +397,7 @@ private fun GenrePlaylistCard(
         ArtworkImage(
             playlist.artwork.best,
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = handoff.modifier.fillMaxSize(),
             shape = shape,
             placeholder = rememberArtworkPlaceholder(playlist.key, null),
         )
@@ -478,7 +486,7 @@ private fun TrackRow(
     Row(
         modifier
             .fillMaxWidth()
-            .height(TRACK_ROW)
+            .height(TRACK_ROW.withText())
             .bubblyClickable(onClick = onClick, depth = BubbleDepth.Subtle)
             .padding(start = LumenTheme.dimens.screenPadding, end = TRACK_END)
             .testTag(GenreTags.TRACK),

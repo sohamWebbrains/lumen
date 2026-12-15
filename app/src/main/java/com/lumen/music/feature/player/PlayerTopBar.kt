@@ -22,6 +22,7 @@ import com.lumen.music.core.designsystem.component.EyebrowText
 import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.playback.PlayerUiState
 
 @Composable
@@ -46,7 +47,7 @@ fun PlayerTopBar(
     centered: Boolean = true,
 ) {
     val colors = LumenTheme.colors
-    Box(modifier.fillMaxWidth().height(TOP_BAR_HEIGHT)) {
+    Box(modifier.fillMaxWidth().height(TOP_BAR_HEIGHT.withText())) {
         GlassIconButton(
             leadingIcon,
             leadingLabel,

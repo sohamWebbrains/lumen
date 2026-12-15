@@ -1,28 +1,26 @@
 package com.lumen.music.feature.shell
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -35,6 +33,7 @@ import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.feature.player.PlaybackProgressBar
 import com.lumen.music.playback.PlayerUiState
 
 @Composable
@@ -50,7 +49,6 @@ fun MiniPlayerRow(
     val expandLabel = stringResource(R.string.cd_expand_player)
     val nextLabel = stringResource(R.string.cd_next)
     val previousLabel = stringResource(R.string.cd_previous)
-    val progress = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
     Box(
         modifier
             .fillMaxSize()
@@ -88,6 +86,7 @@ fun MiniPlayerRow(
                     color = colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
                 Text(
                     text = track.artist.name,
@@ -97,20 +96,7 @@ fun MiniPlayerRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(PROGRESS_TOP))
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(PROGRESS_HEIGHT)
-                        .clip(RoundedCornerShape(PROGRESS_HEIGHT))
-                        .background(colors.trackInactive),
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth(progress)
-                            .height(PROGRESS_HEIGHT)
-                            .background(colors.progressGradient),
-                    )
-                }
+                PlaybackProgressBar(state, PROGRESS_HEIGHT)
             }
             Spacer(Modifier.width(CONTROL_GAP))
             PlayBubble(isPlaying = state.isPlaying, onClick = actions.onTogglePlay, size = PLAY_SIZE)

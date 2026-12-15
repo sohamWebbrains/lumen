@@ -38,11 +38,14 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,11 +59,11 @@ import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.glass.LikeButton
 import com.lumen.music.core.designsystem.glass.PlayBubble
-import com.lumen.music.core.designsystem.glass.SeekBar
 import com.lumen.music.core.designsystem.glass.formatDuration
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.LumenHaptic
 import com.lumen.music.core.motion.bubblyClickable
@@ -123,12 +126,7 @@ fun NowPlayingContent(
             }
             TrackHeading(track, extras.liked, actions.onToggleLike, onArtist = { artistTarget(track)?.let { sheets?.open(it) } })
             Spacer(Modifier.height(SEEK_TOP))
-            SeekBar(
-                positionMs = state.positionMs,
-                durationMs = state.durationMs,
-                onSeek = actions.onSeek,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            PlaybackSeekBar(state, actions.onSeek)
             Spacer(Modifier.height(CONTROLS_TOP))
             TransportControls(state, actions)
             Spacer(Modifier.height(BOTTOM_ROW_TOP))
@@ -255,6 +253,7 @@ private fun TrackHeading(
     onArtist: () -> Unit,
 ) {
     val colors = LumenTheme.colors
+    val announcement = stringResource(R.string.cd_now_playing_track, track.title, track.artist.name)
     Column(Modifier.fillMaxWidth()) {
         track.album
             ?.title
@@ -273,7 +272,13 @@ private fun TrackHeading(
                     color = colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.testTag(NowPlayingTags.TITLE),
+                    modifier =
+                        Modifier
+                            .semantics {
+                                heading()
+                                liveRegion = LiveRegionMode.Polite
+                                contentDescription = announcement
+                            }.testTag(NowPlayingTags.TITLE),
                 )
                 Text(
                     track.artist.name,
@@ -283,7 +288,8 @@ private fun TrackHeading(
                     overflow = TextOverflow.Ellipsis,
                     modifier =
                         Modifier
-                            .bubblyClickable(onClick = onArtist, depth = BubbleDepth.Subtle)
+                            .bubblyClickable(onClick = onArtist, depth = BubbleDepth.Subtle, role = Role.Button)
+                            .padding(vertical = ARTIST_TOUCH)
                             .testTag(NowPlayingTags.ARTIST),
                 )
             }
@@ -456,14 +462,13 @@ private fun TimerChip(
         } else {
             formatDuration(timer.remainingMs + ROUND_UP_MS)
         }
+    val label = stringResource(R.string.cd_sleep_timer_active, text)
     GlassSurface(
         Modifier
-            .height(SMALL_BUBBLE)
-            .bubblyClickable(
-                onClick = onClick,
-                depth = BubbleDepth.Subtle,
-                onClickLabel = stringResource(R.string.cd_sleep_timer_active, text),
-            ).testTag(NowPlayingTags.TIMER),
+            .height(SMALL_BUBBLE.withText())
+            .bubblyClickable(onClick = onClick, depth = BubbleDepth.Subtle, onClickLabel = label)
+            .semantics { contentDescription = label }
+            .testTag(NowPlayingTags.TIMER),
         shape = LumenTheme.shapes.pill,
         tone = GlassTone.Thin,
         shadow = false,
@@ -527,7 +532,8 @@ private val ART_GLOW = 28.dp
 private val EYEBROW_GAP = 10.dp
 private val HEART_GAP = 12.dp
 private val HEART_BUBBLE = 44.dp
-private val SEEK_TOP = 22.dp
+private val SEEK_TOP = 20.dp
+private val ARTIST_TOUCH = 5.dp
 private val CONTROLS_TOP = 14.dp
 private val PLAY_SIZE = 76.dp
 private val CONTROL_TOUCH = 52.dp

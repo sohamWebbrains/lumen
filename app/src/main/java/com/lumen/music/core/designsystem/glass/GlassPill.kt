@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubblyIndication
 import com.lumen.music.core.motion.LumenHaptic
 import com.lumen.music.core.motion.rememberHaptics
@@ -55,7 +56,7 @@ fun GlassPill(
     GlassSurface(
         modifier =
             modifier
-                .height(height)
+                .height(height.withText())
                 .combinedClickable(
                     interactionSource = null,
                     indication = BubblyIndication.Regular,

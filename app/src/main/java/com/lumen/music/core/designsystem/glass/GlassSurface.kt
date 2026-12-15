@@ -17,12 +17,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.dp
+import com.lumen.music.core.designsystem.backdrop.LocalSharedBackdrop
+import com.lumen.music.core.designsystem.backdrop.sharedBackdrop
 import com.lumen.music.core.designsystem.theme.GlassStyle
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LocalHazeState
+import com.lumen.music.core.designsystem.theme.LocalMinimumTint
 import com.lumen.music.core.designsystem.theme.LumenColors
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazePerformanceMode
+import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
@@ -41,13 +46,15 @@ fun GlassSurface(
     val colors = LumenTheme.colors
     val glass = LumenTheme.glass
     val hazeState = LocalHazeState.current
-    val tint = glass.tintFor(tone, colors)
-    val blurStyle = rememberGlassBlurStyle(glass, tint)
+    val layersBelow = LocalGlassLayersBelow.current
+    val tint = glass.tintFor(tone, colors, LocalMinimumTint.current)
+    val sharedBackdrop = LocalSharedBackdrop.current
     val backdrop =
-        if (hazeState != null) {
-            Modifier.hazeBlur(HazeInput.Sources(hazeState), blurStyle)
-        } else {
-            Modifier.background(tint)
+        when {
+            !GlassLayers.isBlurred(layersBelow) -> Modifier.background(tint)
+            sharedBackdrop != null && glass.blurEnabled -> Modifier.sharedBackdrop(sharedBackdrop).background(tint)
+            hazeState != null -> liveBlur(hazeState, rememberGlassBlurStyle(glass, tint))
+            else -> Modifier.background(tint)
         }
     val shadowModifier =
         if (shadow) {
@@ -83,9 +90,15 @@ fun GlassSurface(
                 .then(sheenModifier)
                 .then(borderModifier),
         contentAlignment = contentAlignment,
-        content = content,
-    )
+    ) {
+        GlassLayer(layersBelow + 1) { content() }
+    }
 }
+
+fun liveBlur(
+    state: HazeState,
+    style: HazeBlurStyle,
+): Modifier = Modifier.hazeBlur(HazeInput.Sources(state), style, HazePerformanceMode.Performance)
 
 @Composable
 fun rememberGlassBlurStyle(

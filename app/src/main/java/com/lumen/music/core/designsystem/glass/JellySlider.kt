@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,12 +36,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.lumen.music.R
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.JellyThumb
 import com.lumen.music.core.motion.LumenHaptic
@@ -106,9 +112,11 @@ fun JellySlider(
     val fraction = fractionOf(value)
     Box(
         modifier =
-            modifier
+            Modifier
+                .height(SLIDER_HEIGHT)
+                .requiredHeight(TOUCH_HEIGHT)
+                .then(modifier)
                 .fillMaxWidth()
-                .height(TOUCH_HEIGHT)
                 .alpha(if (enabled) 1f else DISABLED_ALPHA)
                 .onSizeChanged { widthPx = it.width.toFloat() }
                 .semantics {
@@ -188,8 +196,15 @@ fun SeekBar(
     val duration = durationMs.coerceAtLeast(1L)
     val shown = dragValue ?: (positionMs.toFloat() / duration).coerceIn(0f, 1f)
     val colors = LumenTheme.colors
+    val label = stringResource(R.string.cd_seek_bar)
+    val spoken = stringResource(R.string.cd_seek_position, formatDuration((shown * duration).toLong()), formatDuration(durationMs))
     Column(modifier.fillMaxWidth()) {
         JellySlider(
+            modifier =
+                Modifier.semantics {
+                    contentDescription = label
+                    stateDescription = spoken
+                },
             value = shown,
             onValueChange = { dragValue = it },
             onValueChangeFinished = {
@@ -198,9 +213,19 @@ fun SeekBar(
             },
         )
         Row(Modifier.fillMaxWidth()) {
-            Text(formatDuration((shown * duration).toLong()), style = LumenTheme.typography.captionSmall, color = colors.textTertiary)
+            Text(
+                formatDuration((shown * duration).toLong()),
+                style = LumenTheme.typography.captionSmall,
+                color = colors.textTertiary,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
             Spacer(Modifier.weight(1f))
-            Text(formatDuration(durationMs), style = LumenTheme.typography.captionSmall, color = colors.textTertiary)
+            Text(
+                formatDuration(durationMs),
+                style = LumenTheme.typography.captionSmall,
+                color = colors.textTertiary,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
         }
     }
 }
@@ -260,7 +285,8 @@ fun formatDuration(millis: Long): String {
     }
 }
 
-private val TOUCH_HEIGHT = 36.dp
+private val SLIDER_HEIGHT = 36.dp
+private val TOUCH_HEIGHT = 48.dp
 private const val DISABLED_ALPHA = 0.5f
 private const val CONTINUOUS_TICKS = 10
 private const val SMOOTHING = 0.6f

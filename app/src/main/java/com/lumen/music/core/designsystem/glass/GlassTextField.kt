@@ -1,5 +1,6 @@
 package com.lumen.music.core.designsystem.glass
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -21,18 +23,24 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.bubblyClickable
 
+@Suppress("DEPRECATION")
 @Composable
 fun GlassTextField(
     value: String,
@@ -52,11 +60,13 @@ fun GlassTextField(
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
 ) {
     val colors = LumenTheme.colors
+    val focus = focusRequester ?: remember { FocusRequester() }
     GlassSurface(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(height),
+                .height(height.withText())
+                .pointerInput(focus) { detectTapGestures { focus.requestFocus() } },
         shape = shape,
         tone = GlassTone.Thin,
         shadow = false,
@@ -75,7 +85,7 @@ fun GlassTextField(
             }
             Box(Modifier.weight(1f), contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart) {
                 if (value.isEmpty()) {
-                    Text(text = placeholder, style = textStyle, color = colors.textTertiary, maxLines = 1)
+                    Text(text = placeholder, style = textStyle, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 BasicTextField(
                     value = value,
@@ -88,7 +98,8 @@ fun GlassTextField(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
+                            .semantics { contentDescription = placeholder }
+                            .focusRequester(focus),
                 )
             }
             if (showClear && value.isNotEmpty()) {

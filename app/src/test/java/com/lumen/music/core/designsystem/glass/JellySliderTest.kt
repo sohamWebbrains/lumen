@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertRangeInfoEquals
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
@@ -110,6 +111,13 @@ class JellySliderTest {
 
         assertThat(node.config.contains(SemanticsActions.SetProgress)).isTrue()
         assertThat(node.config.contains(SemanticsProperties.ProgressBarRangeInfo)).isTrue()
+    }
+
+    @Test
+    fun given_slider_when_touchedNearItsEdge_then_targetIs48dpTall() {
+        setSlider(0.5f)
+
+        composeRule.onNodeWithTag(TAG).assertTouchHeightIsEqualTo(48.dp)
     }
 
     private companion object {

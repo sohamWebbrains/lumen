@@ -28,6 +28,13 @@ import com.lumen.music.domain.text.TextNormalizer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 
 @Suppress("TooManyFunctions")
@@ -39,7 +46,13 @@ class CatalogRepository(
     private val clock: Clock,
     private val health: SourceHealth? = null,
 ) {
+    private val pages = RecentPages(clock)
+
     suspend fun trending(page: Int = 0): CatalogResult<Track> = mergeTracks { trending(page) }
+
+    fun trendingAsItArrives(): Flow<CatalogResult<Track>> = mergeTracksAsTheyArrive { trending(0) }
+
+    fun newReleasesAsTheyArrive(genres: List<Genre>): Flow<CatalogResult<Track>> = mergeTracksAsTheyArrive { newReleases(genres, 0) }
 
     suspend fun trendingByGenre(
         genre: Genre,
@@ -84,28 +97,33 @@ class CatalogRepository(
         return fresh ?: cached
     }
 
-    suspend fun artist(key: String): Artist? = single(key) { artist(it) }
+    suspend fun artist(key: String): Artist? = single("artist", key) { artist(it) }
 
     suspend fun artistTracks(
         key: String,
         page: Int = 0,
-    ): CatalogResult<Track> = singleList(key) { artistTracks(it, page) }.filterHidden()
+    ): CatalogResult<Track> = singleList("artistTracks$page", key) { artistTracks(it, page) }.filterHidden()
 
     suspend fun artistSingles(
         key: String,
         page: Int = 0,
-    ): CatalogResult<Track> = singleList(key) { artistSingles(it, page) }.filterHidden()
+        fresh: Boolean = false,
+    ): CatalogResult<Track> = singleList("artistSingles$page", key, fresh) { artistSingles(it, page) }.filterHidden()
 
     suspend fun artistAlbums(
         key: String,
         page: Int = 0,
-    ): CatalogResult<Album> = singleList(key) { artistAlbums(it, page) }
+        fresh: Boolean = false,
+    ): CatalogResult<Album> = singleList("artistAlbums$page", key, fresh) { artistAlbums(it, page) }
 
-    suspend fun relatedArtists(key: String): CatalogResult<Artist> = singleList(key) { relatedArtists(it) }
+    suspend fun relatedArtists(key: String): CatalogResult<Artist> = singleList("relatedArtists", key) { relatedArtists(it) }
 
-    suspend fun album(key: String): Album? = single(key) { album(it) }
+    suspend fun album(key: String): Album? = single("album", key) { album(it) }
 
-    suspend fun playlist(key: String): Playlist? = single(key) { playlist(it) }
+    suspend fun playlist(
+        key: String,
+        fresh: Boolean = false,
+    ): Playlist? = single("playlist", key, fresh) { playlist(it) }
 
     suspend fun streamUri(
         track: Track,
@@ -140,6 +158,8 @@ class CatalogRepository(
     fun enabledSources(): List<SourceId> = registry.active().map { it.id }
 
     suspend fun homeShelves(): CatalogResult<HomeShelf> = merge { it.homeFeed() }
+
+    fun homeShelvesAsTheyArrive(): Flow<CatalogResult<HomeShelf>> = mergeAsTheyArrive { it.homeFeed() }
 
     suspend fun charts(
         source: SourceId,
@@ -192,13 +212,35 @@ class CatalogRepository(
         return result.copy(items = dedupTracks(result.items)).filterHidden()
     }
 
-    private suspend fun <T> merge(block: suspend (MusicSource) -> List<T>): CatalogResult<T> {
-        if (!connectivity.isOnline.value) return CatalogResult.offline()
-        val sources = registry.active()
-        val outcomes =
-            coroutineScope {
-                sources.map { source -> async { source.id to catching { tracked(source) { block(source) } } } }.awaitAll()
+    private fun mergeTracksAsTheyArrive(block: suspend MusicSource.() -> List<Track>): Flow<CatalogResult<Track>> =
+        mergeAsTheyArrive { it.block() }.map { it.copy(items = dedupTracks(it.items)).filterHidden() }
+
+    private suspend fun <T> merge(block: suspend (MusicSource) -> List<T>): CatalogResult<T> = mergeAsTheyArrive(block).last()
+
+    private fun <T> mergeAsTheyArrive(block: suspend (MusicSource) -> List<T>): Flow<CatalogResult<T>> =
+        channelFlow {
+            if (!connectivity.isOnline.value) {
+                send(CatalogResult.offline())
+                return@channelFlow
             }
+            val sources = registry.active()
+            if (sources.isEmpty()) send(CatalogResult(emptyList()))
+            val answers = arrayOfNulls<Pair<SourceId, Result<List<T>>>>(sources.size)
+            val lock = Mutex()
+            sources.forEachIndexed { index, source ->
+                launch {
+                    val answer = source.id to catching { tracked(source) { block(source) } }
+                    lock.withLock {
+                        answers[index] = answer
+                        val arrived = answers.filterNotNull()
+                        val result = resultOf(arrived)
+                        if (arrived.size == sources.size || result.items.isNotEmpty()) send(result)
+                    }
+                }
+            }
+        }
+
+    private fun <T> resultOf(outcomes: List<Pair<SourceId, Result<List<T>>>>): CatalogResult<T> {
         val failed = outcomes.filter { it.second.isFailure }.map { it.first }.toSet()
         val failures =
             outcomes
@@ -220,21 +262,30 @@ class CatalogRepository(
     }
 
     private suspend fun <T> single(
+        page: String,
         key: String,
+        fresh: Boolean = false,
         block: suspend MusicSource.(String) -> T?,
     ): T? {
         if (!connectivity.isOnline.value) throw OfflineException()
         val source = registry.forKey(key) ?: return null
-        return tracked(source) { source.block(ContentKey.rawIdOf(key)) }
+        return pages.remember("$page|$key", fresh) { tracked(source) { source.block(ContentKey.rawIdOf(key)) } }
     }
 
     private suspend fun <T> singleList(
+        page: String,
         key: String,
+        fresh: Boolean = false,
         block: suspend MusicSource.(String) -> List<T>,
     ): CatalogResult<T> {
         if (!connectivity.isOnline.value) return CatalogResult.offline()
         val source = registry.forKey(key) ?: return CatalogResult(emptyList())
-        val outcome = catching { tracked(source) { source.block(ContentKey.rawIdOf(key)) } }
+        val outcome =
+            catching {
+                pages.remember<List<T>>("$page|$key", fresh, { it.isNotEmpty() }) {
+                    tracked(source) { source.block(ContentKey.rawIdOf(key)) }
+                }
+            }
         return CatalogResult(
             items = outcome.getOrDefault(emptyList()),
             failedSources = if (outcome.isFailure) setOf(ContentKey.sourceOf(key) ?: SourceId.LOCAL) else emptySet(),

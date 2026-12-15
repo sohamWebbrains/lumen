@@ -79,7 +79,7 @@ fun GlassDialog(
             shape = LumenTheme.shapes.xl,
             tone = GlassTone.Thick,
         ) {
-            Column(Modifier.padding(DIALOG_PADDING)) { content(overlayScope) }
+            Column(Modifier.scrollWhenTooTall().padding(DIALOG_PADDING)) { content(overlayScope) }
         }
     }
 }

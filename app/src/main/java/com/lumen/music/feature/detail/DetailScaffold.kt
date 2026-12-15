@@ -58,8 +58,10 @@ import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.ArtPalette
+import com.lumen.music.core.designsystem.theme.GlassContrast
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.feature.shell.LocalBottomChromePadding
 
 @Composable
@@ -86,7 +88,7 @@ fun DetailScaffold(
             modifier = Modifier.fillMaxSize().testTag(DetailTags.LIST),
             contentPadding =
                 PaddingValues(
-                    top = if (heroUnderBar) 0.dp else statusTop + BAR_HEIGHT,
+                    top = if (heroUnderBar) 0.dp else statusTop + BAR_HEIGHT.withText(),
                     bottom = LocalBottomChromePadding.current + LumenTheme.dimens.sectionGap,
                 ),
             content = content,
@@ -127,7 +129,7 @@ private fun DetailTopBar(
         Row(
             Modifier
                 .statusBarsPadding()
-                .height(BAR_HEIGHT)
+                .height(BAR_HEIGHT.withText())
                 .padding(horizontal = BAR_PADDING),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -169,6 +171,9 @@ private fun DetailTopBar(
 private fun BoxScope.PaletteTint(palette: ArtworkPalette) {
     val dark = LumenTheme.colors.isDark
     val strength = if (dark) TINT_DARK else TINT_LIGHT
+    val colors = LumenTheme.colors
+    val left = remember(palette, colors) { GlassContrast.readableWash(palette.vibrant, strength, colors) }
+    val right = remember(palette, colors) { GlassContrast.readableWash(palette.lightVibrant, strength * TINT_SECOND, colors) }
     Box(
         Modifier
             .matchParentSize()
@@ -176,7 +181,7 @@ private fun BoxScope.PaletteTint(palette: ArtworkPalette) {
                 val radius = size.width * TINT_RADIUS
                 drawCircle(
                     Brush.radialGradient(
-                        listOf(palette.vibrant.copy(alpha = strength), Color.Transparent),
+                        listOf(palette.vibrant.copy(alpha = left), Color.Transparent),
                         center = Offset(size.width * TINT_LEFT_X, size.height * TINT_LEFT_Y),
                         radius = radius,
                     ),
@@ -185,7 +190,7 @@ private fun BoxScope.PaletteTint(palette: ArtworkPalette) {
                 )
                 drawCircle(
                     Brush.radialGradient(
-                        listOf(palette.lightVibrant.copy(alpha = strength * TINT_SECOND), Color.Transparent),
+                        listOf(palette.lightVibrant.copy(alpha = right), Color.Transparent),
                         center = Offset(size.width * TINT_RIGHT_X, size.height * TINT_RIGHT_Y),
                         radius = radius,
                     ),
@@ -244,11 +249,9 @@ fun DetailStatus(
                 )
             }
 
-            is DetailLoad.Ready<*> -> {
-                Unit
-            }
+            is DetailLoad.Ready<*> -> {}
         }
-        Row(Modifier.height(BAR_HEIGHT).padding(horizontal = BAR_PADDING), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(BAR_HEIGHT.withText()).padding(horizontal = BAR_PADDING), verticalAlignment = Alignment.CenterVertically) {
             GlassIconButton(
                 icon = LumenIcons.ChevronLeft,
                 contentDescription = stringResource(R.string.cd_back),

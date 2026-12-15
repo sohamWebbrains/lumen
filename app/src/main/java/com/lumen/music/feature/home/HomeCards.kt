@@ -45,8 +45,10 @@ import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.domain.model.Artwork
 import com.lumen.music.domain.model.Mix
 import com.lumen.music.domain.model.Track
@@ -68,14 +70,15 @@ fun ShortcutCard(
         } else {
             shortcut.mix?.title() ?: shortcut.title
         }
+    val handoff = rememberArtworkHandoff(shortcut.imageUrl, enabled = shortcut.kind != ShortcutKind.Liked)
     GlassCard(
-        modifier = modifier.height(SHORTCUT_HEIGHT).testTag(HomeTags.SHORTCUT),
-        onClick = onClick,
+        modifier = modifier.height(SHORTCUT_HEIGHT.withText()).testTag(HomeTags.SHORTCUT),
+        onClick = handoff.opening(onClick),
         shape = LumenTheme.shapes.pill,
         tone = GlassTone.Thin,
     ) {
         Row(Modifier.fillMaxSize().padding(start = SHORTCUT_INSET, end = SHORTCUT_END), verticalAlignment = Alignment.CenterVertically) {
-            ShortcutArt(shortcut, Modifier.size(SHORTCUT_ART))
+            ShortcutArt(shortcut, handoff.modifier.size(SHORTCUT_ART))
             Spacer(Modifier.width(SHORTCUT_GAP))
             Text(
                 text = title,
@@ -128,14 +131,15 @@ fun MixCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = LumenTheme.colors
+    val handoff = rememberArtworkHandoff(null)
     GlassCard(
-        modifier = modifier.size(MIX_CARD_WIDTH, MIX_CARD_HEIGHT).testTag(HomeTags.MIX_CARD),
-        onClick = onClick,
+        modifier = modifier.size(MIX_CARD_WIDTH.withText(), MIX_CARD_HEIGHT.withText()).testTag(HomeTags.MIX_CARD),
+        onClick = handoff.opening(onClick),
         shape = LumenTheme.shapes.lg,
         tone = GlassTone.Thin,
         depth = BubbleDepth.Regular,
     ) {
-        MixArtwork(rememberMixArt(mix), Modifier.fillMaxSize(), LumenTheme.shapes.lg)
+        MixArtwork(rememberMixArt(mix), handoff.modifier.fillMaxSize(), LumenTheme.shapes.lg)
         Box(
             Modifier
                 .fillMaxSize()
@@ -181,7 +185,7 @@ fun TrackCard(
     modifier: Modifier = Modifier,
 ) {
     GlassCard(
-        modifier = modifier.size(width, TRACK_CARD_HEIGHT).testTag(HomeTags.TRENDING_CARD),
+        modifier = modifier.size(width, TRACK_CARD_HEIGHT.withText()).testTag(HomeTags.TRENDING_CARD),
         onClick = onClick,
         shape = LumenTheme.shapes.pill,
         tone = GlassTone.Thin,
@@ -227,16 +231,18 @@ fun CollectionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     circle: Boolean = false,
+    opensPage: Boolean = true,
 ) {
+    val handoff = rememberArtworkHandoff(artwork.best, enabled = opensPage)
     Column(
         modifier
             .width(COLLECTION_WIDTH)
-            .bubblyClickable(onClick = onClick, depth = BubbleDepth.Subtle, role = Role.Button),
+            .bubblyClickable(onClick = handoff.opening(onClick), depth = BubbleDepth.Subtle, role = Role.Button),
     ) {
         ArtworkImage(
             artwork.best,
             contentDescription = null,
-            modifier = Modifier.size(COLLECTION_WIDTH),
+            modifier = handoff.modifier.size(COLLECTION_WIDTH),
             shape = if (circle) CircleShape else LumenTheme.shapes.md,
             placeholder = rememberArtworkPlaceholder(seed, null),
         )
@@ -308,17 +314,19 @@ fun ArtistBubble(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val handoff = rememberArtworkHandoff(artist.avatarUrl)
     Column(
         modifier =
             modifier
                 .width(ARTIST_WIDTH)
-                .bubblyClickable(onClick = onClick, depth = BubbleDepth.Subtle, role = Role.Button)
+                .bubblyClickable(onClick = handoff.opening(onClick), depth = BubbleDepth.Subtle, role = Role.Button)
                 .testTag(HomeTags.ARTIST),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CircleAvatar(
             model = artist.avatarUrl,
             contentDescription = null,
+            modifier = handoff.modifier,
             size = ARTIST_AVATAR,
             placeholder = rememberArtworkPlaceholder(artist.key, null),
         )
@@ -333,7 +341,7 @@ fun ArtistBubble(
     }
 }
 
-val SHORTCUT_HEIGHT = 38.dp
+val SHORTCUT_HEIGHT = 39.dp
 val MIX_CARD_WIDTH = 226.dp
 val MIX_CARD_HEIGHT = 110.dp
 val TRACK_CARD_HEIGHT = 48.dp

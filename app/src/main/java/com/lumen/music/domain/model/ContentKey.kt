@@ -1,5 +1,8 @@
 package com.lumen.music.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 @JvmInline
 value class TrackKey(
     val value: String,

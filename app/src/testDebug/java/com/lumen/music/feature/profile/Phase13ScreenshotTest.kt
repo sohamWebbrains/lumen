@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.google.common.truth.Truth.assertThat
-import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.designsystem.theme.ThemeMode
 import com.lumen.music.core.ui.overlay.OverlayController
 import com.lumen.music.data.source.fixture.FixtureCatalog
@@ -53,6 +52,7 @@ import com.lumen.music.feature.year.YearUiState
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotLumenTheme
 import com.lumen.music.testutil.ScreenshotTheme
 import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
@@ -159,7 +159,7 @@ class Phase13ScreenshotTest {
         reduceMotion: Boolean = false,
         content: @Composable () -> Unit,
     ) {
-        LumenTheme(themeMode = theme, reduceMotion = reduceMotion) {
+        ScreenshotLumenTheme(themeMode = theme, reduceMotion = reduceMotion) {
             LumenShell(
                 chromeMode = chrome,
                 player = playing,
@@ -410,7 +410,7 @@ class Phase13ScreenshotTest {
     @Test
     fun given_yearCard_when_renderedAlone_then_matchesScreenshot() {
         composeRule.setContent {
-            LumenTheme(themeMode = ScreenshotTheme.mode) {
+            ScreenshotLumenTheme(themeMode = ScreenshotTheme.mode) {
                 Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { YearCard(year) }
             }
         }

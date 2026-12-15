@@ -62,9 +62,7 @@ fun JsonElement?.findAll(key: String): List<JsonElement> {
                 node.forEach(::walk)
             }
 
-            else -> {
-                Unit
-            }
+            else -> {}
         }
     }
     walk(this)

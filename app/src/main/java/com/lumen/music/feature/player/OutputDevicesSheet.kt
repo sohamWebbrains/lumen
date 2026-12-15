@@ -38,6 +38,7 @@ import com.lumen.music.core.designsystem.glass.JellySlider
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.playback.OutputDevice
@@ -127,7 +128,7 @@ private fun DeviceRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .height(ROW_HEIGHT)
+                .height(ROW_HEIGHT.withText())
                 .semantics { selected = active }
                 .bubblyClickable(onClick = onClick, depth = BubbleDepth.Subtle, role = Role.RadioButton)
                 .testTag(OutputTags.device(device.id)),

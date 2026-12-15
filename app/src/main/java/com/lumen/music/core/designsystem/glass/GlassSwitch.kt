@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
@@ -35,6 +37,7 @@ fun GlassSwitch(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    label: String? = null,
 ) {
     val colors = LumenTheme.colors
     val motion = LumenTheme.motion
@@ -53,6 +56,7 @@ fun GlassSwitch(
             modifier
                 .size(TRACK_WIDTH, TRACK_HEIGHT)
                 .alpha(if (enabled) 1f else DISABLED_ALPHA)
+                .semantics { if (label != null) contentDescription = label }
                 .toggleable(
                     value = checked,
                     interactionSource = interactionSource,

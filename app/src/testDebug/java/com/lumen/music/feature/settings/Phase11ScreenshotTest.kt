@@ -12,7 +12,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.ui.overlay.OverlayController
 import com.lumen.music.data.account.ConnectedServices
 import com.lumen.music.data.importer.ImportReadiness
@@ -42,6 +41,7 @@ import com.lumen.music.feature.shell.PlayerActions
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotLumenTheme
 import com.lumen.music.testutil.ScreenshotTheme
 import com.lumen.music.testutil.captureThemes
 import kotlinx.coroutines.flow.flowOf
@@ -88,7 +88,7 @@ class Phase11ScreenshotTest {
         content: @Composable () -> Unit,
     ) {
         val overlays = remember { OverlayController() }
-        LumenTheme(themeMode = ScreenshotTheme.mode) {
+        ScreenshotLumenTheme(themeMode = ScreenshotTheme.mode) {
             LumenShell(
                 chromeMode = ChromeMode.Full,
                 player = playing,

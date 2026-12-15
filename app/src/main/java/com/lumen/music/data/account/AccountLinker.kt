@@ -4,6 +4,7 @@ import android.net.Uri
 import com.lumen.music.data.account.lastfm.LastFmClient
 import com.lumen.music.data.account.spotify.SpotifyClient
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -42,6 +43,7 @@ class AccountLinker(
 
     fun disconnectLastFm() = lastFm.disconnect()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun consumed() {
         mutableEvents.resetReplayCache()
     }

@@ -6,11 +6,11 @@ import android.util.LruCache
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.palette.graphics.Palette
@@ -74,7 +74,7 @@ data class ArtworkPalette(
     }
 }
 
-val LocalArtworkPalette = staticCompositionLocalOf { ArtworkPalette.Violet }
+val LocalArtworkPalette = compositionLocalOf { ArtworkPalette.Violet }
 
 fun Bitmap.toArtworkPalette(fallback: ArtworkPalette = ArtworkPalette.Violet): ArtworkPalette =
     ArtworkPalette.from(Palette.from(this).maximumColorCount(PALETTE_COLORS).generate(), fallback)

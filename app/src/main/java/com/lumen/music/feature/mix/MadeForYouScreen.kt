@@ -55,9 +55,11 @@ import com.lumen.music.core.designsystem.glass.ShimmerGlass
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.BubblyIndication
 import com.lumen.music.core.motion.StretchyPullRefresh
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.staggeredBubbleIn
 import com.lumen.music.domain.model.Mix
@@ -114,7 +116,7 @@ fun MadeForYouContent(
             when (val mixes = state.mixes) {
                 SectionState.Loading -> {
                     items(LOADING_CARDS) {
-                        ShimmerGlass(Modifier.fillMaxWidth().height(CARD_HEIGHT), LumenTheme.shapes.xl)
+                        ShimmerGlass(Modifier.fillMaxWidth().height(CARD_HEIGHT.withText()), LumenTheme.shapes.xl)
                     }
                 }
 
@@ -190,11 +192,12 @@ fun WideMixCard(
     val interaction = remember { MutableInteractionSource() }
     val title = mix.title()
     val shape = LumenTheme.shapes.xl
+    val handoff = rememberArtworkHandoff(null)
     GlassSurface(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(CARD_HEIGHT)
+                .height(CARD_HEIGHT.withText())
                 .graphicsLayer {
                     scaleX = 1f + squash.value * SQUASH_X
                     scaleY = 1f - squash.value * SQUASH_Y
@@ -202,7 +205,7 @@ fun WideMixCard(
                     interactionSource = interaction,
                     indication = BubblyIndication(BubbleDepth.Regular),
                     role = Role.Button,
-                    onClick = onOpen,
+                    onClick = handoff.opening(onOpen),
                     onLongClickLabel = stringResource(R.string.cd_play_mix, title),
                     onLongClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -229,7 +232,7 @@ fun WideMixCard(
                     drawRect(Brush.horizontalGradient(0f to Color.Transparent, ART_FADE to Color.Black), blendMode = BlendMode.DstIn)
                 },
         ) {
-            MixArtwork(rememberMixArt(mix, orbCenterX = ART_ORB_X), Modifier.fillMaxSize(), shape)
+            MixArtwork(rememberMixArt(mix, orbCenterX = ART_ORB_X), handoff.modifier.fillMaxSize(), shape)
         }
         Column(Modifier.align(Alignment.CenterStart).padding(start = TEXT_START, end = ART_WIDTH / 2)) {
             Text(title, style = mixTitleStyle(WIDE_TITLE_SIZE), color = colors.textPrimary, maxLines = 1)

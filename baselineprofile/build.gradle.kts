@@ -19,6 +19,12 @@ android {
     }
 
     targetProjectPath = ":app"
+
+    sourceSets {
+        getByName("main") {
+            kotlin.directories += "$rootDir/baselineprofile/src/shared/java"
+        }
+    }
 }
 
 kotlin {

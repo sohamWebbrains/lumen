@@ -1,14 +1,12 @@
 package com.lumen.music.core.designsystem.backdrop
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -19,17 +17,23 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
+import com.lumen.music.core.designsystem.theme.GlassContrast
 import com.lumen.music.core.designsystem.theme.LocalHazeState
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.LocalReduceMotion
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 const val BACKDROP_PALETTE_MILLIS = 700
 private const val ORB_LOOP_MILLIS = 40_000
+private const val DRIFT_FRAME_MILLIS = 33L
 private const val STATIC_TIME = 0.3f
 
 private class Orb(
@@ -53,7 +57,11 @@ private val Orbs =
     )
 
 @Composable
-fun LumenBackdrop(modifier: Modifier = Modifier) {
+fun LumenBackdrop(
+    modifier: Modifier = Modifier,
+    animated: Boolean = true,
+    shared: SharedBackdrop = rememberSharedBackdrop(),
+) {
     val colors = LumenTheme.colors
     val palette = LocalArtworkPalette.current
     val reduceMotion = LocalReduceMotion.current
@@ -67,44 +75,61 @@ fun LumenBackdrop(modifier: Modifier = Modifier) {
     val second by animateColorAsState(slotColors[1], animation, label = "backdropDark")
     val third by animateColorAsState(slotColors[2], animation, label = "backdropLight")
     val fourth by animateColorAsState(slotColors[3], animation, label = "backdropMuted")
-    val time = rememberOrbTime(reduceMotion)
+    val time = rememberOrbTime(reduceMotion, animated)
+    val orbAlphas =
+        remember(palette, colors) {
+            val alpha = if (colors.isDark) DARK_ORB_ALPHA else LIGHT_ORB_ALPHA
+            slotColors.map { GlassContrast.readableWash(it, alpha, colors) }
+        }
     val sourceModifier = if (hazeState != null) Modifier.hazeSource(hazeState, zIndex = 0f) else Modifier
     Canvas(
         modifier
             .fillMaxSize()
             .then(sourceModifier)
+            .onGloballyPositioned { shared.origin = it.positionInRoot() }
             .testTag(BACKDROP_TAG),
     ) {
-        drawRect(Brush.verticalGradient(0f to colors.bgDeep, MESH_SPLIT to colors.bgBase, 1f to colors.bgBase))
-        colors.meshBlobs.forEachIndexed { index, blob ->
-            val center = Offset(size.width * MeshX[index], size.height * MeshY[index])
-            drawGlow(blob.copy(alpha = if (colors.isDark) DARK_MESH_ALPHA else LIGHT_MESH_ALPHA), center, size.width * MESH_RADIUS)
+        shared.record(this) {
+            drawRect(Brush.verticalGradient(0f to colors.bgDeep, MESH_SPLIT to colors.bgBase, 1f to colors.bgBase))
+            colors.meshBlobs.forEachIndexed { index, blob ->
+                val center = Offset(size.width * MeshX[index], size.height * MeshY[index])
+                drawGlow(blob.copy(alpha = if (colors.isDark) DARK_MESH_ALPHA else LIGHT_MESH_ALPHA), center, size.width * MESH_RADIUS)
+            }
+            val orbColors = listOf(first, second, third, fourth)
+            val t = time.value
+            Orbs.forEach { orb ->
+                val angle = 2f * PI.toFloat() * (t * orb.speed + orb.phase)
+                val center =
+                    Offset(
+                        size.width * (orb.anchorX + orb.driftX * sin(angle)),
+                        size.height * (orb.anchorY + orb.driftY * cos(angle)),
+                    )
+                val color = orbColors[orb.slot]
+                drawGlow(color.copy(alpha = orbAlphas[orb.slot]), center, size.width * orb.radius)
+            }
         }
-        val orbColors = listOf(first, second, third, fourth)
-        val orbAlpha = if (colors.isDark) DARK_ORB_ALPHA else LIGHT_ORB_ALPHA
-        val t = time.value
-        Orbs.forEach { orb ->
-            val angle = 2f * PI.toFloat() * (t * orb.speed + orb.phase)
-            val center =
-                Offset(
-                    size.width * (orb.anchorX + orb.driftX * sin(angle)),
-                    size.height * (orb.anchorY + orb.driftY * cos(angle)),
-                )
-            drawGlow(orbColors[orb.slot].copy(alpha = orbAlpha), center, size.width * orb.radius)
-        }
+        shared.drawInto(this, shared.origin)
     }
 }
 
 @Composable
-private fun rememberOrbTime(reduceMotion: Boolean): State<Float> {
-    if (reduceMotion) return remember { mutableFloatStateOf(STATIC_TIME) }
-    val transition = rememberInfiniteTransition(label = "orbs")
-    return transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(ORB_LOOP_MILLIS, easing = LinearEasing)),
-        label = "orbTime",
-    )
+private fun rememberOrbTime(
+    reduceMotion: Boolean,
+    animated: Boolean,
+): State<Float> {
+    val time = remember { mutableFloatStateOf(if (reduceMotion) STATIC_TIME else 0f) }
+    if (animated && !reduceMotion) {
+        LaunchedEffect(Unit) {
+            val loop = ORB_LOOP_MILLIS.toLong()
+            val offset = (time.floatValue * loop).toLong()
+            val start = withInfiniteAnimationFrameMillis { it }
+            while (isActive) {
+                delay(DRIFT_FRAME_MILLIS)
+                withInfiniteAnimationFrameMillis { now -> time.floatValue = ((now - start + offset) % loop) / loop.toFloat() }
+            }
+        }
+    }
+    return time
 }
 
 private fun DrawScope.drawGlow(

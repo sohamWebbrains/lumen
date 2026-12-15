@@ -77,6 +77,10 @@ data class PlayerUiState(
 ) {
     val hasNext: Boolean get() = currentIndex in 0 until queue.lastIndex || repeat != RepeatMode.Off
     val contextLabel: String? get() = context?.label
+
+    fun progressAt(position: Long): Float = if (durationMs > 0) (position.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
+
+    fun withoutPosition(): PlayerUiState = copy(positionMs = 0, bufferedPositionMs = 0)
 }
 
 sealed interface PlaybackEvent {

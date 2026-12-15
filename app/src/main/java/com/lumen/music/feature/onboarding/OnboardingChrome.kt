@@ -40,6 +40,7 @@ import com.lumen.music.core.designsystem.glass.BubbleButton
 import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.isLargeText
 import kotlinx.coroutines.delay
 
 @Composable
@@ -129,7 +130,7 @@ fun OnboardingBottomBar(
     Column(
         modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, colors.bgBase.copy(alpha = FADE_ALPHA))))
+            .background(barFade(isLargeText()))
             .navigationBarsPadding()
             .padding(horizontal = dimens.screenPadding)
             .padding(top = BAR_TOP, bottom = BAR_BOTTOM),
@@ -145,6 +146,16 @@ fun OnboardingBottomBar(
             modifier = Modifier.fillMaxWidth().testTag(buttonTag),
             leadingIconModifier = Modifier.graphicsLayer { translationX = nudge.value },
         )
+    }
+}
+
+@Composable
+private fun barFade(strong: Boolean): Brush {
+    val base = LumenTheme.colors.bgBase
+    return if (strong) {
+        Brush.verticalGradient(0f to Color.Transparent, STRONG_FADE_STOP to base, 1f to base)
+    } else {
+        Brush.verticalGradient(listOf(Color.Transparent, base.copy(alpha = FADE_ALPHA)))
     }
 }
 
@@ -181,6 +192,7 @@ private val BAR_BOTTOM = 20.dp
 private val CAPTION_GAP = 20.dp
 private val NUDGE_DISTANCE = 5.dp
 private const val NUDGE_PAUSE_MILLIS = 2_400L
+private const val STRONG_FADE_STOP = 0.12f
 private const val FADE_ALPHA = 0.85f
 
 internal val IntroTopGap: Dp = 36.dp

@@ -5,13 +5,17 @@ import androidx.lifecycle.viewModelScope
 import com.lumen.music.data.local.db.NotificationDao
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.network.SingleFlight
 import com.lumen.music.data.repository.ArtistAvatars
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.ChartsRepository
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.repository.HistoryRepository
+import com.lumen.music.data.repository.HomeSnapshot
+import com.lumen.music.data.repository.HomeSnapshotStore
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.catching
+import com.lumen.music.domain.model.CatalogResult
 import com.lumen.music.domain.model.ContentKey
 import com.lumen.music.domain.model.HomeShelf
 import com.lumen.music.domain.model.Mix
@@ -28,18 +32,28 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalTime
 import javax.inject.Inject
+
+private enum class HomeLoad {
+    Mixes,
+    Trending,
+    Fresh,
+    Charts,
+    Shelves,
+}
 
 @Suppress("TooManyFunctions", "LongParameterList")
 @HiltViewModel
@@ -58,6 +72,7 @@ class HomeViewModel
         private val player: PlayerController,
         private val clock: Clock,
         private val avatars: ArtistAvatars,
+        private val snapshots: HomeSnapshotStore = HomeSnapshotStore.None,
     ) : ViewModel() {
         private val mutableState =
             MutableStateFlow(HomeUiState(greeting = greetingNow(), offline = !connectivity.isOnline.value))
@@ -65,6 +80,8 @@ class HomeViewModel
 
         private val mixes = MutableStateFlow<List<Mix>?>(null)
         private val resolvedShortcuts = HashMap<String, Shortcut>()
+        private val showingSaved = mutableSetOf<HomeLoad>()
+        private val loads = SingleFlight<HomeLoad>(viewModelScope)
 
         init {
             viewModelScope.launch {
@@ -89,11 +106,83 @@ class HomeViewModel
             viewModelScope.launch {
                 history.recentlyPlayed(RECENT_SCAN).collectLatest(::resolveArtists)
             }
-            viewModelScope.launch { loadMixes(forceRefresh = false) }
-            viewModelScope.launch { loadTrending() }
-            viewModelScope.launch { loadFresh() }
-            viewModelScope.launch { loadCharts(forceRefresh = false) }
-            viewModelScope.launch { loadShelves() }
+            viewModelScope.launch {
+                showSnapshot()
+                HomeLoad.entries.filterNot { it == HomeLoad.Mixes }.forEach { load -> loads.launch(load) { run(load) } }
+            }
+            loads.launch(HomeLoad.Mixes) { run(HomeLoad.Mixes) }
+        }
+
+        private suspend fun showSnapshot() {
+            val saved = snapshots.load()?.only(catalog.enabledSources().toSet()) ?: return
+            val trending = catalog.withoutHidden(saved.trending)
+            val fresh = catalog.withoutHidden(saved.fresh)
+            if (saved.shelves.isNotEmpty()) showingSaved += HomeLoad.Shelves
+            mutableState.update { state ->
+                state.copy(
+                    trending = state.trending.orSaved(HomeLoad.Trending, trending),
+                    fresh = state.fresh.orSaved(HomeLoad.Fresh, fresh),
+                    charts = state.charts.orSaved(HomeLoad.Charts, saved.charts),
+                    sourceShelves = state.sourceShelves.ifEmpty { saved.shelves },
+                )
+            }
+        }
+
+        private suspend fun <T> Flow<CatalogResult<T>>.showAsItSettles(
+            shown: SectionState<T>,
+            show: (CatalogResult<T>) -> Unit,
+        ) {
+            if (shown.items.isEmpty()) collect { show(it) } else show(last())
+        }
+
+        private fun markRefreshed(
+            load: HomeLoad,
+            result: CatalogResult<*>,
+        ) {
+            if (result.items.isNotEmpty()) showingSaved -= load
+        }
+
+        private fun <T> SectionState<T>.orSaved(
+            load: HomeLoad,
+            saved: List<T>,
+        ): SectionState<T> {
+            if (this !is SectionState.Loading || saved.isEmpty()) return this
+            showingSaved += load
+            return SectionState.Ready(saved)
+        }
+
+        private suspend fun saveSnapshot() {
+            val current = mutableState.value
+            snapshots.save(
+                HomeSnapshot(
+                    trending = current.trending.items,
+                    fresh = current.fresh.items,
+                    charts = current.charts.items,
+                    shelves = current.sourceShelves,
+                ),
+            )
+        }
+
+        private suspend fun run(load: HomeLoad) {
+            when (load) {
+                HomeLoad.Mixes -> loadMixes(forceRefresh = false)
+                HomeLoad.Trending -> loadTrending()
+                HomeLoad.Fresh -> loadFresh()
+                HomeLoad.Charts -> loadCharts(forceRefresh = false)
+                HomeLoad.Shelves -> loadShelves()
+            }
+        }
+
+        private fun isMissing(load: HomeLoad): Boolean {
+            if (load in showingSaved) return true
+            val current = mutableState.value
+            return when (load) {
+                HomeLoad.Mixes -> current.mixes.items.isEmpty()
+                HomeLoad.Trending -> current.trending.items.isEmpty()
+                HomeLoad.Fresh -> current.fresh.items.isEmpty()
+                HomeLoad.Charts -> current.charts.items.isEmpty()
+                HomeLoad.Shelves -> current.sourceShelves.isEmpty()
+            }
         }
 
         fun setFilter(filter: HomeFilter) {
@@ -138,9 +227,7 @@ class HomeViewModel
                         loadCharts(forceRefresh = true)
                     }
 
-                    HomeSection.RecentlyPlayed -> {
-                        Unit
-                    }
+                    HomeSection.RecentlyPlayed -> {}
                 }
             }
         }
@@ -178,8 +265,11 @@ class HomeViewModel
         }
 
         private suspend fun loadTrending() {
-            val result = catalog.trending()
-            mutableState.update { it.copy(trending = result.toSection(it.trending, TRENDING_LIMIT)) }
+            catalog.trendingAsItArrives().showAsItSettles(mutableState.value.trending) { result ->
+                mutableState.update { it.copy(trending = result.toSection(it.trending, TRENDING_LIMIT)) }
+                markRefreshed(HomeLoad.Trending, result)
+            }
+            saveSnapshot()
         }
 
         fun playShelf(
@@ -199,6 +289,7 @@ class HomeViewModel
             val result = catching { charts.charts(forceRefresh) }
             mutableState.update { state ->
                 val list = result.getOrNull()
+                if (!list.isNullOrEmpty()) showingSaved -= HomeLoad.Charts
                 state.copy(
                     charts =
                         when {
@@ -209,32 +300,34 @@ class HomeViewModel
                         },
                 )
             }
+            saveSnapshot()
         }
 
         private suspend fun loadShelves() {
-            val result = catalog.homeShelves()
-            if (result.items.isEmpty()) return
-            val shelves =
-                result.items
-                    .filter { it.items.size >= MIN_SHELF_ITEMS }
-                    .distinctBy { it.title.lowercase() }
-                    .take(MAX_SHELVES)
-            mutableState.update { it.copy(sourceShelves = shelves) }
+            val shown = SectionState.Ready(mutableState.value.sourceShelves)
+            catalog.homeShelvesAsTheyArrive().showAsItSettles(shown) { result ->
+                val shelves =
+                    result.items
+                        .filter { it.items.size >= MIN_SHELF_ITEMS }
+                        .distinctBy { it.title.lowercase() }
+                        .take(MAX_SHELVES)
+                if (shelves.isNotEmpty()) mutableState.update { it.copy(sourceShelves = shelves) }
+                markRefreshed(HomeLoad.Shelves, result)
+            }
+            saveSnapshot()
         }
 
         private suspend fun loadFresh() {
             val chosen = genres.byIds(preferences.current().selectedGenres)
-            val result = catalog.newReleases(chosen)
-            mutableState.update { it.copy(fresh = result.toSection(it.fresh, FRESH_LIMIT)) }
+            catalog.newReleasesAsTheyArrive(chosen).showAsItSettles(mutableState.value.fresh) { result ->
+                mutableState.update { it.copy(fresh = result.toSection(it.fresh, FRESH_LIMIT)) }
+                markRefreshed(HomeLoad.Fresh, result)
+            }
+            saveSnapshot()
         }
 
         private fun reloadMissing() {
-            val current = mutableState.value
-            if (current.trending.items.isEmpty()) viewModelScope.launch { loadTrending() }
-            if (current.fresh.items.isEmpty()) viewModelScope.launch { loadFresh() }
-            if (current.mixes.items.isEmpty()) viewModelScope.launch { loadMixes(forceRefresh = false) }
-            if (current.charts.items.isEmpty()) viewModelScope.launch { loadCharts(forceRefresh = false) }
-            if (current.sourceShelves.isEmpty()) viewModelScope.launch { loadShelves() }
+            HomeLoad.entries.forEach { load -> loads.launchIfStillNeeded(load, { isMissing(load) }) { run(load) } }
         }
 
         private suspend fun resolveShortcuts(

@@ -27,6 +27,7 @@ import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.glass.OverlayScope
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubblyIndication
 import com.lumen.music.core.ui.overlay.OverlayController
 import com.lumen.music.domain.model.LibraryItem
@@ -129,7 +130,7 @@ fun OverlayController.showSortSheet(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(SORT_ROW)
+                    .height(SORT_ROW.withText())
                     .selectable(
                         selected = selected,
                         interactionSource = null,

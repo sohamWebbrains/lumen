@@ -31,6 +31,7 @@ import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 
 @Composable
 fun ConnectivityBanner(
@@ -49,7 +50,7 @@ fun ConnectivityBanner(
             modifier =
                 Modifier
                     .padding(top = BANNER_TOP)
-                    .height(BANNER_HEIGHT)
+                    .height(BANNER_HEIGHT.withText())
                     .semantics { liveRegion = LiveRegionMode.Polite }
                     .testTag(OfflineTags.BANNER),
             shape = LumenTheme.shapes.pill,

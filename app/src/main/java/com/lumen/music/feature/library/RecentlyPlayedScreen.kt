@@ -52,6 +52,7 @@ import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubblyIndication
 import com.lumen.music.core.motion.LumenHaptic
 import com.lumen.music.core.motion.rememberHaptics
@@ -122,7 +123,7 @@ fun RecentlyPlayedContent(
     ) {
         item(key = "top") {
             Column(Modifier.statusBarsPadding().padding(horizontal = SIDE)) {
-                Row(Modifier.height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.height(BAR_HEIGHT.withText()), verticalAlignment = Alignment.CenterVertically) {
                     GlassIconButton(
                         icon = LumenIcons.ChevronLeft,
                         contentDescription = stringResource(R.string.cd_back),
@@ -227,7 +228,7 @@ private fun HistoryRow(
             Modifier
                 .padding(horizontal = SIDE, vertical = ROW_GAP / 2)
                 .fillMaxWidth()
-                .height(ROW_HEIGHT)
+                .height(ROW_HEIGHT.withText())
                 .combinedClickable(
                     interactionSource = null,
                     indication = BubblyIndication.Subtle,

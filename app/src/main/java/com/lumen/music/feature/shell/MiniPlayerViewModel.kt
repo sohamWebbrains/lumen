@@ -16,6 +16,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
@@ -49,7 +51,17 @@ class MiniPlayerViewModel
             sourceGuard.consumed()
         }
 
-        val state: StateFlow<PlayerUiState> = controller.state
+        val state: StateFlow<PlayerUiState> =
+            controller.state
+                .map { it.withoutPosition() }
+                .distinctUntilChanged()
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), controller.state.value.withoutPosition())
+
+        val position: StateFlow<Long> =
+            controller.state
+                .map { it.positionMs }
+                .distinctUntilChanged()
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), controller.state.value.positionMs)
 
         val events: SharedFlow<PlaybackEvent> = controller.events
 

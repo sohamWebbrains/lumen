@@ -73,6 +73,7 @@ import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.BubbleInState
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.staggeredBubbleIn
 import com.lumen.music.core.ui.overlay.LocalOverlayController
@@ -133,10 +134,11 @@ private fun ArtistColumn(
     onToggleFollow: () -> Unit,
 ) {
     val colors = LumenTheme.colors
+    val handoff = rememberArtworkHandoff(artist.avatarUrl)
     Column(
         Modifier
             .width(width)
-            .bubblyClickable(onClick = onOpen, depth = BubbleDepth.Subtle, role = Role.Button)
+            .bubblyClickable(onClick = handoff.opening(onOpen), depth = BubbleDepth.Subtle, role = Role.Button)
             .testTag(GenreTags.ARTIST),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -144,6 +146,7 @@ private fun ArtistColumn(
             CircleAvatar(
                 model = artist.avatarUrl,
                 contentDescription = null,
+                modifier = handoff.modifier,
                 size = ARTIST_AVATAR,
                 placeholder = rememberArtworkPlaceholder(artist.key, null),
             )

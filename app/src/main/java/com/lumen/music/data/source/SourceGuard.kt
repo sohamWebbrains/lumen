@@ -2,6 +2,7 @@ package com.lumen.music.data.source
 
 import com.lumen.music.domain.model.SourceId
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -38,6 +39,7 @@ class SourceGuard(
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun consumed() {
         mutableNotices.resetReplayCache()
     }

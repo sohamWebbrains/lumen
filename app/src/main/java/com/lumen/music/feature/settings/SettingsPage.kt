@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -38,6 +39,7 @@ import com.lumen.music.core.designsystem.glass.GlassSwitch
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.feature.shell.LocalBottomChromePadding
@@ -80,7 +82,7 @@ fun SettingsHeader(
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Column(modifier.fillMaxWidth()) {
-        Row(Modifier.height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(BAR_HEIGHT.withText()), verticalAlignment = Alignment.CenterVertically) {
             GlassIconButton(
                 icon = LumenIcons.ChevronLeft,
                 contentDescription = stringResource(R.string.cd_back),
@@ -140,7 +142,7 @@ fun SettingsLink(
     Row(
         modifier
             .fillMaxWidth()
-            .height(ROW_HEIGHT)
+            .heightIn(min = ROW_HEIGHT.withText())
             .bubblyClickable(onClick = onClick, depth = BubbleDepth.Subtle)
             .padding(horizontal = ROW_SIDE),
         verticalAlignment = Alignment.CenterVertically,
@@ -165,14 +167,14 @@ fun SettingsToggle(
     tag: String,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().heightIn(min = TOGGLE_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
         Text(
             label,
             style = LumenTheme.typography.body,
             color = LumenTheme.colors.textPrimary,
             modifier = Modifier.weight(1f),
         )
-        GlassSwitch(checked, onCheckedChange, Modifier.testTag(tag))
+        GlassSwitch(checked, onCheckedChange, Modifier.testTag(tag), label = label)
     }
 }
 
@@ -190,6 +192,7 @@ private val SECTION_TOP = 26.dp
 private val SECTION_BOTTOM = 10.dp
 private val GROUP_PADDING = 4.dp
 private val ROW_HEIGHT = 48.dp
+private val TOGGLE_HEIGHT = 48.dp
 private val ROW_SIDE = 14.dp
 private val ROW_ICON = 20.dp
 private val ROW_ICON_GAP = 12.dp

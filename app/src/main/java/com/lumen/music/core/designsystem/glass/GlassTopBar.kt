@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 
 @Composable
 fun GlassTopBar(
@@ -56,7 +57,7 @@ fun GlassTopBar(
             modifier =
                 Modifier
                     .statusBarsPadding()
-                    .height(BAR_HEIGHT)
+                    .height(BAR_HEIGHT.withText())
                     .padding(horizontal = BAR_PADDING),
             verticalAlignment = Alignment.CenterVertically,
         ) {

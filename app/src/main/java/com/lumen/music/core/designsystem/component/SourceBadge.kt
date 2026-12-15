@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumen.music.core.designsystem.theme.GlassTone
+import com.lumen.music.core.designsystem.theme.LocalMinimumTint
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.domain.model.SourceId
 
 @Composable
@@ -33,9 +35,9 @@ fun SourceBadge(
     Box(
         modifier =
             modifier
-                .height(size)
+                .height(size.withText())
                 .widthIn(min = size)
-                .background(LumenTheme.glass.tintFor(GlassTone.Thin, colors), pill)
+                .background(LumenTheme.glass.tintFor(GlassTone.Thin, colors, LocalMinimumTint.current), pill)
                 .border(1.dp, colors.glassBorder, pill)
                 .padding(horizontal = BADGE_PADDING)
                 .semantics { contentDescription = source.displayName },

@@ -2,7 +2,6 @@
 
 package com.lumen.music.core.designsystem.component
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -217,7 +216,7 @@ fun MixArtwork(
     shape: Shape = LumenTheme.shapes.md,
 ) {
     Box(modifier.clip(shape)) {
-        Canvas(Modifier.matchParentSize()) { drawMixArt(spec) }
+        Box(Modifier.matchParentSize().mixArt(spec))
     }
 }
 

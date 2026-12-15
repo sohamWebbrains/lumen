@@ -52,6 +52,7 @@ fun GlassSheet(
     modifier: Modifier = Modifier,
     dismissRequested: Boolean = false,
     isTopmost: Boolean = true,
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.(OverlayScope) -> Unit,
 ) {
     val colors = LumenTheme.colors
@@ -155,9 +156,21 @@ fun GlassSheet(
                             .background(colors.textTertiary, LumenTheme.shapes.pill),
                     )
                 }
-                content(overlayScope)
+                SheetBody(scrollable) { content(overlayScope) }
             }
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.SheetBody(
+    scrollable: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (scrollable) {
+        Column(Modifier.weight(1f, fill = false).scrollWhenTooTall(), content = content)
+    } else {
+        content()
     }
 }
 

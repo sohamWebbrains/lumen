@@ -44,8 +44,9 @@ fun LikeButton(
             first[0] = false
             return@LaunchedEffect
         }
-        if (!liked || reduceMotion) return@LaunchedEffect
+        if (!liked) return@LaunchedEffect
         haptics.perform(LumenHaptic.Confirm)
+        if (reduceMotion) return@LaunchedEffect
         launch {
             heartScale.snapTo(0f)
             heartScale.animateTo(PEAK_SCALE, tween(PEAK_MILLIS))

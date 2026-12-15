@@ -1,7 +1,12 @@
+@file:UseSerializers(LocalDateSerializer::class)
+
 package com.lumen.music.domain.model
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.LocalDate
 
+@Serializable
 data class Artwork(
     val small: String?,
     val medium: String?,
@@ -21,26 +26,31 @@ data class Artwork(
     }
 }
 
+@Serializable
 data class ArtistRef(
     val key: String,
     val name: String,
 )
 
+@Serializable
 data class AlbumRef(
     val key: String,
     val title: String,
 )
 
+@Serializable
 data class License(
     val name: String,
     val url: String?,
 )
 
+@Serializable
 data class TrackCredits(
     val writtenBy: List<String> = emptyList(),
     val producedBy: List<String> = emptyList(),
 )
 
+@Serializable
 data class Track(
     val key: TrackKey,
     val source: SourceId,
@@ -57,6 +67,7 @@ data class Track(
     val credits: TrackCredits? = null,
 )
 
+@Serializable
 data class Artist(
     val key: String,
     val source: SourceId,
@@ -68,6 +79,7 @@ data class Artist(
     val shareUrl: String? = null,
 )
 
+@Serializable
 data class Album(
     val key: String,
     val source: SourceId,
@@ -80,6 +92,7 @@ data class Album(
     val shareUrl: String? = null,
 )
 
+@Serializable
 data class Playlist(
     val key: String,
     val source: SourceId,

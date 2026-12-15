@@ -15,6 +15,7 @@ class RateLimitInterceptorTest {
     private val interceptor =
         RateLimitInterceptor(
             permitsPerSecond = 5,
+            burst = 3,
             now = { now },
             sleeper = { ms ->
                 sleeps += ms
@@ -35,10 +36,10 @@ class RateLimitInterceptorTest {
             .use { it.code }
 
     @Test
-    fun given_burst_when_calling_then_spacesRequestsTwoHundredMsApart() {
-        repeat(4) { server.enqueue(MockResponse()) }
+    fun given_manyCalls_when_burstIsUsedUp_then_spacesRequestsTwoHundredMsApart() {
+        repeat(6) { server.enqueue(MockResponse()) }
 
-        repeat(4) { call() }
+        repeat(6) { call() }
 
         assertThat(sleeps).containsExactly(200L, 200L, 200L).inOrder()
     }

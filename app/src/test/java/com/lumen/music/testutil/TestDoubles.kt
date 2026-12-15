@@ -15,6 +15,7 @@ import com.lumen.music.domain.model.SourceId
 import com.lumen.music.domain.model.Track
 import com.lumen.music.domain.model.TrackKey
 import com.lumen.music.domain.text.TextNormalizer
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.IOException
@@ -114,6 +115,7 @@ class FakeMusicSource(
     var singles: List<Track> = emptyList(),
 ) : MusicSource {
     val calls = mutableListOf<String>()
+    var genreGate: CompletableDeferred<Unit>? = null
     val queries = mutableListOf<String>()
 
     private fun matches(
@@ -151,7 +153,11 @@ class FakeMusicSource(
     override suspend fun trendingByGenre(
         genre: Genre,
         page: Int,
-    ): List<Track> = guard("trendingByGenre:${genre.id}") { tracks.filter { it.genre == genre.title }.page(page) }
+    ): List<Track> {
+        val result = runCatching { guard("trendingByGenre:${genre.id}") { tracks.filter { it.genre == genre.title }.page(page) } }
+        genreGate?.await()
+        return result.getOrThrow()
+    }
 
     override suspend fun freshFinds(page: Int): List<Track> = guard("freshFinds:$page") { fresh.page(page) }
 

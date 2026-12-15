@@ -26,6 +26,8 @@ fun secret(
         ?: providers.environmentVariable(name).orNull
         ?: fallback
 
+val releaseStore = providers.gradleProperty("lumen.release.storeFile").orNull
+
 android {
     namespace = "com.lumen.music"
     compileSdk {
@@ -40,7 +42,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "com.lumen.music.HiltTestRunner"
         buildConfigField("String", "JAMENDO_CLIENT_ID", "\"${secret("JAMENDO_CLIENT_ID")}\"")
         buildConfigField("String", "AUDIUS_APP_NAME", "\"${secret("AUDIUS_APP_NAME", "Lumen")}\"")
@@ -48,6 +50,17 @@ android {
         buildConfigField("String", "SPOTIFY_CLIENT_SECRET", "\"${secret("SPOTIFY_CLIENT_SECRET")}\"")
         buildConfigField("String", "LASTFM_API_KEY", "\"${secret("LASTFM_API_KEY")}\"")
         buildConfigField("String", "LASTFM_SHARED_SECRET", "\"${secret("LASTFM_SHARED_SECRET")}\"")
+    }
+
+    signingConfigs {
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = providers.gradleProperty("lumen.release.storePassword").get()
+                keyAlias = providers.gradleProperty("lumen.release.keyAlias").get()
+                keyPassword = storePassword
+            }
+        }
     }
 
     buildTypes {
@@ -63,7 +76,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             buildConfigField("boolean", "FIXTURE_MODE_AVAILABLE", "false")
             buildConfigField("boolean", "HTTP_BODY_LOGGING", "false")
         }
@@ -99,6 +112,17 @@ android {
 
 kotlin {
     jvmToolchain(17)
+    compilerOptions {
+        optIn.add("kotlinx.coroutines.ExperimentalCoroutinesApi")
+    }
+}
+
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+    if (providers.gradleProperty("lumen.composeReports").isPresent) {
+        reportsDestination = layout.buildDirectory.dir("compose-reports")
+        metricsDestination = layout.buildDirectory.dir("compose-reports")
+    }
 }
 
 room {

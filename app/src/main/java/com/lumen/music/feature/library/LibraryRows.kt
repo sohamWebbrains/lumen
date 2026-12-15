@@ -63,11 +63,13 @@ import com.lumen.music.core.designsystem.glass.GlassTextField
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.BubbleInState
 import com.lumen.music.core.motion.BubblyIndication
 import com.lumen.music.core.motion.LumenHaptic
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.core.motion.rememberBubbleInState
 import com.lumen.music.core.motion.rememberHaptics
 import com.lumen.music.core.motion.staggeredBubbleIn
@@ -102,12 +104,13 @@ internal fun LibraryRow(
     item: LibraryItem,
     actions: LibraryActions,
 ) {
+    val handoff = rememberArtworkHandoff(item.artwork)
     LibraryRowFrame(
         title = item.title,
         subtitle = subtitleOf(item),
-        onClick = { actions.onOpen(item) },
+        onClick = handoff.opening { actions.onOpen(item) },
         onLongClick = { actions.onOptions(item) },
-        art = { ItemArt(item, Modifier.size(ROW_ART)) },
+        art = { ItemArt(item, handoff.modifier.size(ROW_ART)) },
         pinned = item.pinned,
         modifier = Modifier.testTag(LibraryTags.ITEM),
     )
@@ -131,7 +134,7 @@ private fun LibraryRowFrame(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(ROW_HEIGHT)
+                .height(ROW_HEIGHT.withText())
                 .combinedClickable(
                     interactionSource = null,
                     indication = BubblyIndication.Subtle,
@@ -216,13 +219,14 @@ internal fun LibraryCard(
     item: LibraryItem,
     actions: LibraryActions,
 ) {
+    val handoff = rememberArtworkHandoff(item.artwork)
     LibraryCardFrame(
         title = item.title,
         subtitle = subtitleOf(item),
-        onClick = { actions.onOpen(item) },
+        onClick = handoff.opening { actions.onOpen(item) },
         onLongClick = { actions.onOptions(item) },
         modifier = Modifier.testTag(LibraryTags.ITEM),
-    ) { ItemArt(item, Modifier.fillMaxWidth().aspectRatio(1f), large = true) }
+    ) { ItemArt(item, handoff.modifier.fillMaxWidth().aspectRatio(1f), large = true) }
 }
 
 @OptIn(ExperimentalFoundationApi::class)

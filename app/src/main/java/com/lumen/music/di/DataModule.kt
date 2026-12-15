@@ -13,7 +13,9 @@ import com.lumen.music.data.releases.NewReleasesChecker
 import com.lumen.music.data.repository.ArtistAvatars
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.ChartsRepository
+import com.lumen.music.data.repository.FileHomeSnapshotStore
 import com.lumen.music.data.repository.HistoryRepository
+import com.lumen.music.data.repository.HomeSnapshotStore
 import com.lumen.music.data.repository.LibraryItemsRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.LyricsRepository
@@ -49,6 +51,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import java.io.File
 import java.time.Clock
 import java.util.Optional
 import javax.inject.Singleton
@@ -92,6 +95,13 @@ object DataModule {
         preferences: UserPreferencesRepository,
         @ApplicationScope scope: CoroutineScope,
     ): SourcePreferences = SourcePreferences(preferences, scope, runBlocking { preferences.current() })
+
+    @Provides
+    @Singleton
+    fun provideHomeSnapshots(
+        @ApplicationContext context: Context,
+        clock: Clock,
+    ): HomeSnapshotStore = FileHomeSnapshotStore(File(context.cacheDir, FileHomeSnapshotStore.FILE_NAME), clock)
 
     @Provides
     @Singleton

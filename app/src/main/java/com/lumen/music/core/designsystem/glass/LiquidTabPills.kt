@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubblyIndication
 import com.lumen.music.core.motion.rememberLiquidEdges
 
@@ -124,7 +125,7 @@ private fun PillRow(
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(TAB_GAP), verticalAlignment = Alignment.CenterVertically) {
         options.forEachIndexed { index, label ->
-            Box(itemModifier(index).height(height), contentAlignment = Alignment.Center) {
+            Box(itemModifier(index).height(height.withText()), contentAlignment = Alignment.Center) {
                 item(index, label)
             }
         }

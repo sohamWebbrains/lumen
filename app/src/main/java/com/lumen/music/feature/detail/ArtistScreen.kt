@@ -29,7 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.component.CircleAvatar
@@ -44,6 +44,8 @@ import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.core.motion.rememberArtworkHandoff
+import com.lumen.music.core.motion.rememberHeroHandoff
 import com.lumen.music.domain.model.Artist
 import com.lumen.music.domain.model.Track
 import com.lumen.music.feature.player.LocalPlayerSheets
@@ -81,9 +83,14 @@ fun ArtistContent(
     modifier: Modifier = Modifier,
 ) {
     val detail = state.load.content
+    val hero = rememberHeroHandoff(loaded = detail != null)
     Box(modifier.fillMaxSize().testTag(DetailTags.ARTIST)) {
-        if (detail == null) {
-            DetailStatus(state.load, actions.onBack, actions.onRetry) { DetailShimmer(coverSize = 0.dp, rows = SHIMMER_ROWS) }
+        if (detail == null || hero.holding) {
+            val arriving = hero.arriving.takeIf { detail != null || state.load is DetailLoad.Loading }
+            if (arriving != null) ArtistHeroPreview(arriving.preview, placeholder, hero.modifier)
+            DetailStatus(if (detail == null) state.load else DetailLoad.Loading, actions.onBack, actions.onRetry) {
+                DetailShimmer(coverSize = 0.dp, rows = SHIMMER_ROWS, topGap = if (arriving != null) HERO_HEIGHT else 0.dp)
+            }
             return@Box
         }
         val artist = detail.artist
@@ -111,6 +118,7 @@ fun ArtistContent(
                     overscroll = overscroll as? ElasticOverscrollEffect,
                     onToggleFollow = actions.onToggleFollow,
                     onPlay = actions.onPlay,
+                    artModifier = hero.modifier,
                 )
             }
             if (detail.popular.isNotEmpty()) {
@@ -178,7 +186,16 @@ private fun Discography(
         val cardWidth = (maxWidth - SIDE * 2 - CARD_GAP * (CARD_COLUMNS - 1)) / CARD_COLUMNS
         LazyRow(contentPadding = PaddingValues(horizontal = SIDE), horizontalArrangement = Arrangement.spacedBy(CARD_GAP)) {
             items(cards, key = { it.key }) { card ->
-                CollectionCard(card.title, card.artwork, card.key, cardWidth, CARD_HEIGHT, card.onClick, titleSize = CARD_TITLE)
+                CollectionCard(
+                    title = card.title,
+                    artwork = card.artwork,
+                    seed = card.key,
+                    width = cardWidth,
+                    height = CARD_HEIGHT,
+                    onClick = card.onClick,
+                    titleSize = CARD_TITLE,
+                    opensPage = tab == DiscographyTab.Albums,
+                )
             }
         }
     }
@@ -205,16 +222,18 @@ private fun FansAlsoLike(
         val columnWidth = (maxWidth - SIDE * 2) / RELATED_COLUMNS
         LazyRow(contentPadding = PaddingValues(horizontal = SIDE)) {
             items(related, key = { it.key }) { artist ->
+                val handoff = rememberArtworkHandoff(artist.avatar.thumbnail)
                 Column(
                     Modifier
                         .width(columnWidth)
-                        .bubblyClickable(onClick = { onOpen(artist) }, depth = BubbleDepth.Regular)
+                        .bubblyClickable(onClick = handoff.opening { onOpen(artist) }, depth = BubbleDepth.Regular)
                         .testTag(DetailTags.RELATED),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     CircleAvatar(
                         model = artist.avatar.thumbnail,
                         contentDescription = null,
+                        modifier = handoff.modifier,
                         size = RELATED_AVATAR,
                         placeholder = rememberArtworkPlaceholder(artist.key, null),
                     )
@@ -270,7 +289,7 @@ private val SECTION_TOP = 16.dp
 private val HEADER_BOTTOM = 4.dp
 private val RELATED_HEADER_BOTTOM = 8.dp
 private val PILLS_WIDTH = 144.dp
-private val PILLS_HEIGHT = 26.dp
+private val PILLS_HEIGHT = 34.dp
 private val CARD_GAP = 7.dp
 private val CARD_HEIGHT = 64.dp
 private val RELATED_AVATAR = 41.dp

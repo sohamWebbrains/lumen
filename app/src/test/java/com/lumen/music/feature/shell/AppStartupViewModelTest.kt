@@ -10,7 +10,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -34,10 +33,10 @@ class AppStartupViewModelTest {
             val viewModel = viewModel(null, StartupTask { ran++ }, StartupTask { ran++ })
 
             assertThat(viewModel.state.value).isEqualTo(StartupState.Loading)
-            advanceUntilIdle()
+            runCurrent()
 
             assertThat(ran).isEqualTo(2)
-            assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(StartDestination.Onboarding, timedOut = false))
+            assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(StartDestination.Onboarding))
         }
 
     @Test
@@ -47,21 +46,17 @@ class AppStartupViewModelTest {
 
             advanceUntilIdle()
 
-            assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(StartDestination.Home, timedOut = false))
+            assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(StartDestination.Home))
         }
 
     @Test
-    fun given_slowTask_when_budgetElapses_then_continuesAnyway() =
+    fun given_slowTask_when_started_then_homeOpensWithoutWaiting() =
         runTest(mainRule.dispatcher) {
             val viewModel = viewModel(UserPreferences(onboardingDone = true), StartupTask { awaitCancellation() })
 
-            advanceTimeBy(AppStartupViewModel.STARTUP_BUDGET_MS - 1)
             runCurrent()
-            assertThat(viewModel.state.value).isEqualTo(StartupState.Loading)
 
-            advanceTimeBy(2)
-            runCurrent()
-            assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(StartDestination.Home, timedOut = true))
+            assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(StartDestination.Home))
         }
 
     @Test
@@ -71,7 +66,7 @@ class AppStartupViewModelTest {
 
             advanceUntilIdle()
 
-            assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(StartDestination.Onboarding, timedOut = false))
+            assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(StartDestination.Onboarding))
         }
 
     @Test

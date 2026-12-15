@@ -21,9 +21,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -31,15 +34,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.lumen.music.R
+import com.lumen.music.core.designsystem.backdrop.LocalSharedBackdrop
 import com.lumen.music.core.designsystem.backdrop.LumenBackdrop
 import com.lumen.music.core.designsystem.backdrop.rememberArtworkPalette
+import com.lumen.music.core.designsystem.backdrop.rememberSharedBackdrop
 import com.lumen.music.core.designsystem.component.LocalOpenDownloads
+import com.lumen.music.core.designsystem.glass.GlassLayer
+import com.lumen.music.core.designsystem.glass.GlassLayers
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LocalHazeState
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.motion.ArtworkHandoffLayout
 import com.lumen.music.core.ui.overlay.OverlayController
 import com.lumen.music.core.ui.overlay.OverlayHost
 import com.lumen.music.data.account.AccountEvent
+import com.lumen.music.feature.player.LocalPlaybackClock
 import com.lumen.music.feature.player.LocalPlayerSheets
 import com.lumen.music.feature.player.NowPlayingExtras
 import com.lumen.music.feature.player.NowPlayingViewModel
@@ -71,6 +80,8 @@ fun LumenApp(
     val startup by startupViewModel.state.collectAsStateWithLifecycle()
     val preferences by startupViewModel.preferences.collectAsStateWithLifecycle()
     val player by playerViewModel.state.collectAsStateWithLifecycle()
+    val position = playerViewModel.position.collectAsStateWithLifecycle()
+    val clock = remember(position) { { position.value } }
     val extras by nowPlayingViewModel.extras.collectAsStateWithLifecycle()
     val offline by playerViewModel.offline.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -125,26 +136,29 @@ fun LumenApp(
             playerExpanded = false
             navController.navigate(WhatsNewRoute) { launchSingleTop = true }
         }
-        LumenShell(
-            chromeMode = if (ready != null) destination.chromeMode() else ChromeMode.None,
-            player = player,
-            actions = actions,
-            selectedTab = destination.topLevelDestination(),
-            onTabSelected = navController::navigateToTab,
-            playerExpanded = playerExpanded,
-            onPlayerExpandedChange = { playerExpanded = it },
-            showSplash = ready == null || !bloomDone,
-            onSplashBloomFinished = { bloomDone = true },
-            overlayController = overlayController,
-            extras = extras,
-            sheets = sheets,
-            offline = offline,
-            onOpenDownloads = {
-                playerExpanded = false
-                navController.navigate(DownloadsRoute) { launchSingleTop = true }
-            },
-        ) {
-            if (ready != null) LumenNavHost(navController, ready.destination)
+        CompositionLocalProvider(LocalPlaybackClock provides clock) {
+            LumenShell(
+                modifier = Modifier.semantics { testTagsAsResourceId = true },
+                chromeMode = if (ready != null) destination.chromeMode() else ChromeMode.None,
+                player = player,
+                actions = actions,
+                selectedTab = destination.topLevelDestination(),
+                onTabSelected = navController::navigateToTab,
+                playerExpanded = playerExpanded,
+                onPlayerExpandedChange = { playerExpanded = it },
+                showSplash = ready == null || !bloomDone,
+                onSplashBloomFinished = { bloomDone = true },
+                overlayController = overlayController,
+                extras = extras,
+                sheets = sheets,
+                offline = offline,
+                onOpenDownloads = {
+                    playerExpanded = false
+                    navController.navigate(DownloadsRoute) { launchSingleTop = true }
+                },
+            ) {
+                if (ready != null) ArtworkHandoffLayout { LumenNavHost(navController, ready.destination) }
+            }
         }
     }
 }
@@ -176,26 +190,31 @@ fun LumenShell(
     OverlayHost(modifier.testTag(LumenRootTags.ROOT), controller = overlayController) {
         CompositionLocalProvider(LocalPlayerSheets provides playerSheets, LocalOpenDownloads provides onOpenDownloads) {
             Box(Modifier.fillMaxSize()) {
-                LumenBackdrop()
+                var covered by remember { mutableStateOf(false) }
+                val sharedBackdrop = rememberSharedBackdrop()
+                LumenBackdrop(animated = !covered && !overlayController.hasOverlay, shared = sharedBackdrop)
                 val hazeState = LocalHazeState.current
                 val source = if (hazeState != null) Modifier.hazeSource(hazeState, zIndex = CONTENT_Z) else Modifier
-                CompositionLocalProvider(LocalBottomChromePadding provides bottomPadding) {
+                CompositionLocalProvider(LocalBottomChromePadding provides bottomPadding, LocalSharedBackdrop provides sharedBackdrop) {
                     Box(
                         Modifier
                             .fillMaxSize()
                             .then(source)
                             .padding(top = bannerInset.coerceAtLeast(0.dp))
+                            .drawWithContent { if (!covered) drawContent() }
                             .testTag(LumenRootTags.CONTENT),
                     ) { content() }
                 }
-                ConnectivityBanner(bannerVisible, Modifier.align(Alignment.TopCenter))
-                BottomChrome(
-                    mode = chromeMode,
-                    player = player,
-                    selectedTab = selectedTab,
-                    onTabSelected = onTabSelected,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
+                GlassLayer(GlassLayers.CHROME) {
+                    ConnectivityBanner(bannerVisible, Modifier.align(Alignment.TopCenter))
+                    BottomChrome(
+                        mode = chromeMode,
+                        player = player,
+                        selectedTab = selectedTab,
+                        onTabSelected = onTabSelected,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
                 ExpandablePlayer(
                     visible = chromeMode != ChromeMode.None,
                     expanded = playerExpanded && chromeMode != ChromeMode.None,
@@ -205,6 +224,7 @@ fun LumenShell(
                     actions = actions,
                     extras = extras,
                     initialPage = initialPlayerPage,
+                    onCoveringChange = { covered = it },
                 )
                 AnimatedVisibility(
                     visible = showSplash,
@@ -309,5 +329,5 @@ private fun AccountEventToasts(
 }
 
 private const val CONTENT_Z = 1f
-private const val SPLASH_EXIT_MILLIS = 380
+private const val SPLASH_EXIT_MILLIS = 220
 private const val SPLASH_EXIT_SCALE = 1.04f

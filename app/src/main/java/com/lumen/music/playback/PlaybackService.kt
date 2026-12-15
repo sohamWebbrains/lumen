@@ -21,6 +21,7 @@ import com.lumen.music.MainActivity
 import com.lumen.music.data.account.lastfm.ScrobbleTracker
 import com.lumen.music.data.local.prefs.UserPreferences
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
+import com.lumen.music.data.network.ConnectivityObserver
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.HistoryRepository
 import com.lumen.music.data.repository.LibraryRepository
@@ -85,11 +86,16 @@ class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var similarMusic: SimilarMusic
 
+    @Inject lateinit var connectivity: ConnectivityObserver
+
+    @Inject lateinit var downloads: DownloadCache
+
     @Inject @ApplicationScope
     lateinit var appScope: CoroutineScope
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val currentKey = MutableStateFlow<String?>(null)
+    private val checkpoint = QueueCheckpoint(scope) { saveQueue() }
     private var session: MediaLibrarySession? = null
     private lateinit var player: ExoPlayer
     private lateinit var tracker: PlaybackHistoryTracker
@@ -113,6 +119,7 @@ class PlaybackService : MediaLibraryService() {
                 events = events,
                 scope = scope,
                 replace = { key -> smartReplace.replace(key) != null },
+                offlineQueue = OfflineQueue(connectivity.isOnline, downloads::isComplete),
             ),
         )
         player.addListener(sessionListener)
@@ -180,6 +187,7 @@ class PlaybackService : MediaLibraryService() {
                 scrobbler.onPlayingChanged(isPlaying)
                 if (!isPlaying) scope.launch { scrobbler.checkpoint() }
                 tracker.onPlayingChanged(isPlaying)
+                checkpoint.onPlayingChanged(isPlaying)
                 if (!isPlaying) saveQueue()
             }
 

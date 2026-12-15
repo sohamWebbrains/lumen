@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.network.reloadAfterReconnect
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.catching
@@ -20,8 +21,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -49,10 +49,7 @@ class ArtistViewModel
                 }
             }
             viewModelScope.launch {
-                connectivity.isOnline
-                    .drop(1)
-                    .filter { it && mutableState.value.load is DetailLoad.Failed }
-                    .collect { load() }
+                connectivity.reloadAfterReconnect(state.map { it.load is DetailLoad.Failed }, ::load)
             }
         }
 

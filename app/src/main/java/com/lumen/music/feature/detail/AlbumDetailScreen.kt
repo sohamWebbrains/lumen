@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.component.EyebrowText
@@ -34,6 +34,7 @@ import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.motion.ElasticOverscrollEffect
+import com.lumen.music.core.motion.rememberHeroHandoff
 import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.domain.model.Album
 import com.lumen.music.domain.model.Track
@@ -136,9 +137,17 @@ fun AlbumDetailContent(
     modifier: Modifier = Modifier,
 ) {
     val detail = state.load.content
+    val hero = rememberHeroHandoff(loaded = detail != null)
     Box(modifier.fillMaxSize().testTag(DetailTags.ALBUM)) {
-        if (detail == null) {
-            DetailStatus(state.load, actions.onBack, actions.onRetry) { DetailShimmer(coverSize = COVER, rows = SHIMMER_ROWS) }
+        if (detail == null || hero.holding) {
+            DetailStatus(if (detail == null) state.load else DetailLoad.Loading, actions.onBack, actions.onRetry) {
+                DetailShimmer(
+                    coverSize = COVER,
+                    rows = SHIMMER_ROWS,
+                    arriving = hero.takeIf { it.arriving != null },
+                    placeholder = placeholder,
+                )
+            }
             return@Box
         }
         val album = detail.album
@@ -155,7 +164,16 @@ fun AlbumDetailContent(
             palette = rememberDetailPalette(album.artwork.best, placeholder.palette),
             overscroll = overscroll,
         ) {
-            item(key = "cover") { CoverHero(album.artwork.best, placeholder, COVER, listState, overscroll as? ElasticOverscrollEffect) }
+            item(key = "cover") {
+                CoverHero(
+                    album.artwork.best,
+                    placeholder,
+                    COVER,
+                    listState,
+                    overscroll as? ElasticOverscrollEffect,
+                    coverModifier = hero.modifier,
+                )
+            }
             item(key = "title") { DetailTitle(album.title, titleState, Modifier.padding(horizontal = SIDE).padding(top = TITLE_TOP)) }
             item(key = "meta") {
                 MetaLine(

@@ -159,7 +159,7 @@ class PlayerSheets(
         showArtist: Boolean = true,
         fromPlayer: Boolean = false,
     ) {
-        overlays.showSheet { scope ->
+        overlays.showSheet(scrollable = false) { scope ->
             val icons = rememberToastIcons()
             val likedFlow = remember(track.key) { actions.isLiked(track) }
             val liked by likedFlow.collectAsState(initial = false)
@@ -241,7 +241,7 @@ class PlayerSheets(
     }
 
     fun addToPlaylist(track: Track) {
-        overlays.showSheet { sheet ->
+        overlays.showSheet(scrollable = false) { sheet ->
             val icons = rememberToastIcons()
             val resources = LocalResources.current
             val all by playlists.playlists.collectAsState(initial = null)

@@ -20,11 +20,16 @@ class BubbleInState(
     val animate: Boolean = true,
 ) {
     private val revealed = mutableSetOf<Any>()
+    private val openedAt = System.nanoTime()
 
-    internal fun claim(key: Any): Boolean = revealed.add(key)
+    internal fun claim(key: Any): Boolean = revealed.add(key) && System.nanoTime() - openedAt < ENTRANCE_NANOS
 
     fun reset() {
         revealed.clear()
+    }
+
+    private companion object {
+        const val ENTRANCE_NANOS = 700_000_000L
     }
 }
 

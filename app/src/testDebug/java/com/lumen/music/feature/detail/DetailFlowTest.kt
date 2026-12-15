@@ -111,6 +111,23 @@ class DetailFlowTest {
     }
 
     @Test
+    fun given_artistPageOpen_when_activityRecreated_then_samePageIsRestored() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            openSearchTab()
+            composeRule.onNodeWithTag(SearchTags.GENRE_TILE + "lofi").performClick()
+            composeRule.waitUntilAtLeastOneExists(hasTestTag(GenreTags.ARTIST), TIMEOUT_MS)
+            composeRule.onAllNodesWithTag(GenreTags.ARTIST).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+            composeRule.waitUntilExactlyOneExists(hasTestTag(DetailTags.FOLLOW), TIMEOUT_MS)
+
+            scenario.recreate()
+
+            composeRule.waitUntilExactlyOneExists(hasTestTag(DetailTags.FOLLOW), TIMEOUT_MS)
+            composeRule.onNodeWithTag(DetailTags.BACK).performClick()
+            composeRule.waitUntilAtLeastOneExists(hasTestTag(GenreTags.ARTIST), TIMEOUT_MS)
+        }
+    }
+
+    @Test
     fun given_albumSearch_when_albumOpened_then_tracksAndCreditsShow() {
         ActivityScenario.launch(MainActivity::class.java).use {
             openSearchTab()

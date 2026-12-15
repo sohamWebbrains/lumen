@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +47,6 @@ import com.lumen.music.core.designsystem.component.EmptyState
 import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.glass.PlayBubble
-import com.lumen.music.core.designsystem.glass.SeekBar
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
@@ -91,7 +91,8 @@ fun LyricsPage(
                     LyricsBody(
                         track,
                         lyrics.lyrics,
-                        state.positionMs + lyrics.offsetMs,
+                        lyrics.offsetMs,
+                        rememberPlaybackClock(state),
                     ) { time -> actions.onSeek((time - lyrics.offsetMs).coerceAtLeast(0L)) }
                 }
 
@@ -140,11 +141,14 @@ private fun LyricsMessage(
 private fun LyricsBody(
     track: Track,
     lyrics: Lyrics,
-    positionMs: Long,
+    offsetMs: Long,
+    clock: () -> Long,
     onSeek: (Long) -> Unit,
 ) {
     val listState = rememberLazyListState()
-    val current = if (lyrics.synced) LyricsTimeline.currentIndex(lyrics.lines, positionMs) else -1
+    val current by remember(lyrics, offsetMs, clock) {
+        derivedStateOf { if (lyrics.synced) LyricsTimeline.currentIndex(lyrics.lines, clock() + offsetMs) else -1 }
+    }
     AutoScroll(listState, current, enabled = lyrics.synced)
     val colors = LumenTheme.colors
     LazyColumn(
@@ -334,7 +338,7 @@ private fun LyricsControls(
                 PlayBubble(isPlaying = state.isPlaying, onClick = actions.onTogglePlay, size = CONTROLS_PLAY)
             }
             Spacer(Modifier.height(CONTROLS_SEEK_TOP))
-            SeekBar(positionMs = state.positionMs, durationMs = state.durationMs, onSeek = actions.onSeek)
+            PlaybackSeekBar(state, actions.onSeek)
         }
     }
 }

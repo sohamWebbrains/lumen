@@ -5,13 +5,15 @@ import okhttp3.Response
 
 class RateLimitInterceptor(
     permitsPerSecond: Int = DEFAULT_PERMITS,
+    burst: Int = permitsPerSecond,
     private val maxBackoffMs: Long = MAX_BACKOFF_MS,
     private val now: () -> Long = System::currentTimeMillis,
     private val sleeper: (Long) -> Unit = { Thread.sleep(it) },
 ) : Interceptor {
     private val intervalMs = MS_PER_SECOND / permitsPerSecond.coerceAtLeast(1)
     private val lock = Any()
-    private var nextSlot = 0L
+    private val burstMs = intervalMs * (burst.coerceAtLeast(1) - 1)
+    private var nextSlot = Long.MIN_VALUE
 
     override fun intercept(chain: Interceptor.Chain): Response {
         waitForSlot()
@@ -29,9 +31,9 @@ class RateLimitInterceptor(
         val wait =
             synchronized(lock) {
                 val current = now()
-                val slot = maxOf(current, nextSlot)
+                val slot = maxOf(current - burstMs, nextSlot)
                 nextSlot = slot + intervalMs
-                slot - current
+                (slot - current).coerceAtLeast(0L)
             }
         if (wait > 0) sleeper(wait)
     }

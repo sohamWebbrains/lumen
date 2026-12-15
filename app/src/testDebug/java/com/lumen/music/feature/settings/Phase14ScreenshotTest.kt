@@ -12,7 +12,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -22,7 +22,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
-import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.designsystem.theme.ThemeMode
 import com.lumen.music.core.ui.overlay.OverlayController
 import com.lumen.music.data.source.fixture.FixtureCatalog
@@ -42,6 +41,7 @@ import com.lumen.music.feature.shell.PlayerActions
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotLumenTheme
 import com.lumen.music.testutil.ScreenshotTheme
 import com.lumen.music.testutil.captureThemes
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +79,7 @@ class Phase14ScreenshotTest {
         chrome: ChromeMode = ChromeMode.None,
         content: @Composable () -> Unit,
     ) {
-        LumenTheme(themeMode = ScreenshotTheme.mode) {
+        ScreenshotLumenTheme(themeMode = ScreenshotTheme.mode) {
             LumenShell(
                 chromeMode = chrome,
                 player = playing,
@@ -264,7 +264,7 @@ class Phase14ScreenshotTest {
     @Test
     fun given_about_when_opened_then_matchesScreenshot() {
         val projects = licenses()
-        composeRule.setContent { Shell { AboutContent(projects, AppVersion("0.1.0", 1), {}, {}) } }
+        composeRule.setContent { Shell { AboutContent(projects, AppVersion("1.0.0", 1), {}, {}) } }
         capture("34-about")
 
         composeRule.onNodeWithTag(AboutTags.SCREEN).performScrollToNode(hasTestTag(AboutTags.MADE))
@@ -275,8 +275,8 @@ class Phase14ScreenshotTest {
     @Test
     fun given_license_when_opened_then_matchesScreenshot() {
         val projects = licenses()
-        composeRule.setContent { Shell { AboutContent(projects, AppVersion("0.1.0", 1), {}, {}) } }
-        composeRule.runOnIdle { overlays.showSheet { LicenseContent(projects.first { it.name == "OkHttp" }) } }
+        composeRule.setContent { Shell { AboutContent(projects, AppVersion("1.0.0", 1), {}, {}) } }
+        composeRule.runOnIdle { overlays.showSheet(scrollable = false) { LicenseContent(projects.first { it.name == "OkHttp" }) } }
         capture("34-license")
     }
 

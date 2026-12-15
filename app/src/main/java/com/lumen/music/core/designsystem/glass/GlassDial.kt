@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -46,6 +47,7 @@ fun GlassDial(
     modifier: Modifier = Modifier,
     steps: Int = DEFAULT_STEPS,
     size: Dp = DIAL_SIZE,
+    label: String? = null,
 ) {
     val colors = LumenTheme.colors
     val motion = LumenTheme.motion
@@ -65,6 +67,7 @@ fun GlassDial(
             modifier
                 .size(size)
                 .semantics {
+                    if (label != null) contentDescription = label
                     progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f, steps - 1)
                     setProgress { target ->
                         currentOnChange(snapped(target.coerceIn(0f, 1f)))

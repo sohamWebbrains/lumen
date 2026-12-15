@@ -32,6 +32,7 @@ import com.lumen.music.testutil.inMemoryDatabase
 import com.lumen.music.testutil.testArtist
 import com.lumen.music.testutil.testPlaylist
 import com.lumen.music.testutil.testTrack
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -39,7 +40,9 @@ import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Rule
@@ -119,6 +122,53 @@ class GenreViewModelTest {
             player = PlayerController({ exoPlayer }, mainLooperScope, PlaybackEvents()),
             requests = requests,
         )
+
+    private fun TestScope.flap() {
+        repeat(3) {
+            connectivity.isOnline.value = false
+            runCurrent()
+            connectivity.isOnline.value = true
+            runCurrent()
+        }
+    }
+
+    private fun trackRequests(): Int = audius.calls.count { it == "trendingByGenre:lofi" }
+
+    @Test
+    fun given_loadRunning_when_connectionFlaps_then_noDuplicateRequests() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            listOf(audius, jamendo).forEach { it.genreGate = gate }
+            val viewModel = viewModel()
+            runCurrent()
+
+            flap()
+            gate.complete(Unit)
+            advanceUntilIdle()
+
+            assertThat(trackRequests()).isEqualTo(1)
+            assertThat(viewModel.state.value.tracks.items).isNotEmpty()
+        }
+
+    @Test
+    fun given_loadThatFailsAfterAFlap_when_backOnline_then_reloadsOnceWithoutATap() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            listOf(audius, jamendo).forEach {
+                it.genreGate = gate
+                it.failingCalls = setOf("trendingByGenre:")
+            }
+            val viewModel = viewModel()
+            runCurrent()
+
+            flap()
+            listOf(audius, jamendo).forEach { it.failingCalls = emptySet() }
+            gate.complete(Unit)
+            advanceUntilIdle()
+
+            assertThat(trackRequests()).isEqualTo(2)
+            assertThat(viewModel.state.value.tracks.items).isNotEmpty()
+        }
 
     @Test
     fun given_lofi_when_opened_then_sectionsLoadFromBothSources() =

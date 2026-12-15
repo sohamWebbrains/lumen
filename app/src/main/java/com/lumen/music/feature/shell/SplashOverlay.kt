@@ -231,7 +231,7 @@ private val SplashBubbles =
         SplashBubble(0.98f, 0.90f, 0.28f, 0.7f),
     )
 
-const val BLOOM_MILLIS = 900
+const val BLOOM_MILLIS = 450
 private val SplashTop = SplashColors.Top
 private val SplashBottom = SplashColors.Bottom
 private val MeshViolet = SplashColors.Mesh

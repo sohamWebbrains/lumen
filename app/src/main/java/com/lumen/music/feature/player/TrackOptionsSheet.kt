@@ -28,6 +28,7 @@ import com.lumen.music.core.designsystem.component.ArtworkImage
 import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.domain.model.Track
@@ -139,7 +140,7 @@ internal fun OptionRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(ROW_HEIGHT)
+            .height(ROW_HEIGHT.withText())
             .bubblyClickable(onClick = onClick, depth = BubbleDepth.Subtle)
             .padding(horizontal = ROW_INSET)
             .testTag(tag),

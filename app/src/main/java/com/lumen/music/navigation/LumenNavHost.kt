@@ -10,11 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.lumen.music.core.motion.HandoffScreen
 import com.lumen.music.domain.model.Mix
 import com.lumen.music.feature.about.AboutScreen
 import com.lumen.music.feature.detail.AlbumDetailScreen
@@ -59,19 +62,19 @@ fun LumenNavHost(
         popEnterTransition = { fadeIn(tween(ENTER_MILLIS)) },
         popExitTransition = { fadeOut(tween(EXIT_MILLIS)) + scaleOut(tween(EXIT_MILLIS), targetScale = ENTER_SCALE) },
     ) {
-        composable<OnboardingGenresRoute> {
+        screen<OnboardingGenresRoute> {
             OnboardingGenresScreen(
                 onContinue = { navController.navigate(OnboardingArtistsRoute) { launchSingleTop = true } },
                 onBack = { backDispatcher?.onBackPressed() },
             )
         }
-        composable<OnboardingArtistsRoute> {
+        screen<OnboardingArtistsRoute> {
             OnboardingArtistsScreen(
                 onDone = navController::finishOnboarding,
                 onBack = { navController.popBackStack() },
             )
         }
-        composable<HomeRoute> {
+        screen<HomeRoute> {
             HomeScreen(
                 onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
                 onMadeForYou = { navController.navigate(MadeForYouRoute) { launchSingleTop = true } },
@@ -80,60 +83,60 @@ fun LumenNavHost(
                 onWhatsNew = { navController.navigate(WhatsNewRoute) { launchSingleTop = true } },
             )
         }
-        composable<MadeForYouRoute> {
+        screen<MadeForYouRoute> {
             MadeForYouScreen(
                 onOpenMix = { mix -> navController.navigate(PlaylistRoute(mix.playlistKey)) { launchSingleTop = true } },
                 onBack = { navController.popBackStack() },
             )
         }
-        composable<PlaylistRoute> {
+        screen<PlaylistRoute> {
             PlaylistDetailScreen(
                 onBack = { navController.popBackStack() },
                 onOpen = { target -> navController.navigate(target.route) },
                 onEdit = { key -> navController.navigate(EditPlaylistRoute(key)) { launchSingleTop = true } },
             )
         }
-        composable<AlbumRoute> {
+        screen<AlbumRoute> {
             AlbumDetailScreen(onBack = { navController.popBackStack() }, onOpen = { target -> navController.navigate(target.route) })
         }
-        composable<ArtistRoute> {
+        screen<ArtistRoute> {
             ArtistScreen(onBack = { navController.popBackStack() }, onOpen = { target -> navController.navigate(target.route) })
         }
-        composable<LikedRoute> {
+        screen<LikedRoute> {
             LikedSongsScreen(onBack = { navController.popBackStack() })
         }
-        composable<RecentlyPlayedRoute> {
+        screen<RecentlyPlayedRoute> {
             RecentlyPlayedScreen(onBack = { navController.popBackStack() })
         }
-        composable<EditPlaylistRoute> {
+        screen<EditPlaylistRoute> {
             EditPlaylistScreen(onDone = { navController.popBackStack() })
         }
-        composable<DownloadsRoute> {
+        screen<DownloadsRoute> {
             DownloadsScreen(
                 onBack = { navController.popBackStack() },
                 onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
                 onStorageSettings = { navController.navigate(AudioQualityStorageRoute()) { launchSingleTop = true } },
             )
         }
-        composable<AudioQualityStorageRoute> { entry ->
+        screen<AudioQualityStorageRoute> { entry ->
             AudioQualityStorageScreen(
                 onBack = { navController.popBackStack() },
                 showStorage = entry.toRoute<AudioQualityStorageRoute>().storage,
             )
         }
-        composable<WhatsNewRoute> {
+        screen<WhatsNewRoute> {
             WhatsNewScreen(
                 onBack = { navController.popBackStack() },
                 onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
             )
         }
-        composable<SearchRoute> {
+        screen<SearchRoute> {
             SearchScreen(
                 onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
                 onOpenGenre = { genre -> navController.navigate(GenreRoute(genre.id)) { launchSingleTop = true } },
             )
         }
-        composable<GenreRoute> {
+        screen<GenreRoute> {
             GenreScreen(
                 onBack = { navController.popBackStack() },
                 onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
@@ -142,7 +145,7 @@ fun LumenNavHost(
                 },
             )
         }
-        composable<LibraryRoute> {
+        screen<LibraryRoute> {
             LibraryScreen(
                 onOpen = { target -> navController.navigate(target.route) { launchSingleTop = true } },
                 onEditPlaylist = { key -> navController.navigate(EditPlaylistRoute(key)) { launchSingleTop = true } },
@@ -153,10 +156,10 @@ fun LumenNavHost(
                 importViewModel = hiltViewModel<ImportViewModel>(),
             )
         }
-        composable<SourcesSettingsRoute> {
+        screen<SourcesSettingsRoute> {
             SourcesSettingsScreen(onBack = { navController.popBackStack() })
         }
-        composable<ProfileRoute> {
+        screen<ProfileRoute> {
             ProfileScreen(
                 onSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
                 onYearInMusic = { year -> navController.navigate(YearInMusicRoute(year)) { launchSingleTop = true } },
@@ -165,25 +168,29 @@ fun LumenNavHost(
                 onRecentlyPlayed = { navController.navigate(RecentlyPlayedRoute) { launchSingleTop = true } },
             )
         }
-        composable<YearInMusicRoute> {
+        screen<YearInMusicRoute> {
             YearInMusicScreen(onClose = { navController.popBackStack() })
         }
-        composable<SettingsRoute> {
+        screen<SettingsRoute> {
             SettingsScreen(rememberSettingsLinks(navController))
         }
-        composable<SettingsSourcesRoute> {
+        screen<SettingsSourcesRoute> {
             SourcesSettingsScreen(onBack = { navController.popBackStack() })
         }
-        composable<PlaybackSettingsRoute> {
+        screen<PlaybackSettingsRoute> {
             PlaybackSettingsScreen(onBack = { navController.popBackStack() })
         }
-        composable<EqualizerRoute> {
+        screen<EqualizerRoute> {
             EqualizerScreen(onBack = { navController.popBackStack() })
         }
-        composable<AboutRoute> {
+        screen<AboutRoute> {
             AboutScreen(onBack = { navController.popBackStack() })
         }
     }
+}
+
+private inline fun <reified T : Any> NavGraphBuilder.screen(noinline content: @Composable (NavBackStackEntry) -> Unit) {
+    composable<T> { entry -> HandoffScreen(this) { content(entry) } }
 }
 
 @Composable

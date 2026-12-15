@@ -26,12 +26,14 @@ data class GlassStyle(
     fun tintFor(
         tone: GlassTone,
         colors: LumenColors,
+        minimumAlpha: Float = 0f,
     ): Color {
         val base = if (tone == GlassTone.Accent) colors.accentFillEnd else colors.glassTint
         val intensityScale = INTENSITY_FLOOR + INTENSITY_RANGE * intensity.coerceIn(0f, 1f)
         val toneAlpha = if (colors.isDark || tone == GlassTone.Accent) tone.tintAlpha else tone.tintAlpha + LIGHT_EXTRA
         val alpha = toneAlpha * intensityScale + if (blurEnabled) 0f else FALLBACK_BOOST
-        return base.copy(alpha = alpha.coerceIn(0f, 1f))
+        val floor = if (tone == GlassTone.Accent) 0f else minimumAlpha
+        return base.copy(alpha = maxOf(alpha, floor).coerceIn(0f, 1f))
     }
 
     companion object {

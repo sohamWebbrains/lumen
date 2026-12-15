@@ -155,6 +155,7 @@ private fun CrossfadeCard(
                 )
             }
             ToggleBody(stringResource(R.string.playback_crossfade_body))
+            Spacer(Modifier.height(SLIDER_TOP))
             JellySlider(
                 value = state.crossfadeSeconds.toFloat(),
                 onValueChange = { actions.onCrossfadeSeconds(it.roundToInt()) },
@@ -163,7 +164,6 @@ private fun CrossfadeCard(
                 enabled = state.crossfade,
                 modifier =
                     Modifier
-                        .padding(top = SLIDER_TOP)
                         .testTag(PlaybackSettingsTags.CROSSFADE_SECONDS)
                         .semantics {
                             contentDescription = label

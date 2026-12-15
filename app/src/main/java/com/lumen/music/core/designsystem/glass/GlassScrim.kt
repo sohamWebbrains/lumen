@@ -19,10 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.lumen.music.R
 import com.lumen.music.core.designsystem.theme.LocalHazeState
 import com.lumen.music.core.designsystem.theme.LumenTheme
-import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 
 @Composable
 fun GlassScrim(
@@ -47,7 +45,7 @@ fun GlassScrim(
         }
     val backdrop =
         if (hazeState != null) {
-            Modifier.hazeBlur(HazeInput.Sources(hazeState), style)
+            liveBlur(hazeState, style)
         } else {
             Modifier.background(colors.scrim)
         }

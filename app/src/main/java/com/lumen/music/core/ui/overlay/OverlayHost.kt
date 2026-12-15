@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -27,9 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.lumen.music.core.designsystem.backdrop.LocalSharedBackdrop
 import com.lumen.music.core.designsystem.glass.GlassDialog
+import com.lumen.music.core.designsystem.glass.GlassLayers
 import com.lumen.music.core.designsystem.glass.GlassSheet
 import com.lumen.music.core.designsystem.glass.GlassSnackbar
+import com.lumen.music.core.designsystem.glass.LocalGlassLayersBelow
 import com.lumen.music.core.designsystem.glass.OverlayScope
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LocalHazeState
@@ -47,6 +51,7 @@ enum class OverlayKind {
 class OverlayEntry internal constructor(
     val id: Long,
     val kind: OverlayKind,
+    internal val scrollable: Boolean,
     internal val content: @Composable ColumnScope.(OverlayScope) -> Unit,
 ) {
     var dismissRequested by mutableStateOf(false)
@@ -71,9 +76,16 @@ class OverlayController {
 
     val hasOverlay: Boolean get() = entries.isNotEmpty()
 
-    fun showSheet(content: @Composable ColumnScope.(OverlayScope) -> Unit): Long = add(OverlayKind.Sheet, content)
+    internal var toastOnScreen by mutableStateOf(false)
 
-    fun showDialog(content: @Composable ColumnScope.(OverlayScope) -> Unit): Long = add(OverlayKind.Dialog, content)
+    internal val needsBackdrop: Boolean get() = hasOverlay || toast != null || toastOnScreen
+
+    fun showSheet(
+        scrollable: Boolean = true,
+        content: @Composable ColumnScope.(OverlayScope) -> Unit,
+    ): Long = add(OverlayKind.Sheet, scrollable, content)
+
+    fun showDialog(content: @Composable ColumnScope.(OverlayScope) -> Unit): Long = add(OverlayKind.Dialog, true, content)
 
     fun dismiss() {
         entries.lastOrNull { !it.dismissRequested }?.dismissRequested = true
@@ -106,9 +118,10 @@ class OverlayController {
 
     private fun add(
         kind: OverlayKind,
+        scrollable: Boolean,
         content: @Composable ColumnScope.(OverlayScope) -> Unit,
     ): Long {
-        val entry = OverlayEntry(nextId++, kind, content)
+        val entry = OverlayEntry(nextId++, kind, scrollable, content)
         entries.add(entry)
         return entry.id
     }
@@ -125,14 +138,19 @@ fun OverlayHost(
     val overlayHaze = rememberHazeState()
     CompositionLocalProvider(LocalOverlayController provides controller) {
         Box(modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().hazeSource(overlayHaze)) { content() }
-            CompositionLocalProvider(LocalHazeState provides overlayHaze) {
+            Box(if (controller.needsBackdrop) Modifier.fillMaxSize().hazeSource(overlayHaze) else Modifier.fillMaxSize()) { content() }
+            CompositionLocalProvider(
+                LocalHazeState provides overlayHaze,
+                LocalSharedBackdrop provides null,
+                LocalGlassLayersBelow provides GlassLayers.OVERLAY,
+            ) {
                 val top = controller.entries.lastOrNull { !it.dismissRequested }
                 controller.entries.forEach { entry ->
                     key(entry.id) {
                         when (entry.kind) {
                             OverlayKind.Sheet -> {
                                 GlassSheet(
+                                    scrollable = entry.scrollable,
                                     onDismissed = { controller.remove(entry) },
                                     dismissRequested = entry.dismissRequested,
                                     isTopmost = entry === top,
@@ -174,6 +192,10 @@ private fun ToastLayer(controller: OverlayController) {
             enter = fadeIn() + scaleIn(motion.bubble(), initialScale = TOAST_START_SCALE) + slideInVertically { it / 2 },
             exit = fadeOut() + scaleOut(targetScale = TOAST_START_SCALE),
         ) {
+            DisposableEffect(controller) {
+                controller.toastOnScreen = true
+                onDispose { controller.toastOnScreen = false }
+            }
             shown?.let { message ->
                 GlassSnackbar(
                     message = message.text,

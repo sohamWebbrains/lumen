@@ -29,6 +29,8 @@ import com.lumen.music.core.designsystem.component.MixArtSpec
 import com.lumen.music.core.designsystem.glass.GlassRow
 import com.lumen.music.core.designsystem.glass.ShimmerGlass
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
+import com.lumen.music.core.motion.HeroHandoff
 import com.lumen.music.core.ui.overlay.OverlayController
 
 fun Context.shareLink(
@@ -144,18 +146,31 @@ fun CollectionOptionsContent(
 fun BoxScope.DetailShimmer(
     coverSize: Dp,
     rows: Int,
+    topGap: Dp = 0.dp,
+    arriving: HeroHandoff? = null,
+    placeholder: MixArtSpec? = null,
 ) {
     val pad = LumenTheme.dimens.screenPadding
     Column(
         Modifier
             .align(Alignment.TopCenter)
             .fillMaxWidth()
-            .padding(top = DetailBarHeight)
+            .padding(top = DetailBarHeight.withText() + topGap)
             .testTag(DetailTags.SHIMMER),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (coverSize > 0.dp) {
-            ShimmerGlass(Modifier.size(coverSize), shape = LumenTheme.shapes.xl)
+            if (arriving != null) {
+                ArtworkImage(
+                    arriving.arriving?.preview,
+                    contentDescription = null,
+                    modifier = arriving.modifier.size(coverSize).testTag(DetailTags.ARRIVING),
+                    shape = LumenTheme.shapes.xl,
+                    placeholder = placeholder,
+                )
+            } else {
+                ShimmerGlass(Modifier.size(coverSize), shape = LumenTheme.shapes.xl)
+            }
             Spacer(Modifier.height(SHIMMER_GAP))
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = pad), verticalArrangement = Arrangement.spacedBy(SHIMMER_ROW_GAP)) {

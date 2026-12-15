@@ -35,6 +35,7 @@ import com.lumen.music.core.designsystem.glass.ToneKnob
 import com.lumen.music.core.designsystem.glass.VerticalJellySlider
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.domain.audio.EqMath
 import com.lumen.music.domain.audio.EqPreset
 import com.lumen.music.feature.settings.SettingsPage
@@ -166,7 +167,7 @@ private fun ResponseCard(
                 Text(stringResource(R.string.equalizer_db), style = LumenTheme.typography.caption, color = colors.textSecondary)
             }
             ResponsePlot(state.bands, Modifier.padding(top = CURVE_TOP).alpha(strength))
-            Row(Modifier.padding(top = BANDS_TOP, start = ResponsePlotGutter).alpha(strength)) {
+            Row(Modifier.padding(top = BANDS_TOP, start = ResponsePlotGutter.withText()).alpha(strength)) {
                 EqMath.BandFrequencies.forEachIndexed { index, hertz ->
                     val gain = state.bands[index]
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -205,12 +206,15 @@ private fun ToneCard(
     val valueText = stringResource(R.string.equalizer_gain, formatGain(gain))
     GlassSurface(modifier, shape = LumenTheme.shapes.lg, tone = GlassTone.Regular) {
         Column(Modifier.fillMaxWidth().padding(TONE_PADDING), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     label,
                     style = LumenTheme.typography.rowTitle.copy(fontWeight = FontWeight.SemiBold),
                     color = colors.textPrimary,
-                    modifier = Modifier.weight(1f),
                 )
                 Text(valueText, style = LumenTheme.typography.caption, color = colors.eyebrow)
             }

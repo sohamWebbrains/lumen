@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.bubblyClickable
 
@@ -73,7 +74,7 @@ fun BubbleButton(
     GlassSurface(
         modifier =
             modifier
-                .height(height)
+                .height(if (height == LumenTheme.dimens.buttonHeight) height else height.withText())
                 .alpha(if (enabled) 1f else DISABLED_ALPHA)
                 .bubblyClickable(onClick = onClick, enabled = enabled, depth = BubbleDepth.Regular)
                 .drawWithContent {

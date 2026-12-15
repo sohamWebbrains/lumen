@@ -223,7 +223,17 @@ fun SourcesSettingsContent(
             ChipRow(
                 options = SourcesSettingsViewModel.Countries,
                 selected = state.ytCountry,
-                label = { code -> if (code.isBlank()) stringResource(R.string.sources_auto) else Locale("", code).displayCountry },
+                label = { code ->
+                    if (code.isBlank()) {
+                        stringResource(R.string.sources_auto)
+                    } else {
+                        Locale
+                            .Builder()
+                            .setRegion(code)
+                            .build()
+                            .displayCountry
+                    }
+                },
                 onSelect = actions.onCountry,
             )
         }
@@ -338,7 +348,12 @@ private fun SourceRowItem(
                     modifier = Modifier.testTag(SourcesSettingsTags.status(row.id)),
                 )
             }
-            GlassSwitch(checked = row.enabled, onCheckedChange = onToggle, modifier = Modifier.testTag(SourcesSettingsTags.toggle(row.id)))
+            GlassSwitch(
+                checked = row.enabled,
+                onCheckedChange = onToggle,
+                modifier = Modifier.testTag(SourcesSettingsTags.toggle(row.id)),
+                label = row.id.displayName,
+            )
         }
     }
 }
@@ -386,7 +401,7 @@ private fun LanguageChips(
     onToggle: (String) -> Unit,
     modifier: Modifier,
 ) {
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(CHIP_GAP), verticalArrangement = Arrangement.spacedBy(CHIP_GAP)) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(CHIP_GAP), verticalArrangement = Arrangement.spacedBy(CHIP_ROW_GAP)) {
         UserPreferences.SaavnLanguages.forEach { language ->
             GlassChip(
                 label = language.replaceFirstChar { it.titlecase(Locale.ROOT) },
@@ -412,7 +427,7 @@ private fun SwitchRow(
             Text(body, style = LumenTheme.typography.caption, color = LumenTheme.colors.textSecondary)
         }
         Spacer(Modifier.width(ROW_ITEM_GAP))
-        GlassSwitch(checked = checked, onCheckedChange = onChange)
+        GlassSwitch(checked = checked, onCheckedChange = onChange, label = title)
     }
 }
 
@@ -452,5 +467,6 @@ private val ROW_V = 10.dp
 private val ROW_ITEM_GAP = 10.dp
 private val HANDLE = 36.dp
 private val CHIP_GAP = 8.dp
+private val CHIP_ROW_GAP = 14.dp
 private val SWITCH_V = 10.dp
 private val ACTION_PAD = 8.dp

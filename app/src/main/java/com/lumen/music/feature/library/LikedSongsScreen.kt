@@ -47,6 +47,7 @@ import com.lumen.music.core.designsystem.glass.PlayBubble
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.LumenHaptic
 import com.lumen.music.core.motion.bubblyClickable
 import com.lumen.music.core.motion.rememberHaptics
@@ -227,7 +228,7 @@ private fun DownloadRow(
                 .padding(horizontal = SIDE)
                 .padding(top = DOWNLOAD_TOP)
                 .fillMaxWidth()
-                .height(DOWNLOAD_HEIGHT),
+                .height(DOWNLOAD_HEIGHT.withText()),
         shape = LumenTheme.shapes.lg,
         tone = GlassTone.Regular,
         contentAlignment = Alignment.CenterStart,
@@ -256,6 +257,7 @@ private fun DownloadRow(
                 onCheckedChange = onDownload,
                 enabled = state.loaded,
                 modifier = Modifier.testTag(LibraryTags.LIKED_DOWNLOAD),
+                label = stringResource(R.string.liked_download),
             )
         }
     }
@@ -275,7 +277,7 @@ fun LikedTrackRow(
     Row(
         modifier
             .fillMaxWidth()
-            .height(TRACK_ROW)
+            .height(TRACK_ROW.withText())
             .combinedClickable(
                 onClick = onClick,
                 onLongClickLabel = optionsLabel,

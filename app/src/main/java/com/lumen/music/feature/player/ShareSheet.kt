@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +46,7 @@ import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.domain.model.Track
 import kotlinx.coroutines.launch
 
@@ -90,7 +93,11 @@ fun CardShareSheet(
         Spacer(Modifier.height(TARGETS_TOP))
         EyebrowText(stringResource(R.string.share_to), Modifier.padding(start = EYEBROW_INSET))
         Spacer(Modifier.height(TARGETS_GAP))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(TARGETS_GAP),
+        ) {
             targets.forEach { target ->
                 ShareTargetBubble(target) {
                     if (target == ShareTarget.CopyLink) {
@@ -165,7 +172,7 @@ private fun ShareTargetBubble(
 ) {
     val label = shareLabel(target)
     Column(
-        Modifier.widthIn(max = TARGET_WIDTH).testTag(ShareTags.target(target)),
+        Modifier.widthIn(max = TARGET_WIDTH.withText()).testTag(ShareTags.target(target)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         GlassIconButton(shareIcon(target), label, onClick, size = TARGET_BUBBLE)
@@ -176,6 +183,8 @@ private fun ShareTargetBubble(
             color = LumenTheme.colors.textPrimary,
             textAlign = TextAlign.Center,
             maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.clearAndSetSemantics {},
         )
     }
 }

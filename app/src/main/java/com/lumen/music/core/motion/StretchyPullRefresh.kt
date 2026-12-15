@@ -55,13 +55,14 @@ fun StretchyPullRefresh(
     val maxPull = threshold * MAX_PULL_FACTOR
     val hold = threshold * HOLD_FACTOR
     val haptics = rememberHaptics()
+    val motion = LumenTheme.motion
     val currentOnRefresh by rememberUpdatedState(onRefresh)
     val refreshing by rememberUpdatedState(isRefreshing)
     var raw by remember { mutableFloatStateOf(0f) }
     var armed by remember { mutableFloatStateOf(0f) }
     val visual = { rubberBand(raw, maxPull) }
     val connection =
-        remember(maxPull, threshold) {
+        remember(maxPull, threshold, motion) {
             object : NestedScrollConnection {
                 override fun onPreScroll(
                     available: Offset,
@@ -96,14 +97,14 @@ fun StretchyPullRefresh(
                     if (trigger) currentOnRefresh()
                     armed = 0f
                     val target = if (trigger || refreshing) inverseRubberBand(hold, maxPull) else 0f
-                    animate(raw, target, animationSpec = LumenSprings.stretch()) { value, _ -> raw = value }
+                    animate(raw, target, animationSpec = motion.stretch()) { value, _ -> raw = value }
                     return available
                 }
             }
         }
     LaunchedEffect(isRefreshing) {
         val target = if (isRefreshing) inverseRubberBand(hold, maxPull) else 0f
-        if (raw != target) animate(raw, target, animationSpec = LumenSprings.stretch()) { value, _ -> raw = value }
+        if (raw != target) animate(raw, target, animationSpec = motion.stretch()) { value, _ -> raw = value }
     }
     val colors = LumenTheme.colors
     val spin = rememberSpin(isRefreshing && !LumenTheme.reduceMotion)

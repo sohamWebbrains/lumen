@@ -1,11 +1,13 @@
 package com.lumen.music.feature.search
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.lumen.music.data.local.prefs.UserPreferencesRepository
 import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.network.reloadAfterReconnect
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.repository.LibraryRepository
 import com.lumen.music.data.repository.SearchRepository
@@ -51,6 +53,7 @@ class SearchViewModel
         private val connectivity: ConnectivityObserver,
         private val player: PlayerController,
         private val requests: SearchRequests,
+        private val savedState: SavedStateHandle = SavedStateHandle(),
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(SearchUiState(genres = genres.browseOrder))
         val state: StateFlow<SearchUiState> = mutableState.asStateFlow()
@@ -65,6 +68,7 @@ class SearchViewModel
         val playlists: Flow<PagingData<Playlist>> = submitted.flatMapLatest { search.playlists(it) }.cachedIn(viewModelScope)
 
         init {
+            restoreSearch()
             viewModelScope.launch {
                 search.recentQueries().collect { recent -> mutableState.update { it.copy(recent = recent) } }
             }
@@ -82,15 +86,30 @@ class SearchViewModel
                     }
             }
             viewModelScope.launch {
-                connectivity.isOnline.collect { online ->
-                    if (online && mutableState.value.top == TopState.Offline) retryTick.update { it + 1 }
-                }
+                connectivity.reloadAfterReconnect(state.map { it.top == TopState.Offline || it.top == TopState.Failed }, ::retry)
             }
             viewModelScope.launch {
                 requests.requests.filterNotNull().collect { request ->
                     requests.consume(request)
                     mutableState.update { it.copy(active = true, tab = request.tab) }
                     onQueryChange(request.query)
+                }
+            }
+        }
+
+        private fun restoreSearch() {
+            val query = savedState.get<String>(SAVED_QUERY).orEmpty()
+            if (query.isNotBlank()) {
+                val tab = savedState.get<String>(SAVED_TAB)
+                queryInput.value = query
+                mutableState.update { state ->
+                    state.copy(query = query, active = true, tab = SearchTab.entries.firstOrNull { it.name == tab } ?: SearchTab.Top)
+                }
+            }
+            viewModelScope.launch {
+                state.map { it.query to it.tab }.distinctUntilChanged().collect { (text, tab) ->
+                    savedState[SAVED_QUERY] = text
+                    savedState[SAVED_TAB] = tab.name
                 }
             }
         }
@@ -202,15 +221,16 @@ class SearchViewModel
             }
             submitted.value = query
             mutableState.update { it.copy(submittedQuery = query, top = TopState.Loading) }
-            val results = search.top(query)
-            val top =
-                when {
-                    results.offline -> TopState.Offline
-                    results.allFailed -> TopState.Failed
-                    results.isEmpty -> TopState.Empty(query, suggestionsFor(query))
-                    else -> TopState.Ready(results)
-                }
-            mutableState.update { it.copy(top = top) }
+            search.topAsItArrives(query).collect { results ->
+                val top =
+                    when {
+                        results.offline -> TopState.Offline
+                        results.allFailed -> TopState.Failed
+                        results.isEmpty -> TopState.Empty(query, suggestionsFor(query))
+                        else -> TopState.Ready(results)
+                    }
+                mutableState.update { it.copy(top = top) }
+            }
         }
 
         private suspend fun suggestionsFor(query: String): List<SearchSuggestion> {
@@ -229,5 +249,7 @@ class SearchViewModel
         companion object {
             const val DEBOUNCE_MS = 300L
             const val SUGGEST_DEBOUNCE_MS = 250L
+            private const val SAVED_QUERY = "searchQuery"
+            private const val SAVED_TAB = "searchTab"
         }
     }

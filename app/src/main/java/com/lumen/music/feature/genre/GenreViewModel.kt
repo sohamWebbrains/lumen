@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.lumen.music.data.network.ConnectivityObserver
+import com.lumen.music.data.network.SingleFlight
 import com.lumen.music.data.repository.CatalogRepository
 import com.lumen.music.data.repository.GenreCatalog
 import com.lumen.music.data.repository.LibraryRepository
@@ -79,6 +80,7 @@ class GenreViewModel
         private val genre: Genre? = genres.byId(savedStateHandle.toRoute<GenreRoute>().id)
         private val mutableState = MutableStateFlow(GenreUiState(genre = genre, offline = !connectivity.isOnline.value))
         val state: StateFlow<GenreUiState> = mutableState.asStateFlow()
+        private val loads = SingleFlight<GenreSection>(viewModelScope)
 
         init {
             if (genre != null) {
@@ -94,8 +96,8 @@ class GenreViewModel
                         if (online && wasOffline) reloadMissing()
                     }
                 }
-                viewModelScope.launch { loadTracks(genre) }
-                viewModelScope.launch { loadPlaylists(genre) }
+                loads.launch(GenreSection.Tracks) { loadTracks(genre) }
+                loads.launch(GenreSection.Playlists) { loadPlaylists(genre) }
             }
         }
 
@@ -192,9 +194,14 @@ class GenreViewModel
 
         private fun reloadMissing() {
             val current = genre ?: return
-            val snapshot = mutableState.value
-            if (snapshot.tracks.items.isEmpty()) viewModelScope.launch { loadTracks(current) }
-            if (snapshot.playlists.items.isEmpty()) viewModelScope.launch { loadPlaylists(current) }
+            loads.launchIfStillNeeded(GenreSection.Tracks, {
+                mutableState.value.tracks.items
+                    .isEmpty()
+            }) { loadTracks(current) }
+            loads.launchIfStillNeeded(GenreSection.Playlists, {
+                mutableState.value.playlists.items
+                    .isEmpty()
+            }) { loadPlaylists(current) }
         }
 
         private fun fallbackArtist(track: Track): Artist =

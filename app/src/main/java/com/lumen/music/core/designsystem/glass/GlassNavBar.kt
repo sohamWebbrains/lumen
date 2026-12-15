@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
@@ -118,7 +119,13 @@ fun GlassNavBar(
                         tint = tint,
                         modifier = Modifier.size(ICON_SIZE),
                     )
-                    Text(text = item.label, style = LumenTheme.typography.navLabel, color = tint)
+                    Text(
+                        text = item.label,
+                        style = LumenTheme.typography.navLabel,
+                        color = tint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

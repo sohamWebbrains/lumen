@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -50,6 +51,8 @@ import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.glass.ShimmerGlass
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.isLargeText
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.StretchyPullRefresh
 import com.lumen.music.core.motion.bubblyClickable
@@ -72,9 +75,8 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(
-        state = state,
-        actions =
+    val actions =
+        remember(viewModel, onOpen, onMadeForYou, onRecentlyPlayed, onProfile, onWhatsNew) {
             HomeActions(
                 onFilter = viewModel::setFilter,
                 onRefresh = viewModel::refresh,
@@ -88,9 +90,9 @@ fun HomeScreen(
                 onPlayFresh = viewModel::playFresh,
                 onPlayNewForYou = viewModel::playNewForYou,
                 onPlayShelf = viewModel::playShelf,
-            ),
-        modifier = modifier,
-    )
+            )
+        }
+    HomeContent(state = state, actions = actions, modifier = modifier)
 }
 
 @Composable
@@ -211,7 +213,7 @@ private fun FilterRow(
     LazyRow(
         contentPadding = PaddingValues(horizontal = dimens.screenPadding),
         horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
-        modifier = Modifier.fillMaxWidth().padding(bottom = SECTION_GAP),
+        modifier = Modifier.fillMaxWidth().padding(bottom = FILTERS_BOTTOM),
     ) {
         items(HomeFilter.entries, key = { it.name }) { filter ->
             GlassChip(
@@ -347,24 +349,28 @@ private fun ShortcutGrid(
     onOpen: (ContentTarget) -> Unit,
     modifier: Modifier,
 ) {
+    val columns = if (isLargeText()) 1 else 2
     Column(modifier, verticalArrangement = Arrangement.spacedBy(SHORTCUT_ROW_GAP)) {
         when (shortcuts) {
             is SectionState.Ready -> {
-                shortcuts.items.chunked(2).forEach { pair ->
+                shortcuts.items.chunked(columns).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(CARD_GAP)) {
                         pair.forEach { shortcut ->
                             ShortcutCard(shortcut, onClick = { onOpen(shortcut.target) }, modifier = Modifier.weight(1f))
                         }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        if (pair.size < columns) Spacer(Modifier.weight(1f))
                     }
                 }
             }
 
             else -> {
-                repeat(HomeViewModel.SHORTCUT_COUNT / 2) {
+                repeat(HomeViewModel.SHORTCUT_COUNT / columns) {
                     Row(horizontalArrangement = Arrangement.spacedBy(CARD_GAP)) {
-                        repeat(2) {
-                            ShimmerGlass(Modifier.weight(1f).height(SHORTCUT_HEIGHT).testTag(HomeTags.SHIMMER), LumenTheme.shapes.pill)
+                        repeat(columns) {
+                            ShimmerGlass(
+                                Modifier.weight(1f).height(SHORTCUT_HEIGHT.withText()).testTag(HomeTags.SHIMMER),
+                                LumenTheme.shapes.pill,
+                            )
                         }
                     }
                 }
@@ -396,7 +402,7 @@ private fun <T> SectionRow(
                 userScrollEnabled = false,
             ) {
                 items(SHIMMER_COUNT) {
-                    ShimmerGlass(Modifier.size(itemWidth, itemHeight).testTag(HomeTags.SHIMMER))
+                    ShimmerGlass(Modifier.size(itemWidth, itemHeight.withText()).testTag(HomeTags.SHIMMER))
                 }
             }
         }
@@ -440,6 +446,7 @@ private fun SourceShelfBlock(
                             artwork = item.track.artwork,
                             seed = item.key,
                             onClick = { actions.onPlayShelf(shelf, index) },
+                            opensPage = false,
                         )
                     }
                 }
@@ -488,8 +495,9 @@ private val CHIPS_TOP = 10.dp
 private val CHIP_GAP = 8.dp
 private val CARD_GAP = 10.dp
 private val SHORTCUT_ROW_GAP = 7.dp
+private val FILTERS_BOTTOM = 10.dp
 private val SECTION_GAP = 4.dp
-private val SECTION_HEADER_HEIGHT = 38.dp
+private val SECTION_HEADER_HEIGHT = 42.dp
 private const val GREETING_SIZE = 32
 private const val GREETING_LINE = 38
 private const val SECTION_TITLE_SIZE = 20

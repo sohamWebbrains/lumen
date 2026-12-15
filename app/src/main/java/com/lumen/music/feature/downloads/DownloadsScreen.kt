@@ -43,10 +43,12 @@ import com.lumen.music.core.designsystem.glass.GlassSurface
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.StretchyPullRefresh
 import com.lumen.music.core.motion.SwipeToRemove
 import com.lumen.music.core.motion.bubblyClickable
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.data.local.StorageUsage
 import com.lumen.music.domain.model.DownloadKind
 import com.lumen.music.domain.model.DownloadPhase
@@ -182,7 +184,7 @@ fun DownloadsContent(
 @Composable
 private fun Header(actions: DownloadsActions) {
     Column(Modifier.statusBarsPadding().padding(horizontal = SIDE)) {
-        Row(Modifier.height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(BAR_HEIGHT.withText()), verticalAlignment = Alignment.CenterVertically) {
             GlassIconButton(
                 icon = LumenIcons.ChevronLeft,
                 contentDescription = stringResource(R.string.cd_back),
@@ -221,7 +223,7 @@ private fun StorageCard(
 ) {
     val colors = LumenTheme.colors
     GlassSurface(
-        modifier = modifier.fillMaxWidth().height(CARD_HEIGHT).testTag(DownloadsTags.STORAGE),
+        modifier = modifier.fillMaxWidth().height(CARD_HEIGHT.withText()).testTag(DownloadsTags.STORAGE),
         shape = LumenTheme.shapes.lg,
         tone = GlassTone.Regular,
         contentAlignment = Alignment.CenterStart,
@@ -279,13 +281,14 @@ private fun CollectionRow(
     val count = trackCountText(item.trackKeys.size)
     val status = if (item.trackKeys.isEmpty()) null else downloadStatusText(item.summary, wifiOnly)
     val complete = item.summary.phase == DownloadPhase.Complete
+    val handoff = rememberArtworkHandoff(collection.artworkUrl, enabled = collection.kind != DownloadKind.Liked)
     GlassSurface(
         modifier =
             Modifier
                 .padding(horizontal = SIDE, vertical = ROW_GAP / 2)
                 .fillMaxWidth()
-                .height(ROW_HEIGHT)
-                .bubblyClickable(onClick = { actions.onOpen(item) }, depth = BubbleDepth.Subtle)
+                .height(ROW_HEIGHT.withText())
+                .bubblyClickable(onClick = handoff.opening { actions.onOpen(item) }, depth = BubbleDepth.Subtle)
                 .testTag(DownloadsTags.COLLECTION),
         shape = LumenTheme.shapes.lg,
         tone = GlassTone.Regular,
@@ -298,7 +301,7 @@ private fun CollectionRow(
                 ArtworkImage(
                     collection.artworkUrl,
                     contentDescription = null,
-                    modifier = Modifier.size(ROW_ART),
+                    modifier = handoff.modifier.size(ROW_ART),
                     shape = LumenTheme.shapes.xs,
                     placeholder = rememberArtworkPlaceholder(collection.key, null),
                 )
@@ -327,7 +330,7 @@ private fun SongRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(SONG_HEIGHT)
+            .height(SONG_HEIGHT.withText())
             .bubblyClickable(onClick = { actions.onPlay(song) }, depth = BubbleDepth.Subtle)
             .padding(start = SIDE, end = SONG_END)
             .testTag(DownloadsTags.SONG),

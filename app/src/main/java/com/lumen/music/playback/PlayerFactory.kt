@@ -8,8 +8,10 @@ import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -26,12 +28,23 @@ class PlayerFactory(
         ExoPlayer
             .Builder(context, ProcessingRenderersFactory(context, audioProcessors.toList()))
             .setMediaSourceFactory(mediaSourceFactory(dataSourceFactory))
+            .setLoadControl(quickStart())
             .setAudioAttributes(MusicAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
 
     companion object {
+        private const val BUFFER_MS = 50_000
+        private const val START_AFTER_MS = 500
+        private const val RESUME_AFTER_MS = 1_500
+
+        private fun quickStart(): LoadControl =
+            DefaultLoadControl
+                .Builder()
+                .setBufferDurationsMs(BUFFER_MS, BUFFER_MS, START_AFTER_MS, RESUME_AFTER_MS)
+                .build()
+
         val MusicAttributes: AudioAttributes =
             AudioAttributes
                 .Builder()

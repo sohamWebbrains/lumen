@@ -21,6 +21,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
 import com.lumen.music.core.designsystem.backdrop.ArtworkPalette
 import com.lumen.music.core.designsystem.backdrop.LocalArtworkPalette
 import com.lumen.music.core.motion.LocalReduceMotion
@@ -70,8 +71,11 @@ fun LumenTheme(
     val colors = rememberCrossFadedColors(dark, animate = !reduced)
     val glass = remember(glassIntensity, blurEnabled) { GlassStyle(glassIntensity, blurEnabled) }
     val motion = remember(reduced) { LumenMotion(reduced) }
-    val overscroll = remember(reduced) { LumenOverscrollFactory(stretchEnabled = !reduced) }
+    val overscroll = remember(reduced) { LumenOverscrollFactory(stretchEnabled = !reduced, bouncy = !reduced) }
     val palette = if (dynamicColor) artworkPalette else ArtworkPalette.Violet
+    val minimumTint = remember(palette, target) { GlassContrast.minimumTint(palette, target) }
+    val density = LocalDensity.current
+    val dimens = remember(density) { LumenDimens().withText(density) }
     val selection = remember(target) { TextSelectionColors(target.accent, target.accent.copy(alpha = SELECTION_ALPHA)) }
     MaterialTheme(
         colorScheme = remember(target) { target.toColorScheme() },
@@ -81,11 +85,13 @@ fun LumenTheme(
             LocalLumenColors provides colors,
             LocalLumenTypography provides typography,
             LocalGlassStyle provides glass,
+            LocalLumenDimens provides dimens,
             LocalHazeState provides hazeState,
             LocalReduceMotion provides reduced,
             LocalLumenMotion provides motion,
             LocalDynamicColor provides dynamicColor,
             LocalArtworkPalette provides palette,
+            LocalMinimumTint provides minimumTint,
             LocalOverscrollFactory provides overscroll,
             LocalContentColor provides colors.textPrimary,
             LocalTextSelectionColors provides selection,

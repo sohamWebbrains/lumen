@@ -5,8 +5,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +26,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lumen.music.core.designsystem.theme.LumenColors
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.isLargeText
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.domain.audio.EqCurve
 import com.lumen.music.domain.audio.EqMath
 
@@ -32,7 +36,7 @@ internal fun ResponsePlot(
     bands: List<Float>,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier) {
+    Row(modifier.padding(vertical = if (isLargeText()) LABEL_OVERHANG else 0.dp)) {
         GridLabels()
         ResponseCurve(bands, Modifier.weight(1f).height(CURVE_HEIGHT))
     }
@@ -41,10 +45,10 @@ internal fun ResponsePlot(
 @Composable
 private fun GridLabels() {
     val labels = listOf("+${EqMath.BAND_LIMIT_DB.toInt()}", "0", "$MINUS${EqMath.BAND_LIMIT_DB.toInt()}")
-    Box(Modifier.width(ResponsePlotGutter).height(CURVE_HEIGHT).clearAndSetSemantics {}) {
+    Box(Modifier.width(ResponsePlotGutter.withText()).height(CURVE_HEIGHT).clearAndSetSemantics {}) {
         labels.forEachIndexed { index, label ->
             val center = CURVE_INSET + (CURVE_HEIGHT - CURVE_INSET * 2) * index / (labels.size - 1)
-            Box(Modifier.padding(top = center - GRID_LABEL / 2).height(GRID_LABEL), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.offset(y = center - GRID_LABEL / 2).height(GRID_LABEL).wrapContentHeight(unbounded = true)) {
                 Text(
                     label,
                     style = LumenTheme.typography.captionSmall,
@@ -136,4 +140,5 @@ private val CURVE_INSET = 14.dp
 private val CURVE_WIDTH = 2.dp
 private val GRID_WIDTH = 0.75.dp
 private val GRID_LABEL = 18.dp
+private val LABEL_OVERHANG = 10.dp
 private val POINT = 3.5.dp

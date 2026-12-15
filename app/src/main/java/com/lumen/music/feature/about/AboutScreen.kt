@@ -87,7 +87,7 @@ fun AboutScreen(
         projects = projects,
         version = AppVersion(),
         onBack = onBack,
-        onProject = { project -> overlays.showSheet { LicenseContent(project) } },
+        onProject = { project -> overlays.showSheet(scrollable = false) { LicenseContent(project) } },
         modifier = modifier,
     )
 }

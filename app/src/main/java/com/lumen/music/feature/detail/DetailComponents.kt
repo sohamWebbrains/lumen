@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,7 +48,7 @@ import com.lumen.music.R
 import com.lumen.music.core.designsystem.component.ArtworkImage
 import com.lumen.music.core.designsystem.component.CircleAvatar
 import com.lumen.music.core.designsystem.component.MixArtSpec
-import com.lumen.music.core.designsystem.component.drawMixArt
+import com.lumen.music.core.designsystem.component.mixArt
 import com.lumen.music.core.designsystem.component.rememberArtworkPlaceholder
 import com.lumen.music.core.designsystem.glass.GlassCard
 import com.lumen.music.core.designsystem.glass.GlassIconButton
@@ -57,9 +58,11 @@ import com.lumen.music.core.designsystem.glass.formatDuration
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.GlassTone
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.BubbleDepth
 import com.lumen.music.core.motion.ElasticOverscrollEffect
 import com.lumen.music.core.motion.LumenHaptic
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.core.motion.rememberHaptics
 import com.lumen.music.domain.model.DownloadSummary
 import com.lumen.music.domain.model.Track
@@ -74,6 +77,7 @@ fun CoverHero(
     listState: LazyListState,
     overscroll: ElasticOverscrollEffect?,
     modifier: Modifier = Modifier,
+    coverModifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(COVER_RADIUS)
     val sizePx = with(LocalDensity.current) { size.toPx() }
@@ -91,7 +95,7 @@ fun CoverHero(
             }.testTag(DetailTags.COVER),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        GlassCard(modifier = Modifier.size(size), shape = shape, tone = GlassTone.Thin) {
+        GlassCard(modifier = coverModifier.size(size), shape = shape, tone = GlassTone.Thin) {
             ArtworkImage(artwork, contentDescription = null, modifier = Modifier.fillMaxSize(), shape = shape, placeholder = placeholder)
         }
         Box(
@@ -128,7 +132,7 @@ fun MixCoverArt(
     spec: MixArtSpec,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.drawBehind { drawMixArt(spec) })
+    Box(modifier.mixArt(spec))
 }
 
 @Composable
@@ -240,8 +244,8 @@ data class TrackRowStyle(
 )
 
 val PlaylistRowStyle = TrackRowStyle(showArt = true, showArtist = true, height = 52.dp, artSize = 34.dp)
-val AlbumRowStyle = TrackRowStyle(showArt = false, showArtist = false, height = 30.dp)
-val PopularRowStyle = TrackRowStyle(showArt = true, showArtist = false, height = 34.dp, artSize = 27.dp)
+val AlbumRowStyle = TrackRowStyle(showArt = false, showArtist = false, height = 48.dp)
+val PopularRowStyle = TrackRowStyle(showArt = true, showArtist = false, height = 48.dp, artSize = 27.dp)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -259,7 +263,7 @@ fun DetailTrackRow(
     Row(
         modifier
             .fillMaxWidth()
-            .height(style.height)
+            .height(style.height.withText())
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = {
@@ -281,9 +285,10 @@ fun DetailTrackRow(
     ) {
         Text(
             number.toString().padStart(2, '0'),
+            maxLines = 1,
             style = DetailText.rowSecondary,
             color = colors.textTertiary,
-            modifier = Modifier.width(NUMBER_WIDTH),
+            modifier = Modifier.widthIn(min = NUMBER_WIDTH),
         )
         if (style.showArt) {
             ArtworkImage(
@@ -326,11 +331,13 @@ fun CollectionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     titleSize: Int = CARD_TITLE,
+    opensPage: Boolean = true,
 ) {
     val shape = LumenTheme.shapes.sm
+    val handoff = rememberArtworkHandoff(artwork, enabled = opensPage)
     GlassCard(
-        modifier = modifier.width(width).height(height).testTag(DetailTags.CARD),
-        onClick = onClick,
+        modifier = modifier.width(width).height(height.withText()).testTag(DetailTags.CARD),
+        onClick = handoff.opening(onClick),
         shape = shape,
         tone = GlassTone.Thin,
         depth = BubbleDepth.Regular,
@@ -338,7 +345,7 @@ fun CollectionCard(
         ArtworkImage(
             artwork,
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = handoff.modifier.fillMaxSize(),
             shape = shape,
             placeholder = rememberArtworkPlaceholder(seed, null),
         )
@@ -412,6 +419,7 @@ object DetailTags {
     const val ABOUT = "detail_about"
     const val DISCOGRAPHY_TAB = "detail_discography_"
     const val SHIMMER = "detail_shimmer"
+    const val ARRIVING = "detail_arriving"
     const val COLLECTION_OPTIONS = "detail_collection_options"
     const val OPTION_QUEUE = "detail_option_queue"
     const val OPTION_SHARE = "detail_option_share"

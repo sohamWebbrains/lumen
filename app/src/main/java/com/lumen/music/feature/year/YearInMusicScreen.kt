@@ -26,6 +26,7 @@ import com.lumen.music.core.designsystem.component.EmptyState
 import com.lumen.music.core.designsystem.component.LumenWordmark
 import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.icon.LumenIcons
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.feature.player.LocalPlayerSheets
 
 @Composable
@@ -79,7 +80,7 @@ private fun EmptyYear(onClose: () -> Unit) {
 
 @Composable
 internal fun TopBar(onClose: () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(BAR_HEIGHT.withText()), verticalAlignment = Alignment.CenterVertically) {
         LumenWordmark()
         Spacer(Modifier.weight(1f))
         GlassIconButton(

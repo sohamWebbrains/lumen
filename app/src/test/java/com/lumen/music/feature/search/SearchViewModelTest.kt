@@ -3,6 +3,7 @@ package com.lumen.music.feature.search
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.OptIn
+import androidx.lifecycle.SavedStateHandle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.test.utils.FakeMediaSourceFactory
@@ -107,7 +108,7 @@ class SearchViewModelTest {
         db.close()
     }
 
-    private fun viewModel() =
+    private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()) =
         SearchViewModel(
             search = search,
             genres = GenreCatalog(),
@@ -116,6 +117,7 @@ class SearchViewModelTest {
             connectivity = connectivity,
             player = PlayerController({ exoPlayer }, mainLooperScope, PlaybackEvents()),
             requests = requests,
+            savedState = savedState,
         )
 
     private fun TestScope.typeAndSettle(
@@ -126,6 +128,50 @@ class SearchViewModelTest {
         advanceTimeBy(SearchViewModel.DEBOUNCE_MS + 1)
         runCurrent()
     }
+
+    @Test
+    fun given_searchOpen_when_processDies_then_queryTabAndResultsComeBack() =
+        runTest(dispatcher) {
+            val savedState = SavedStateHandle()
+            val before = viewModel(savedState)
+            typeAndSettle(before, "midnight")
+            before.selectTab(SearchTab.Playlists)
+            runCurrent()
+
+            val restored = viewModel(SavedStateHandle(savedState.keys().associateWith { savedState.get<Any>(it) }))
+            advanceTimeBy(SearchViewModel.DEBOUNCE_MS + 1)
+            runCurrent()
+
+            val state = restored.state.value
+            assertThat(state.query).isEqualTo("midnight")
+            assertThat(state.active).isTrue()
+            assertThat(state.tab).isEqualTo(SearchTab.Playlists)
+            assertThat(state.top).isInstanceOf(TopState.Ready::class.java)
+        }
+
+    @Test
+    fun given_searchRunning_when_connectionFlapsAndItFails_then_searchesAgainByItself() =
+        runTest(dispatcher) {
+            val sources = listOf(audius, jamendo)
+            sources.forEach {
+                it.failure = SourceDownException()
+                it.searchDelayMs = SLOW_MS
+            }
+            val viewModel = viewModel()
+            runCurrent()
+            typeAndSettle(viewModel, "midnight")
+            connectivity.isOnline.value = false
+            runCurrent()
+            connectivity.isOnline.value = true
+            runCurrent()
+
+            advanceTimeBy(SLOW_MS)
+            runCurrent()
+            sources.forEach { it.failure = null }
+            advanceUntilIdle()
+
+            assertThat(viewModel.state.value.top).isInstanceOf(TopState.Ready::class.java)
+        }
 
     @Test
     fun given_typing_when_debounceNotElapsed_then_noSearchYet() =

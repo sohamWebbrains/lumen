@@ -23,7 +23,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.lumen.music.core.designsystem.component.OfflineState
 import com.lumen.music.core.designsystem.component.OfflineTags
-import com.lumen.music.core.designsystem.theme.LumenTheme
 import com.lumen.music.core.designsystem.theme.ThemeMode
 import com.lumen.music.data.local.StorageUsage
 import com.lumen.music.data.source.fixture.FixtureCatalog
@@ -50,6 +49,7 @@ import com.lumen.music.feature.shell.PlayerActions
 import com.lumen.music.navigation.ChromeMode
 import com.lumen.music.navigation.TopLevelDestination
 import com.lumen.music.playback.PlayerUiState
+import com.lumen.music.testutil.ScreenshotLumenTheme
 import com.lumen.music.testutil.ScreenshotTheme
 import com.lumen.music.testutil.captureThemes
 import org.junit.Rule
@@ -122,7 +122,7 @@ class Phase12ScreenshotTest {
         onOpenDownloads: () -> Unit = {},
         content: @Composable () -> Unit,
     ) {
-        LumenTheme(themeMode = theme) {
+        ScreenshotLumenTheme(themeMode = theme) {
             LumenShell(
                 chromeMode = chrome,
                 player = player,

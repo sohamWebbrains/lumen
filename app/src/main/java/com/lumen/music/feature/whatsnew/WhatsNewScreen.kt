@@ -46,7 +46,9 @@ import com.lumen.music.core.designsystem.glass.GlassIconButton
 import com.lumen.music.core.designsystem.glass.GlassPill
 import com.lumen.music.core.designsystem.icon.LumenIcons
 import com.lumen.music.core.designsystem.theme.LumenTheme
+import com.lumen.music.core.designsystem.theme.withText
 import com.lumen.music.core.motion.StretchyPullRefresh
+import com.lumen.music.core.motion.rememberArtworkHandoff
 import com.lumen.music.core.ui.overlay.LocalOverlayController
 import com.lumen.music.data.releases.description
 import com.lumen.music.data.releases.eyebrow
@@ -180,7 +182,7 @@ private fun Header(
     actions: WhatsNewActions,
 ) {
     Column(Modifier.statusBarsPadding().padding(horizontal = SIDE)) {
-        Row(Modifier.height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(BAR_HEIGHT.withText()), verticalAlignment = Alignment.CenterVertically) {
             GlassIconButton(
                 icon = LumenIcons.ChevronLeft,
                 contentDescription = stringResource(R.string.cd_back),
@@ -223,20 +225,21 @@ private fun UpdateCard(
     val typography = LumenTheme.typography
     val resources = LocalResources.current
     val update = aged.update
+    val handoff = rememberArtworkHandoff(update.artworkUrl, enabled = update.target != null)
     GlassCard(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = CARD_HEIGHT)
                 .testTag(WhatsNewTags.CARD),
-        onClick = onClick,
+        onClick = handoff.opening(onClick),
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(Modifier.padding(CARD_PADDING), verticalAlignment = Alignment.CenterVertically) {
             ArtworkImage(
                 update.artworkUrl,
                 contentDescription = null,
-                modifier = Modifier.size(ART),
+                modifier = handoff.modifier.size(ART),
                 shape = LumenTheme.shapes.sm,
                 placeholder = rememberArtworkPlaceholder(update.target?.key ?: update.title, null),
             )
